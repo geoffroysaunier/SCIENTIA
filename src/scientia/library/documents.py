@@ -131,13 +131,16 @@ def search_documents(
     query: str | None = None,
     file_type: str | None = None,
     status: str | None = None,
+    domain_id: int | None = None,
+    imported_after: str | None = None,
+    imported_before: str | None = None,
     config=None,
 ) -> list[ImportedDocument]:
     connection = connect(config)
 
     try:
         conditions: list[str] = []
-        parameters: list[str] = []
+        parameters: list[str | int] = []
 
         if query:
             conditions.append(
@@ -154,15 +157,37 @@ def search_documents(
             conditions.append("status = ?")
             parameters.append(status.lower())
 
+        if imported_after:
+            conditions.append("date(imported_at) >= date(?)")
+            parameters.append(imported_after)
+
+        if imported_before:
+            conditions.append("date(imported_at) <= date(?)")
+            parameters.append(imported_before)
+
         sql = """
-            SELECT id, title, file_path, file_hash, file_type, status
+            SELECT DISTINCT
+                documents.id,
+                documents.title,
+                documents.file_path,
+                documents.file_hash,
+                documents.file_type,
+                documents.status
             FROM documents
         """
+
+        if domain_id is not None:
+            sql += """
+                JOIN document_domains
+                    ON document_domains.document_id = documents.id
+            """
+            conditions.append("document_domains.domain_id = ?")
+            parameters.append(domain_id)
 
         if conditions:
             sql += " WHERE " + " AND ".join(conditions)
 
-        sql += " ORDER BY imported_at DESC"
+        sql += " ORDER BY documents.imported_at DESC"
 
         rows = connection.execute(sql, parameters).fetchall()
 

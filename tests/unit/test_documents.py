@@ -436,3 +436,138 @@ def test_search_documents_returns_all_documents_without_filters(config, tmp_path
     results = search_documents(config=config)
 
     assert len(results) == 2
+
+from scientia.taxonomy.domains import (
+    assign_document_to_domains,
+    create_domain,
+)
+
+
+def test_search_documents_filters_by_domain(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    physics_file = tmp_path / "physique.pdf"
+    chemistry_file = tmp_path / "chimie.pdf"
+
+    physics_file.write_bytes(b"contenu physique")
+    chemistry_file.write_bytes(b"contenu chimie")
+
+    physics_document = import_document(
+        physics_file,
+        config=config,
+        permissions=permissions,
+    )
+    chemistry_document = import_document(
+        chemistry_file,
+        config=config,
+        permissions=permissions,
+    )
+
+    taxonomy_permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+    chemistry = create_domain(
+        "Chimie",
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    assign_document_to_domains(
+        physics_document.id,
+        [physics.id],
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+    assign_document_to_domains(
+        chemistry_document.id,
+        [chemistry.id],
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    results = search_documents(
+        domain_id=physics.id,
+        config=config,
+    )
+
+    assert len(results) == 1
+    assert results[0].id == physics_document.id
+
+
+def test_search_documents_filters_by_import_date(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    import_document(
+        file,
+        config=config,
+        permissions=permissions,
+    )
+
+    results = search_documents(
+        imported_after="2000-01-01",
+        imported_before="2100-01-01",
+        config=config,
+    )
+
+    assert len(results) == 1
+
+    future_results = search_documents(
+        imported_after="2100-01-02",
+        config=config,
+    )
+
+    assert future_results == []
+
+
+def test_search_documents_combines_domain_type_and_status_filters(
+    config,
+    tmp_path,
+):
+    permissions = create_permissions("library:import")
+
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=permissions,
+    )
+
+    taxonomy_permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    assign_document_to_domains(
+        document.id,
+        [physics.id],
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    archive_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:archive"),
+    )
+
+    results = search_documents(
+        domain_id=physics.id,
+        file_type="pdf",
+        status="archivé",
+        config=config,
+    )
+
+    assert len(results) == 1
+    assert results[0].id == document.id

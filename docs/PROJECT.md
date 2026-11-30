@@ -158,7 +158,7 @@ SCIENTIA/
 
 - [ ] Afficher l'arborescence
 - [x] Rechercher un document
-- [ ] Filtrer par domaine, type, statut et date
+- [x] Filtrer par domaine, type, statut et date
 - [ ] Ouvrir un aperçu PDF
 - [ ] Afficher les métadonnées
 - [ ] Afficher le statut d'indexation
