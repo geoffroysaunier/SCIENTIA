@@ -62,3 +62,42 @@ def test_list_domains_returns_created_domains(config):
 
     assert len(domains) == 2
     assert [domain.name for domain in domains] == ["Chimie", "Physique"]
+
+def test_create_domain_creates_subdomain(config):
+    permissions = create_permissions("taxonomy:write")
+
+    parent = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+
+    child = create_domain(
+        "Mécanique",
+        parent_id=parent.id,
+        config=config,
+        permissions=permissions,
+    )
+
+    assert child.parent_id == parent.id
+
+    domains = list_domains(config)
+
+    assert len(domains) == 2
+
+    child_in_list = next(
+        domain
+        for domain in domains
+        if domain.name == "Mécanique"
+    )
+
+    assert child_in_list.parent_id == parent.id
+
+def test_create_domain_rejects_unknown_parent(config):
+    with pytest.raises(ValueError):
+        create_domain(
+            "Mécanique",
+            parent_id=999,
+            config=config,
+            permissions=create_permissions("taxonomy:write"),
+        )

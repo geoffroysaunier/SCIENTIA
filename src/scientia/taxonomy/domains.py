@@ -52,6 +52,22 @@ def create_domain(
     if not name:
         raise ValueError("Le nom du domaine ne peut pas être vide")
 
+    if parent_id is not None:
+        connection = connect(config)
+
+        try:
+            ensure_domains_table(connection)
+
+            parent = connection.execute(
+                "SELECT id FROM domains WHERE id = ?",
+                (parent_id,),
+            ).fetchone()
+
+            if parent is None:
+                raise ValueError(f"Domaine parent introuvable : {parent_id}")
+        finally:
+            connection.close()
+
     connection = connect(config)
 
     try:
