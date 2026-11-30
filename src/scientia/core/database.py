@@ -1,0 +1,48 @@
+import sqlite3
+from pathlib import Path
+
+from scientia.core.config import AppConfig, default_config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    file_path TEXT NOT NULL,
+    file_hash TEXT NOT NULL UNIQUE,
+    file_type TEXT NOT NULL,
+    imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status TEXT NOT NULL DEFAULT 'deposé'
+);
+
+CREATE TABLE IF NOT EXISTS passages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    page INTEGER,
+    section TEXT,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS domains (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    parent_id INTEGER REFERENCES domains(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS document_domains (
+    document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    domain_id INTEGER NOT NULL REFERENCES domains(id) ON DELETE CASCADE,
+    PRIMARY KEY (document_id, domain_id)
+);
+"""
+
+
+def connect(config: AppConfig | None = None) -> sqlite3.Connection:
+    config = config or default_config()
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+
+    connection = sqlite3.connect(config.data_dir / "scientia.db")
+    connection.execute("PRAGMA foreign_keys = ON")
+    connection.executescript(SCHEMA)
+    connection.commit()
+    return connection
