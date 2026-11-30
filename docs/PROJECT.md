@@ -185,9 +185,9 @@ SCIENTIA/
 - [x] Créer les tests de journalisation.
 - [x] Créer le bus d’événements.
 - [x] Créer les tests du bus d’événements.
-- [ ] Créer la base SQLite.
-- [ ] Créer les migrations.
-- [ ] Créer les tests de base de données.
+- [x] Créer la base SQLite.
+- [x] Créer les migrations.
+- [x] Créer les tests de base de données.
 - [ ] Créer le système de permissions.
 - [ ] Créer le mode hors ligne strict.
 
