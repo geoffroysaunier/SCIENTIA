@@ -185,3 +185,92 @@ def test_assign_document_to_domains_requires_permission(config, tmp_path):
             [],
             config=config,
         )
+
+from scientia.taxonomy.domains import delete_domain, rename_domain
+
+
+def test_rename_domain_updates_name(config):
+    permissions = create_permissions("taxonomy:write")
+
+    domain = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+
+    renamed = rename_domain(
+        domain.id,
+        "Physique classique",
+        config=config,
+        permissions=permissions,
+    )
+
+    assert renamed.name == "Physique classique"
+
+    domains = list_domains(config)
+
+    assert domains[0].name == "Physique classique"
+
+
+def test_rename_domain_rejects_duplicate_name(config):
+    permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+    create_domain(
+        "Chimie",
+        config=config,
+        permissions=permissions,
+    )
+
+    with pytest.raises(ValueError):
+        rename_domain(
+            physics.id,
+            "Chimie",
+            config=config,
+            permissions=permissions,
+        )
+
+
+def test_delete_domain_removes_empty_domain(config):
+    permissions = create_permissions("taxonomy:write")
+
+    domain = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+
+    delete_domain(
+        domain.id,
+        config=config,
+        permissions=permissions,
+    )
+
+    assert list_domains(config) == []
+
+
+def test_delete_domain_rejects_domain_with_children(config):
+    permissions = create_permissions("taxonomy:write")
+
+    parent = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+    create_domain(
+        "Mécanique",
+        parent_id=parent.id,
+        config=config,
+        permissions=permissions,
+    )
+
+    with pytest.raises(ValueError):
+        delete_domain(
+            parent.id,
+            config=config,
+            permissions=permissions,
+        )

@@ -245,3 +245,101 @@ def list_document_domains(
         ]
     finally:
         connection.close()
+
+def rename_domain(
+    domain_id: int,
+    new_name: str,
+    config=None,
+    permissions: Permissions | None = None,
+) -> Domain:
+    check_permission(permissions or Permissions(), "taxonomy:write")
+
+    new_name = new_name.strip()
+
+    if not new_name:
+        raise ValueError("Le nouveau nom du domaine ne peut pas être vide")
+
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+
+        existing = connection.execute(
+            "SELECT id FROM domains WHERE name = ? AND id != ?",
+            (new_name, domain_id),
+        ).fetchone()
+
+        if existing:
+            raise ValueError(f"Domaine déjà existant : {new_name}")
+
+        cursor = connection.execute(
+            "UPDATE domains SET name = ? WHERE id = ?",
+            (new_name, domain_id),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Domaine introuvable : {domain_id}")
+
+        row = connection.execute(
+            """
+            SELECT id, name, parent_id, created_at
+            FROM domains
+            WHERE id = ?
+            """,
+            (domain_id,),
+        ).fetchone()
+
+        return Domain(
+            id=row[0],
+            name=row[1],
+            parent_id=row[2],
+            created_at=row[3],
+        )
+    finally:
+        connection.close()
+
+
+def delete_domain(
+    domain_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> None:
+    check_permission(permissions or Permissions(), "taxonomy:write")
+
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+        ensure_document_domains_table(connection)
+
+        children = connection.execute(
+            "SELECT id FROM domains WHERE parent_id = ?",
+            (domain_id,),
+        ).fetchall()
+
+        if children:
+            raise ValueError(
+                f"Impossible de supprimer un domaine contenant des sous-domaines : {domain_id}"
+            )
+
+        assignments = connection.execute(
+            "SELECT document_id FROM document_domains WHERE domain_id = ?",
+            (domain_id,),
+        ).fetchall()
+
+        if assignments:
+            raise ValueError(
+                f"Impossible de supprimer un domaine assigné à des documents : {domain_id}"
+            )
+
+        cursor = connection.execute(
+            "DELETE FROM domains WHERE id = ?",
+            (domain_id,),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Domaine introuvable : {domain_id}")
+    finally:
+        connection.close()
