@@ -145,7 +145,7 @@ SCIENTIA/
 
 ### 2.2 Arborescence et classification
 
-- [ ] Créer des domaines racine
+- [x] Créer des domaines racine
 - [ ] Créer des sous-domaines
 - [ ] Créer des étiquettes libres
 - [ ] Assigner un document à plusieurs domaines
