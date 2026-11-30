@@ -185,8 +185,8 @@ SCIENTIA/
 - [x] Créer les tests de journalisation
 - [x] Créer le bus d'événements
 - [x] Créer les tests du bus d'événements
-- [~] Base SQLite (`database.py` fourni, à confirmer)
-- [~] Tests de base de données (`test_database.py` fourni, à confirmer : `6 passed`)
+- [x] Base SQLite
+- [x] Tests de base de données
 - [ ] Migrations versionnées
 - [ ] Système de permissions (refus par défaut)
 - [ ] Mode hors ligne strict
@@ -211,7 +211,7 @@ SCIENTIA/
 | Configuration locale | [x] Validé | `test_config.py` | |
 | Journalisation | [x] Validé | `test_logging.py` | `scientia.log` |
 | Bus d'événements | [x] Validé | `test_events.py` | publish / subscribe |
-| Base SQLite | [~] À confirmer | `test_database.py` | 3 tests, 6 passed attendu |
+| Base SQLite | [x] Validé | `test_database.py` | 6 passed, hash unique et clés étrangères |
 | Permissions | [ ] À faire | `test_permissions.py` | Refus par défaut |
 | Mode hors ligne | [ ] À faire | `test_offline.py` | Aucun appel réseau |
 
