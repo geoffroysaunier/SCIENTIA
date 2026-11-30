@@ -139,3 +139,70 @@ def test_import_directory_requires_existing_directory(config, tmp_path):
             config=config,
             permissions=create_permissions("library:import"),
         )
+from scientia.library.documents import archive_document, delete_document
+
+
+def test_archive_document_changes_status(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    archived = archive_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:archive"),
+    )
+
+    assert archived.status == "archivé"
+
+
+def test_archive_document_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        archive_document(document.id, config=config)
+
+
+def test_delete_document_removes_database_entry(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    delete_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:delete"),
+    )
+
+    assert list_documents(config) == []
+
+
+def test_delete_document_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        delete_document(document.id, config=config)

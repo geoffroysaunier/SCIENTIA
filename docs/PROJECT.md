@@ -133,14 +133,14 @@ SCIENTIA/
 
 ### 2.1 Gestion des documents
 
-- [~] Importer un fichier PDF
-- [ ] Importer plusieurs fichiers
-- [ ] Importer un dossier entier
+- [x] Importer un fichier PDF
+- [x] Importer plusieurs fichiers
+- [x] Importer un dossier entier
 - [x] Détecter le type de fichier
-- [~] Calculer le hash du document
-- [~] Détecter les doublons
+- [x] Calculer le hash du document
+- [x] Détecter les doublons
 - [ ] Gérer les versions
-- [ ] Supprimer ou archiver un document
+- [x] Supprimer ou archiver un document
 - [ ] Conserver l'historique
 
 ### 2.2 Arborescence et classification
@@ -193,10 +193,3 @@ SCIENTIA/
 
 ---
 
-## Prochaine action
-
-1. Corriger l'import dans `tests/unit/test_documents.py` : `scientia.library.documents`.
-2. Lancer `pytest`.
-3. Confirmer `17 passed`.
-4. Committer.
-5. Passer à la sous-brique 2.1 : import multiple et import d'un dossier.

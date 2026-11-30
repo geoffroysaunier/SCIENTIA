@@ -174,3 +174,67 @@ def import_directory(
         config=config,
         permissions=permissions,
     )
+def archive_document(
+    document_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> ImportedDocument:
+    check_permission(permissions or Permissions(), "library:archive")
+
+    connection = connect(config)
+
+    try:
+        cursor = connection.execute(
+            """
+            UPDATE documents
+            SET status = 'archivé'
+            WHERE id = ?
+            """,
+            (document_id,),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Document introuvable : {document_id}")
+
+        row = connection.execute(
+            """
+            SELECT id, title, file_path, file_hash, file_type, status
+            FROM documents
+            WHERE id = ?
+            """,
+            (document_id,),
+        ).fetchone()
+
+        return ImportedDocument(
+            id=row[0],
+            title=row[1],
+            file_path=Path(row[2]),
+            file_hash=row[3],
+            file_type=row[4],
+            status=row[5],
+        )
+    finally:
+        connection.close()
+
+
+def delete_document(
+    document_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> None:
+    check_permission(permissions or Permissions(), "library:delete")
+
+    connection = connect(config)
+
+    try:
+        cursor = connection.execute(
+            "DELETE FROM documents WHERE id = ?",
+            (document_id,),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Document introuvable : {document_id}")
+    finally:
+        connection.close()
