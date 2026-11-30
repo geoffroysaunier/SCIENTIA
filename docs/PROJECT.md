@@ -83,6 +83,7 @@ Une brique est validée uniquement si :
 ```text
 SCIENTIA/
 ├── docs/
+│   └── PROJECT.md
 ├── plugins/
 ├── scripts/
 ├── src/
