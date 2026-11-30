@@ -149,7 +149,7 @@ SCIENTIA/
 - [x] Créer des sous-domaines
 - [x] Créer des étiquettes libres
 - [x] Assigner un document à plusieurs domaines
-- [~] Renommer, fusionner ou supprimer un domaine
+- [x] Renommer, fusionner ou supprimer un domaine
 - [ ] Proposer une classification automatique
 - [ ] Permettre la correction humaine
 - [ ] Conserver l'historique de classification

@@ -343,3 +343,82 @@ def delete_domain(
             raise ValueError(f"Domaine introuvable : {domain_id}")
     finally:
         connection.close()
+
+def merge_domains(
+    source_id: int,
+    target_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> Domain:
+    check_permission(permissions or Permissions(), "taxonomy:write")
+
+    if source_id == target_id:
+        raise ValueError(
+            "Impossible de fusionner un domaine avec lui-même"
+        )
+
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+        ensure_document_domains_table(connection)
+
+        source = connection.execute(
+            "SELECT id FROM domains WHERE id = ?",
+            (source_id,),
+        ).fetchone()
+
+        target = connection.execute(
+            "SELECT id FROM domains WHERE id = ?",
+            (target_id,),
+        ).fetchone()
+
+        if source is None:
+            raise ValueError(f"Domaine source introuvable : {source_id}")
+
+        if target is None:
+            raise ValueError(f"Domaine cible introuvable : {target_id}")
+
+        connection.execute(
+            "UPDATE domains SET parent_id = ? WHERE parent_id = ?",
+            (target_id, source_id),
+        )
+
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO document_domains (document_id, domain_id)
+            SELECT document_id, ? 
+            FROM document_domains
+            WHERE domain_id = ?
+            """,
+            (target_id, source_id),
+        )
+
+        connection.execute(
+            "DELETE FROM document_domains WHERE domain_id = ?",
+            (source_id,),
+        )
+
+        connection.execute(
+            "DELETE FROM domains WHERE id = ?",
+            (source_id,),
+        )
+        connection.commit()
+
+        row = connection.execute(
+            """
+            SELECT id, name, parent_id, created_at
+            FROM domains
+            WHERE id = ?
+            """,
+            (target_id,),
+        ).fetchone()
+
+        return Domain(
+            id=row[0],
+            name=row[1],
+            parent_id=row[2],
+            created_at=row[3],
+        )
+    finally:
+        connection.close()

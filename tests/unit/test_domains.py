@@ -274,3 +274,88 @@ def test_delete_domain_rejects_domain_with_children(config):
             config=config,
             permissions=permissions,
         )
+
+from scientia.taxonomy.domains import merge_domains
+
+
+def test_merge_domains_moves_documents_and_children(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    permissions = create_permissions("taxonomy:write")
+
+    source = create_domain(
+        "Mecanique",
+        config=config,
+        permissions=permissions,
+    )
+    target = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+    child = create_domain(
+        "Statique",
+        parent_id=source.id,
+        config=config,
+        permissions=permissions,
+    )
+
+    assign_document_to_domains(
+        document.id,
+        [source.id],
+        config=config,
+        permissions=permissions,
+    )
+
+    merged = merge_domains(
+        source.id,
+        target.id,
+        config=config,
+        permissions=permissions,
+    )
+
+    assert merged.id == target.id
+
+    domains = list_domains(config)
+    domain_names = [domain.name for domain in domains]
+
+    assert "Mecanique" not in domain_names
+    assert "Physique" in domain_names
+    assert "Statique" in domain_names
+
+    assignments = list_document_domains(document.id, config=config)
+
+    assert [assignment.domain_id for assignment in assignments] == [target.id]
+
+    child_in_list = next(
+        domain
+        for domain in domains
+        if domain.name == "Statique"
+    )
+
+    assert child_in_list.parent_id == target.id
+
+
+def test_merge_domains_rejects_same_domain(config):
+    permissions = create_permissions("taxonomy:write")
+
+    domain = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+
+    with pytest.raises(ValueError):
+        merge_domains(
+            domain.id,
+            domain.id,
+            config=config,
+            permissions=permissions,
+        )
