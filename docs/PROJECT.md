@@ -150,7 +150,7 @@ SCIENTIA/
 - [x] Créer des étiquettes libres
 - [x] Assigner un document à plusieurs domaines
 - [x] Renommer, fusionner ou supprimer un domaine
-- [ ] Proposer une classification automatique
+- [x] Proposer une classification automatique
 - [ ] Permettre la correction humaine
 - [ ] Conserver l'historique de classification
 
