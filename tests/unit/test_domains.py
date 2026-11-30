@@ -101,3 +101,87 @@ def test_create_domain_rejects_unknown_parent(config):
             config=config,
             permissions=create_permissions("taxonomy:write"),
         )
+
+from scientia.library.documents import import_document
+from scientia.taxonomy.domains import (
+    assign_document_to_domains,
+    list_document_domains,
+)
+
+
+def test_assign_document_to_multiple_domains(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+    mathematics = create_domain(
+        "Mathematiques",
+        config=config,
+        permissions=permissions,
+    )
+
+    assignments = assign_document_to_domains(
+        document.id,
+        [physics.id, mathematics.id],
+        config=config,
+        permissions=permissions,
+    )
+
+    assert len(assignments) == 2
+    assert {assignment.domain_id for assignment in assignments} == {
+        physics.id,
+        mathematics.id,
+    }
+
+    stored = list_document_domains(document.id, config=config)
+
+    assert len(stored) == 2
+
+
+def test_assign_document_to_unknown_domain_raises_error(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(ValueError):
+        assign_document_to_domains(
+            document.id,
+            [999],
+            config=config,
+            permissions=create_permissions("taxonomy:write"),
+        )
+
+
+def test_assign_document_to_domains_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        assign_document_to_domains(
+            document.id,
+            [],
+            config=config,
+        )

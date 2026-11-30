@@ -134,3 +134,114 @@ def list_domains(config=None) -> list[Domain]:
         ]
     finally:
         connection.close()
+
+@dataclass(frozen=True)
+class DocumentDomain:
+    document_id: int
+    domain_id: int
+
+
+def ensure_document_domains_table(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_domains (
+            document_id INTEGER NOT NULL,
+            domain_id INTEGER NOT NULL,
+            PRIMARY KEY (document_id, domain_id),
+            FOREIGN KEY (document_id) REFERENCES documents(id),
+            FOREIGN KEY (domain_id) REFERENCES domains(id)
+        )
+        """
+    )
+    connection.commit()
+
+
+def assign_document_to_domains(
+    document_id: int,
+    domain_ids: list[int],
+    config=None,
+    permissions: Permissions | None = None,
+) -> list[DocumentDomain]:
+    check_permission(permissions or Permissions(), "taxonomy:write")
+
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+        ensure_document_domains_table(connection)
+
+        for domain_id in domain_ids:
+            domain = connection.execute(
+                "SELECT id FROM domains WHERE id = ?",
+                (domain_id,),
+            ).fetchone()
+
+            if domain is None:
+                raise ValueError(f"Domaine introuvable : {domain_id}")
+
+        connection.execute(
+            "DELETE FROM document_domains WHERE document_id = ?",
+            (document_id,),
+        )
+
+        for domain_id in domain_ids:
+            connection.execute(
+                """
+                INSERT INTO document_domains (document_id, domain_id)
+                VALUES (?, ?)
+                """,
+                (document_id, domain_id),
+            )
+
+        connection.commit()
+
+        rows = connection.execute(
+            """
+            SELECT document_id, domain_id
+            FROM document_domains
+            WHERE document_id = ?
+            ORDER BY domain_id ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return [
+            DocumentDomain(
+                document_id=row[0],
+                domain_id=row[1],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()
+
+
+def list_document_domains(
+    document_id: int,
+    config=None,
+) -> list[DocumentDomain]:
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+        ensure_document_domains_table(connection)
+
+        rows = connection.execute(
+            """
+            SELECT document_id, domain_id
+            FROM document_domains
+            WHERE document_id = ?
+            ORDER BY domain_id ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return [
+            DocumentDomain(
+                document_id=row[0],
+                domain_id=row[1],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()

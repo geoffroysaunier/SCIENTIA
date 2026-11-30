@@ -148,7 +148,7 @@ SCIENTIA/
 - [x] Créer des domaines racine
 - [x] Créer des sous-domaines
 - [x] Créer des étiquettes libres
-- [ ] Assigner un document à plusieurs domaines
+- [x] Assigner un document à plusieurs domaines
 - [ ] Renommer, fusionner ou supprimer un domaine
 - [ ] Proposer une classification automatique
 - [ ] Permettre la correction humaine
