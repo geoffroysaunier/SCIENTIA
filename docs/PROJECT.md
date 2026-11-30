@@ -188,9 +188,9 @@ SCIENTIA/
 - [x] Base SQLite
 - [x] Tests de base de données
 - [ ] Migrations versionnées
-- [ ] Système de permissions (refus par défaut)
-- [ ] Mode hors ligne strict
-- [ ] Tests de permissions et hors ligne
+- [x] Système de permissions (refus par défaut)
+- [x] Mode hors ligne strict
+- [x] Tests de permissions et hors ligne
 
 ### 7.3 Stockage local
 - [~] Schéma initial : `documents`, `passages`, `domains`, `document_domains`
@@ -212,8 +212,8 @@ SCIENTIA/
 | Journalisation | [x] Validé | `test_logging.py` | `scientia.log` |
 | Bus d'événements | [x] Validé | `test_events.py` | publish / subscribe |
 | Base SQLite | [x] Validé | `test_database.py` | 6 passed, hash unique et clés étrangères |
-| Permissions | [ ] À faire | `test_permissions.py` | Refus par défaut |
-| Mode hors ligne | [ ] À faire | `test_offline.py` | Aucun appel réseau |
+| Permissions | [x] Validé | `test_permissions.py` | Refus par défaut |
+| Mode hors ligne | [x] Validé | `test_offline.py` | Blocage réseau réseau |
 
 **Critères de validation de la brique 1**
 - [x] pytest passe sur config, logging, events
@@ -422,7 +422,7 @@ Aucune brique `VALIDÉ` si ses tests ne passent pas.
 
 | Jalon | Critère | Statut |
 |---|---|---|
-| J1 — Socle | Config, logs, événements, SQLite, permissions, hors ligne | [~] En cours |
+| J1 — Socle | Config, logs, événements, SQLite, permissions, hors ligne | [x] Validé — migrations et stockage avancé à prévoir |
 | J2 — Bibliothèque | Import, classement, recherche d'un PDF | [ ] |
 | J3 — Salle d'attente | PDF analysé, en attente de validation | [ ] |
 | J4 — Indexation | Les bons passages sont retrouvés | [ ] |
@@ -437,23 +437,3 @@ Aucune brique `VALIDÉ` si ses tests ne passent pas.
 | J13 — Portable | Export, déplacement, relance | [ ] |
 
 ---
-
-## 22. Journal de session
-
-### Session 1 — 2026-11-30
-- [x] Cadrage, architecture modulaire, interface trois colonnes
-- [x] Environnement WSL, Python, pytest, Git
-- [x] `config`, `logging`, `events` + 3 tests verts
-- [~] `database.py` + `test_database.py` fournis, à lancer
-- [ ] Permissions, mode hors ligne
-
----
-
-## 23. Prochaines actions
-
-1. Lancer `pytest` après `database.py` : attendu `6 passed`.
-2. `git add . && git commit -m "feat(core): add sqlite database schema with tests"`
-3. Cocher SQLite dans la section 7.2 et le tableau de suivi.
-4. Brique 1.2 — Permissions (refus par défaut).
-5. Brique 1.2 — Mode hors ligne strict.
-6. Validation manuelle, puis passage à la Phase 2.
