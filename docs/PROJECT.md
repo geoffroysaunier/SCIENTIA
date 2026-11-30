@@ -152,7 +152,7 @@ SCIENTIA/
 - [x] Renommer, fusionner ou supprimer un domaine
 - [x] Proposer une classification automatique
 - [x] Permettre la correction humaine
-- [ ] Conserver l'historique de classification
+- [x] Conserver l'historique de classification
 
 ### 2.3 Interface de bibliothèque
 

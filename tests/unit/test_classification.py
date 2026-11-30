@@ -134,3 +134,53 @@ def test_correct_document_classification_requires_permission(config, tmp_path):
             "Correction humaine",
             config=config,
         )
+
+from scientia.taxonomy.classification import get_classification_history
+
+
+def test_classification_history_records_human_correction(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+
+    correct_document_classification(
+        document.id,
+        [physics.id],
+        "Domaine corrigé après vérification",
+        config=config,
+        permissions=permissions,
+    )
+
+    history = get_classification_history(document.id, config=config)
+
+    assert len(history) == 1
+    assert history[0]["event_type"] == "classification corrigée"
+    assert history[0]["detail"] == "Domaine corrigé après vérification"
+
+
+def test_classification_history_is_empty_without_correction(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    history = get_classification_history(document.id, config=config)
+
+    assert history == []

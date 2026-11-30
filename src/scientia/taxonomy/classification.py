@@ -116,3 +116,39 @@ def correct_document_classification(
         return domain_ids
     finally:
         connection.close()
+
+CLASSIFICATION_EVENT_TYPES = {
+    "classification corrigée",
+}
+
+
+def get_classification_history(
+    document_id: int,
+    config=None,
+) -> list:
+    connection = connect(config)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT id, document_id, event_type, detail, created_at
+            FROM document_history
+            WHERE document_id = ?
+              AND event_type IN ('classification corrigée')
+            ORDER BY created_at ASC, id ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return [
+            {
+                "id": row[0],
+                "document_id": row[1],
+                "event_type": row[2],
+                "detail": row[3],
+                "created_at": row[4],
+            }
+            for row in rows
+        ]
+    finally:
+        connection.close()
