@@ -84,3 +84,58 @@ def test_list_documents_returns_imported_documents(config, tmp_path):
 
     assert len(documents) == 1
     assert documents[0].title == "Cours de mécanique"
+
+from scientia.library.documents import import_directory, import_documents
+
+
+def test_import_documents_imports_multiple_files_and_skips_duplicates(
+    config,
+    tmp_path,
+):
+    first = tmp_path / "cours_1.pdf"
+    second = tmp_path / "cours_2.pdf"
+    duplicate = tmp_path / "cours_1_copy.pdf"
+
+    first.write_bytes(b"premier cours")
+    second.write_bytes(b"deuxieme cours")
+    duplicate.write_bytes(b"premier cours")
+
+    permissions = create_permissions("library:import")
+
+    result = import_documents(
+        [first, second, duplicate],
+        config=config,
+        permissions=permissions,
+    )
+
+    assert len(result.imported) == 2
+    assert len(result.skipped) == 1
+    assert result.skipped[0] == duplicate
+    assert list_documents(config)[0].title == "cours_1"
+
+
+def test_import_directory_imports_all_files(config, tmp_path):
+    directory = tmp_path / "documents"
+    directory.mkdir()
+
+    (directory / "cours_1.pdf").write_bytes(b"premier cours")
+    (directory / "cours_2.pdf").write_bytes(b"deuxieme cours")
+
+    result = import_directory(
+        directory,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    assert len(result.imported) == 2
+    assert result.skipped == []
+    assert len(list_documents(config)) == 2
+
+
+def test_import_directory_requires_existing_directory(config, tmp_path):
+    with pytest.raises(NotADirectoryError):
+        import_directory(
+            tmp_path / "inexistant",
+            config=config,
+            permissions=create_permissions("library:import"),
+        )

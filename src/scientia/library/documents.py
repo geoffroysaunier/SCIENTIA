@@ -119,3 +119,58 @@ def list_documents(config=None) -> list[ImportedDocument]:
         ]
     finally:
         connection.close()
+
+@dataclass(frozen=True)
+class ImportBatch:
+    imported: list[ImportedDocument]
+    skipped: list[Path]
+
+
+def import_documents(
+    file_paths: list[Path],
+    config=None,
+    permissions: Permissions | None = None,
+) -> ImportBatch:
+    check_permission(permissions or Permissions(), "library:import")
+
+    imported: list[ImportedDocument] = []
+    skipped: list[Path] = []
+
+    for file_path in file_paths:
+        try:
+            imported.append(
+                import_document(
+                    Path(file_path),
+                    config=config,
+                    permissions=permissions,
+                )
+            )
+        except ValueError:
+            skipped.append(Path(file_path))
+
+    return ImportBatch(imported=imported, skipped=skipped)
+
+
+def import_directory(
+    directory_path: Path,
+    config=None,
+    permissions: Permissions | None = None,
+) -> ImportBatch:
+    check_permission(permissions or Permissions(), "library:import")
+
+    directory = Path(directory_path)
+
+    if not directory.is_dir():
+        raise NotADirectoryError(f"Dossier introuvable : {directory}")
+
+    file_paths = sorted(
+        path
+        for path in directory.iterdir()
+        if path.is_file()
+    )
+
+    return import_documents(
+        file_paths,
+        config=config,
+        permissions=permissions,
+    )
