@@ -181,10 +181,10 @@ SCIENTIA/
 - [x] Créer le module `core`.
 - [x] Créer la configuration locale.
 - [x] Créer le premier test de configuration.
-- [ ] Créer la journalisation.
-- [ ] Créer les tests de journalisation.
-- [ ] Créer le bus d’événements.
-- [ ] Créer les tests du bus d’événements.
+- [x] Créer la journalisation.
+- [x] Créer les tests de journalisation.
+- [x] Créer le bus d’événements.
+- [x] Créer les tests du bus d’événements.
 - [ ] Créer la base SQLite.
 - [ ] Créer les migrations.
 - [ ] Créer les tests de base de données.
