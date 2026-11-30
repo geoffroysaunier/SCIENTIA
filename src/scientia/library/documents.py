@@ -254,6 +254,74 @@ def get_document_metadata(
     finally:
         connection.close()
 
+def ensure_indexing_status_column(connection: sqlite3.Connection) -> None:
+    columns = {
+        row[1]
+        for row in connection.execute(
+            "PRAGMA table_info(documents)"
+        ).fetchall()
+    }
+
+    if "indexing_status" not in columns:
+        connection.execute(
+            "ALTER TABLE documents ADD COLUMN indexing_status TEXT "
+            "NOT NULL DEFAULT 'non indexé'"
+        )
+
+    connection.commit()
+
+
+def get_indexing_status(
+    document_id: int,
+    config=None,
+) -> str:
+    connection = connect(config)
+
+    try:
+        ensure_indexing_status_column(connection)
+
+        row = connection.execute(
+            "SELECT indexing_status FROM documents WHERE id = ?",
+            (document_id,),
+        ).fetchone()
+
+        if row is None:
+            raise ValueError(f"Document introuvable : {document_id}")
+
+        return row[0]
+    finally:
+        connection.close()
+
+
+def update_indexing_status(
+    document_id: int,
+    indexing_status: str,
+    config=None,
+    permissions: Permissions | None = None,
+) -> str:
+    check_permission(permissions or Permissions(), "library:index")
+
+    if indexing_status not in {"non indexé", "en cours", "indexé", "échec"}:
+        raise ValueError(f"Statut d'indexation invalide : {indexing_status}")
+
+    connection = connect(config)
+
+    try:
+        ensure_indexing_status_column(connection)
+
+        cursor = connection.execute(
+            "UPDATE documents SET indexing_status = ? WHERE id = ?",
+            (indexing_status, document_id),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Document introuvable : {document_id}")
+
+        return indexing_status
+    finally:
+        connection.close()
+
 @dataclass(frozen=True)
 class ImportBatch:
     imported: list[ImportedDocument]

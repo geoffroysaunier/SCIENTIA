@@ -161,7 +161,7 @@ SCIENTIA/
 - [x] Filtrer par domaine, type, statut et date
 - [ ] Ouvrir un aperçu PDF
 - [x] Afficher les métadonnées
-- [ ] Afficher le statut d'indexation
+- [x] Afficher le statut d'indexation
 - [ ] Permettre le drag-and-drop
 - [ ] Afficher les erreurs d'import
 

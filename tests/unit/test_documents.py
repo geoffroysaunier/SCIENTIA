@@ -620,3 +620,80 @@ def test_get_document_metadata_returns_document_and_domains(config, tmp_path):
 def test_get_document_metadata_raises_error_for_unknown_document(config):
     with pytest.raises(ValueError):
         get_document_metadata(999, config=config)
+
+
+from scientia.library.documents import (
+    get_indexing_status,
+    update_indexing_status,
+)
+
+
+def test_imported_document_has_default_indexing_status(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    assert get_indexing_status(document.id, config=config) == "non indexé"
+
+
+def test_update_indexing_status_changes_status(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    result = update_indexing_status(
+        document.id,
+        "indexé",
+        config=config,
+        permissions=create_permissions("library:index"),
+    )
+
+    assert result == "indexé"
+    assert get_indexing_status(document.id, config=config) == "indexé"
+
+
+def test_update_indexing_status_rejects_invalid_status(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(ValueError):
+        update_indexing_status(
+            document.id,
+            "statut inconnu",
+            config=config,
+            permissions=create_permissions("library:index"),
+        )
+
+
+def test_update_indexing_status_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        update_indexing_status(
+            document.id,
+            "indexé",
+            config=config,
+        )
