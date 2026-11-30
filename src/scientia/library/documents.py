@@ -1,0 +1,121 @@
+import hashlib
+import sqlite3
+from dataclasses import dataclass
+from pathlib import Path
+
+from scientia.core.database import connect
+from scientia.core.permissions import PermissionDenied, Permissions, check_permission
+
+
+@dataclass(frozen=True)
+class ImportedDocument:
+    id: int
+    title: str | None
+    file_path: Path
+    file_hash: str
+    file_type: str
+    status: str
+
+
+def compute_file_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(65536), b""):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+def detect_file_type(path: Path) -> str:
+    return path.suffix.lower().lstrip(".") or "unknown"
+
+
+def import_document(
+    file_path: Path,
+    title: str | None = None,
+    config=None,
+    permissions: Permissions | None = None,
+) -> ImportedDocument:
+    check_permission(permissions or Permissions(), "library:import")
+
+    file_path = Path(file_path)
+
+    if not file_path.is_file():
+        raise FileNotFoundError(f"Fichier introuvable : {file_path}")
+
+    file_hash = compute_file_hash(file_path)
+    file_type = detect_file_type(file_path)
+    connection = connect(config)
+
+    try:
+        existing = connection.execute(
+            "SELECT id FROM documents WHERE file_hash = ?",
+            (file_hash,),
+        ).fetchone()
+
+        if existing:
+            raise ValueError(
+                f"Document déjà importé : {file_path.name} (hash {file_hash})"
+            )
+
+        cursor = connection.execute(
+            """
+            INSERT INTO documents (title, file_path, file_hash, file_type)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                title or file_path.stem,
+                str(file_path),
+                file_hash,
+                file_type,
+            ),
+        )
+        connection.commit()
+
+        row = connection.execute(
+            """
+            SELECT id, title, file_path, file_hash, file_type, status
+            FROM documents
+            WHERE id = ?
+            """,
+            (cursor.lastrowid,),
+        ).fetchone()
+
+        return ImportedDocument(
+            id=row[0],
+            title=row[1],
+            file_path=Path(row[2]),
+            file_hash=row[3],
+            file_type=row[4],
+            status=row[5],
+        )
+    finally:
+        connection.close()
+
+
+def list_documents(config=None) -> list[ImportedDocument]:
+    connection = connect(config)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT id, title, file_path, file_hash, file_type, status
+            FROM documents
+            ORDER BY imported_at DESC
+            """
+        ).fetchall()
+
+        return [
+            ImportedDocument(
+                id=row[0],
+                title=row[1],
+                file_path=Path(row[2]),
+                file_hash=row[3],
+                file_type=row[4],
+                status=row[5],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()

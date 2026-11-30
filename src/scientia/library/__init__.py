@@ -1,0 +1,1 @@
+"""Bibliothèque documentaire de SCIENTIA."""
