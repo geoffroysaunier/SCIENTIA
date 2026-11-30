@@ -127,6 +127,59 @@ def list_documents(config=None) -> list[ImportedDocument]:
     finally:
         connection.close()
 
+def search_documents(
+    query: str | None = None,
+    file_type: str | None = None,
+    status: str | None = None,
+    config=None,
+) -> list[ImportedDocument]:
+    connection = connect(config)
+
+    try:
+        conditions: list[str] = []
+        parameters: list[str] = []
+
+        if query:
+            conditions.append(
+                "(LOWER(title) LIKE ? OR LOWER(file_path) LIKE ?)"
+            )
+            search = f"%{query.lower()}%"
+            parameters.extend([search, search])
+
+        if file_type:
+            conditions.append("file_type = ?")
+            parameters.append(file_type.lower())
+
+        if status:
+            conditions.append("status = ?")
+            parameters.append(status.lower())
+
+        sql = """
+            SELECT id, title, file_path, file_hash, file_type, status
+            FROM documents
+        """
+
+        if conditions:
+            sql += " WHERE " + " AND ".join(conditions)
+
+        sql += " ORDER BY imported_at DESC"
+
+        rows = connection.execute(sql, parameters).fetchall()
+
+        return [
+            ImportedDocument(
+                id=row[0],
+                title=row[1],
+                file_path=Path(row[2]),
+                file_hash=row[3],
+                file_type=row[4],
+                status=row[5],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()
+
 @dataclass(frozen=True)
 class ImportBatch:
     imported: list[ImportedDocument]

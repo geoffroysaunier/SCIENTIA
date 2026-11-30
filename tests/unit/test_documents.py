@@ -341,3 +341,98 @@ def test_add_document_version_requires_permission(config, tmp_path):
 
     with pytest.raises(PermissionDenied):
         add_document_version(document.id, file, config=config)
+
+from scientia.library.documents import search_documents
+
+
+def test_search_documents_filters_by_query(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    mechanics = tmp_path / "mecanique.pdf"
+    chemistry = tmp_path / "chimie.pdf"
+
+    mechanics.write_bytes(b"contenu mecanique")
+    chemistry.write_bytes(b"contenu chimie")
+
+    import_document(
+        mechanics,
+        title="Cours de mécanique",
+        config=config,
+        permissions=permissions,
+    )
+    import_document(
+        chemistry,
+        title="Cours de chimie",
+        config=config,
+        permissions=permissions,
+    )
+
+    results = search_documents(
+        "mécanique",
+        config=config,
+    )
+
+    assert len(results) == 1
+    assert results[0].title == "Cours de mécanique"
+
+
+def test_search_documents_filters_by_file_type_and_status(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    pdf = tmp_path / "cours.pdf"
+    text = tmp_path / "notes.txt"
+
+    pdf.write_bytes(b"contenu pdf")
+    text.write_bytes(b"contenu texte")
+
+    document = import_document(
+        pdf,
+        config=config,
+        permissions=permissions,
+    )
+    import_document(
+        text,
+        config=config,
+        permissions=permissions,
+    )
+
+    archive_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:archive"),
+    )
+
+    results = search_documents(
+        file_type="pdf",
+        status="archivé",
+        config=config,
+    )
+
+    assert len(results) == 1
+    assert results[0].file_type == "pdf"
+    assert results[0].status == "archivé"
+
+
+def test_search_documents_returns_all_documents_without_filters(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    first = tmp_path / "cours_1.pdf"
+    second = tmp_path / "cours_2.pdf"
+
+    first.write_bytes(b"premier cours")
+    second.write_bytes(b"deuxieme cours")
+
+    import_document(
+        first,
+        config=config,
+        permissions=permissions,
+    )
+    import_document(
+        second,
+        config=config,
+        permissions=permissions,
+    )
+
+    results = search_documents(config=config)
+
+    assert len(results) == 2
