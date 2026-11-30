@@ -269,3 +269,75 @@ def test_delete_document_preserves_history(config, tmp_path):
     event_types = [event.event_type for event in history]
 
     assert event_types == ["importé", "supprimé"]
+from scientia.library.documents import (
+    add_document_version,
+    list_document_versions,
+)
+
+
+def test_add_document_version_creates_incrementing_versions(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    version_1 = add_document_version(
+        document.id,
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    updated = tmp_path / "cours_v2.pdf"
+    updated.write_bytes(b"contenu du cours mis a jour")
+
+    version_2 = add_document_version(
+        document.id,
+        updated,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    versions = list_document_versions(document.id, config=config)
+
+    assert version_1.version_number == 1
+    assert version_2.version_number == 2
+    assert len(versions) == 2
+    assert versions[0].file_hash != versions[1].file_hash
+
+
+def test_add_document_version_requires_existing_file(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(FileNotFoundError):
+        add_document_version(
+            document.id,
+            tmp_path / "inexistant.pdf",
+            config=config,
+            permissions=create_permissions("library:import"),
+        )
+
+
+def test_add_document_version_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        add_document_version(document.id, file, config=config)

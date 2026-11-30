@@ -271,6 +271,139 @@ class DocumentEvent:
     detail: str | None
     created_at: str
 
+@dataclass(frozen=True)
+class DocumentVersion:
+    id: int
+    document_id: int
+    version_number: int
+    file_path: Path
+    file_hash: str
+    created_at: str
+
+
+def ensure_document_versions_table(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_versions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            version_number INTEGER NOT NULL,
+            file_path TEXT NOT NULL,
+            file_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (document_id, version_number)
+        )
+        """
+    )
+    connection.commit()
+
+
+def add_document_version(
+    document_id: int,
+    file_path: Path,
+    config=None,
+    permissions: Permissions | None = None,
+) -> DocumentVersion:
+    check_permission(permissions or Permissions(), "library:import")
+
+    file_path = Path(file_path)
+
+    if not file_path.is_file():
+        raise FileNotFoundError(f"Fichier introuvable : {file_path}")
+
+    file_hash = compute_file_hash(file_path)
+    connection = connect(config)
+
+    try:
+        ensure_document_versions_table(connection)
+
+        row = connection.execute(
+            """
+            SELECT COALESCE(MAX(version_number), 0)
+            FROM document_versions
+            WHERE document_id = ?
+            """,
+            (document_id,),
+        ).fetchone()
+
+        version_number = row[0] + 1
+
+        cursor = connection.execute(
+            """
+            INSERT INTO document_versions
+                (document_id, version_number, file_path, file_hash)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                document_id,
+                version_number,
+                str(file_path),
+                file_hash,
+            ),
+        )
+        connection.commit()
+
+        record_document_event(
+            connection,
+            document_id,
+            "version ajoutée",
+            f"Version {version_number} ajoutée : {file_path.name}",
+        )
+
+        created = connection.execute(
+            """
+            SELECT id, document_id, version_number, file_path, file_hash, created_at
+            FROM document_versions
+            WHERE id = ?
+            """,
+            (cursor.lastrowid,),
+        ).fetchone()
+
+        return DocumentVersion(
+            id=created[0],
+            document_id=created[1],
+            version_number=created[2],
+            file_path=Path(created[3]),
+            file_hash=created[4],
+            created_at=created[5],
+        )
+    finally:
+        connection.close()
+
+
+def list_document_versions(
+    document_id: int,
+    config=None,
+) -> list[DocumentVersion]:
+    connection = connect(config)
+
+    try:
+        ensure_document_versions_table(connection)
+
+        rows = connection.execute(
+            """
+            SELECT id, document_id, version_number, file_path, file_hash, created_at
+            FROM document_versions
+            WHERE document_id = ?
+            ORDER BY version_number ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return [
+            DocumentVersion(
+                id=row[0],
+                document_id=row[1],
+                version_number=row[2],
+                file_path=Path(row[3]),
+                file_hash=row[4],
+                created_at=row[5],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()
+
 
 def ensure_document_history_table(connection: sqlite3.Connection) -> None:
     connection.execute(

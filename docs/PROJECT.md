@@ -139,7 +139,7 @@ SCIENTIA/
 - [x] Détecter le type de fichier
 - [x] Calculer le hash du document
 - [x] Détecter les doublons
-- [ ] Gérer les versions
+- [x] Gérer les versions
 - [x] Supprimer ou archiver un document
 - [x] Conserver l'historique
 
