@@ -206,3 +206,66 @@ def test_delete_document_requires_permission(config, tmp_path):
 
     with pytest.raises(PermissionDenied):
         delete_document(document.id, config=config)
+
+from scientia.library.documents import get_document_history
+
+
+def test_import_document_records_history(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    history = get_document_history(document.id, config=config)
+
+    assert len(history) == 1
+    assert history[0].event_type == "importé"
+    assert history[0].document_id == document.id
+
+
+def test_archive_document_records_history(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    archive_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:archive"),
+    )
+
+    history = get_document_history(document.id, config=config)
+    event_types = [event.event_type for event in history]
+
+    assert event_types == ["importé", "archivé"]
+
+
+def test_delete_document_preserves_history(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    delete_document(
+        document.id,
+        config=config,
+        permissions=create_permissions("library:delete"),
+    )
+
+    history = get_document_history(document.id, config=config)
+    event_types = [event.event_type for event in history]
+
+    assert event_types == ["importé", "supprimé"]

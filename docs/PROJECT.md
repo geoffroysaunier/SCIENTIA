@@ -141,7 +141,7 @@ SCIENTIA/
 - [x] Détecter les doublons
 - [ ] Gérer les versions
 - [x] Supprimer ou archiver un document
-- [ ] Conserver l'historique
+- [x] Conserver l'historique
 
 ### 2.2 Arborescence et classification
 

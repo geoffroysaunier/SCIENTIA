@@ -73,6 +73,13 @@ def import_document(
         )
         connection.commit()
 
+        record_document_event(
+            connection,
+            cursor.lastrowid,
+            "importé",
+            f"Fichier importé : {file_path.name}",
+        )
+
         row = connection.execute(
             """
             SELECT id, title, file_path, file_hash, file_type, status
@@ -194,6 +201,13 @@ def archive_document(
         )
         connection.commit()
 
+        record_document_event(
+            connection,
+            document_id,
+            "archivé",
+            "Document archivé",
+        )
+
         if cursor.rowcount != 1:
             raise ValueError(f"Document introuvable : {document_id}")
 
@@ -228,13 +242,97 @@ def delete_document(
     connection = connect(config)
 
     try:
+
+        record_document_event(
+            connection,
+            document_id,
+            "supprimé",
+            "Document supprimé",
+        )
+
         cursor = connection.execute(
             "DELETE FROM documents WHERE id = ?",
             (document_id,),
         )
         connection.commit()
 
+
+
         if cursor.rowcount != 1:
             raise ValueError(f"Document introuvable : {document_id}")
+    finally:
+        connection.close()
+
+@dataclass(frozen=True)
+class DocumentEvent:
+    id: int
+    document_id: int
+    event_type: str
+    detail: str | None
+    created_at: str
+
+
+def ensure_document_history_table(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            event_type TEXT NOT NULL,
+            detail TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    connection.commit()
+
+
+def record_document_event(
+    connection: sqlite3.Connection,
+    document_id: int,
+    event_type: str,
+    detail: str | None = None,
+) -> None:
+    ensure_document_history_table(connection)
+
+    connection.execute(
+        """
+        INSERT INTO document_history (document_id, event_type, detail)
+        VALUES (?, ?, ?)
+        """,
+        (document_id, event_type, detail),
+    )
+    connection.commit()
+
+
+def get_document_history(
+    document_id: int,
+    config=None,
+) -> list[DocumentEvent]:
+    connection = connect(config)
+
+    try:
+        ensure_document_history_table(connection)
+
+        rows = connection.execute(
+            """
+            SELECT id, document_id, event_type, detail, created_at
+            FROM document_history
+            WHERE document_id = ?
+            ORDER BY created_at ASC, id ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return [
+            DocumentEvent(
+                id=row[0],
+                document_id=row[1],
+                event_type=row[2],
+                detail=row[3],
+                created_at=row[4],
+            )
+            for row in rows
+        ]
     finally:
         connection.close()
