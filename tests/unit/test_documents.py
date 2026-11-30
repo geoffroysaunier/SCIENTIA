@@ -571,3 +571,52 @@ def test_search_documents_combines_domain_type_and_status_filters(
 
     assert len(results) == 1
     assert results[0].id == document.id
+
+from scientia.library.documents import get_document_metadata
+
+
+def test_get_document_metadata_returns_document_and_domains(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        title="Cours de mécanique",
+        config=config,
+        permissions=permissions,
+    )
+
+    taxonomy_permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+    mathematics = create_domain(
+        "Mathematiques",
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    assign_document_to_domains(
+        document.id,
+        [physics.id, mathematics.id],
+        config=config,
+        permissions=taxonomy_permissions,
+    )
+
+    metadata = get_document_metadata(document.id, config=config)
+
+    assert metadata.document.id == document.id
+    assert metadata.document.title == "Cours de mécanique"
+    assert metadata.document.file_type == "pdf"
+    assert metadata.document.status == "deposé"
+    assert metadata.domain_ids == [physics.id, mathematics.id]
+
+
+def test_get_document_metadata_raises_error_for_unknown_document(config):
+    with pytest.raises(ValueError):
+        get_document_metadata(999, config=config)

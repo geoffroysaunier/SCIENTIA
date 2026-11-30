@@ -206,6 +206,55 @@ def search_documents(
         connection.close()
 
 @dataclass(frozen=True)
+class DocumentMetadata:
+    document: ImportedDocument
+    domain_ids: list[int]
+
+
+def get_document_metadata(
+    document_id: int,
+    config=None,
+) -> DocumentMetadata:
+    connection = connect(config)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT id, title, file_path, file_hash, file_type, status
+            FROM documents
+            WHERE id = ?
+            """,
+            (document_id,),
+        ).fetchone()
+
+        if row is None:
+            raise ValueError(f"Document introuvable : {document_id}")
+
+        domain_rows = connection.execute(
+            """
+            SELECT domain_id
+            FROM document_domains
+            WHERE document_id = ?
+            ORDER BY domain_id ASC
+            """,
+            (document_id,),
+        ).fetchall()
+
+        return DocumentMetadata(
+            document=ImportedDocument(
+                id=row[0],
+                title=row[1],
+                file_path=Path(row[2]),
+                file_hash=row[3],
+                file_type=row[4],
+                status=row[5],
+            ),
+            domain_ids=[domain_row[0] for domain_row in domain_rows],
+        )
+    finally:
+        connection.close()
+
+@dataclass(frozen=True)
 class ImportBatch:
     imported: list[ImportedDocument]
     skipped: list[Path]

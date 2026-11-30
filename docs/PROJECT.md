@@ -160,7 +160,7 @@ SCIENTIA/
 - [x] Rechercher un document
 - [x] Filtrer par domaine, type, statut et date
 - [ ] Ouvrir un aperçu PDF
-- [ ] Afficher les métadonnées
+- [x] Afficher les métadonnées
 - [ ] Afficher le statut d'indexation
 - [ ] Permettre le drag-and-drop
 - [ ] Afficher les erreurs d'import
