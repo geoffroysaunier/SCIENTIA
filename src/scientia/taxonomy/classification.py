@@ -1,7 +1,15 @@
 from dataclasses import dataclass
 
+from scientia.core.database import connect
+
 from scientia.core.permissions import Permissions, check_permission
 from scientia.taxonomy.domains import Domain
+
+from scientia.library.documents import record_document_event
+from scientia.taxonomy.domains import (
+    ensure_document_domains_table,
+    ensure_domains_table,
+)
 
 
 @dataclass(frozen=True)
@@ -54,3 +62,57 @@ def suggest_domains(
         suggestions,
         key=lambda suggestion: (-suggestion.score, suggestion.domain_name),
     )
+
+def correct_document_classification(
+    document_id: int,
+    domain_ids: list[int],
+    reason: str,
+    config=None,
+    permissions: Permissions | None = None,
+) -> list[int]:
+    check_permission(permissions or Permissions(), "taxonomy:write")
+
+    if not reason.strip():
+        raise ValueError("La raison de la correction est obligatoire")
+
+    connection = connect(config)
+
+    try:
+        ensure_domains_table(connection)
+        ensure_document_domains_table(connection)
+
+        for domain_id in domain_ids:
+            domain = connection.execute(
+                "SELECT id FROM domains WHERE id = ?",
+                (domain_id,),
+            ).fetchone()
+
+            if domain is None:
+                raise ValueError(f"Domaine introuvable : {domain_id}")
+
+        connection.execute(
+            "DELETE FROM document_domains WHERE document_id = ?",
+            (document_id,),
+        )
+
+        for domain_id in domain_ids:
+            connection.execute(
+                """
+                INSERT INTO document_domains (document_id, domain_id)
+                VALUES (?, ?)
+                """,
+                (document_id, domain_id),
+            )
+
+        connection.commit()
+
+        record_document_event(
+            connection,
+            document_id,
+            "classification corrigée",
+            reason.strip(),
+        )
+
+        return domain_ids
+    finally:
+        connection.close()

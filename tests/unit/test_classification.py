@@ -64,3 +64,73 @@ def test_suggest_domains_requires_permission(config):
             [],
             config=config,
         )
+
+from scientia.library.documents import get_document_history, import_document
+from scientia.taxonomy.classification import correct_document_classification
+from scientia.taxonomy.domains import list_document_domains
+
+
+def test_correct_document_classification_assigns_domains_and_records_history(
+    config,
+    tmp_path,
+):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    permissions = create_permissions("taxonomy:write")
+
+    physics = create_domain(
+        "Physique",
+        config=config,
+        permissions=permissions,
+    )
+    chemistry = create_domain(
+        "Chimie",
+        config=config,
+        permissions=permissions,
+    )
+
+    corrected = correct_document_classification(
+        document.id,
+        [physics.id, chemistry.id],
+        "Correction humaine après vérification",
+        config=config,
+        permissions=permissions,
+    )
+
+    assert corrected == [physics.id, chemistry.id]
+
+    assignments = list_document_domains(document.id, config=config)
+    assignment_ids = [assignment.domain_id for assignment in assignments]
+
+    assert assignment_ids == [physics.id, chemistry.id]
+
+    history = get_document_history(document.id, config=config)
+    event_types = [event.event_type for event in history]
+
+    assert "classification corrigée" in event_types
+
+
+def test_correct_document_classification_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        correct_document_classification(
+            document.id,
+            [],
+            "Correction humaine",
+            config=config,
+        )
