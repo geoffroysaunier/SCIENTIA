@@ -1,0 +1,50 @@
+import shutil
+from datetime import datetime
+from pathlib import Path
+
+from scientia.core.permissions import Permissions, check_permission
+
+
+def create_backup(
+    config=None,
+    permissions: Permissions | None = None,
+) -> Path:
+    check_permission(permissions or Permissions(), "backup:create")
+
+    database_path = Path(config.data_dir) / "scientia.db"
+
+    if not database_path.is_file():
+        raise FileNotFoundError(
+            f"Base de données introuvable : {database_path}"
+        )
+
+    backup_dir = Path(config.data_dir) / "backups"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_path = backup_dir / f"scientia-{timestamp}.db"
+
+    shutil.copy2(database_path, backup_path)
+
+    return backup_path
+
+
+def list_backups(
+    config=None,
+    permissions: Permissions | None = None,
+) -> list[Path]:
+    check_permission(permissions or Permissions(), "backup:read")
+
+    backup_dir = Path(config.data_dir) / "backups"
+
+    if not backup_dir.is_dir():
+        return []
+
+    return sorted(
+        (
+            path
+            for path in backup_dir.glob("scientia-*.db")
+            if path.is_file()
+        ),
+        key=lambda path: path.name,
+    )
