@@ -230,3 +230,55 @@ def test_validate_queue_item_requires_permission(config, tmp_path):
             "validé",
             config=config,
         )
+
+def test_list_queue_filters_by_status(config, tmp_path):
+    permissions = create_permissions("library:import")
+
+    first = tmp_path / "cours_1.pdf"
+    second = tmp_path / "cours_2.pdf"
+
+    first.write_bytes(b"premier cours")
+    second.write_bytes(b"deuxieme cours")
+
+    first_document = import_document(
+        first,
+        config=config,
+        permissions=permissions,
+    )
+    second_document = import_document(
+        second,
+        config=config,
+        permissions=permissions,
+    )
+
+    queue_permissions = create_permissions("ingest:write")
+
+    first_item = add_document_to_queue(
+        first_document.id,
+        config=config,
+        permissions=queue_permissions,
+    )
+    second_item = add_document_to_queue(
+        second_document.id,
+        config=config,
+        permissions=queue_permissions,
+    )
+
+    validate_queue_item(
+        first_item.id,
+        "validé",
+        config=config,
+        permissions=create_permissions("ingest:validate"),
+    )
+
+    pending = list_queue(config, status="en_attente")
+    validated = list_queue(config, status="validé")
+    all_items = list_queue(config)
+
+    assert [item.id for item in pending] == [second_item.id]
+    assert [item.id for item in validated] == [first_item.id]
+    assert len(all_items) == 2
+
+
+def test_list_queue_returns_empty_list_for_unknown_status(config):
+    assert list_queue(config, status="inconnu") == []

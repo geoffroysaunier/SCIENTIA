@@ -85,19 +85,33 @@ def add_document_to_queue(
         connection.close()
 
 
-def list_queue(config=None) -> list[QueueItem]:
+def list_queue(
+    config=None,
+    status: str | None = None,
+) -> list[QueueItem]:
     connection = connect(config)
 
     try:
         ensure_queue_table(connection)
 
-        rows = connection.execute(
-            """
-            SELECT id, document_id, status, created_at
-            FROM ingestion_queue
-            ORDER BY created_at ASC, id ASC
-            """
-        ).fetchall()
+        if status is None:
+            rows = connection.execute(
+                """
+                SELECT id, document_id, status, created_at
+                FROM ingestion_queue
+                ORDER BY created_at ASC, id ASC
+                """
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                """
+                SELECT id, document_id, status, created_at
+                FROM ingestion_queue
+                WHERE status = ?
+                ORDER BY created_at ASC, id ASC
+                """,
+                (status,),
+            ).fetchall()
 
         return [
             QueueItem(
@@ -110,6 +124,7 @@ def list_queue(config=None) -> list[QueueItem]:
         ]
     finally:
         connection.close()
+
 
 def validate_queue_item(
     item_id: int,
