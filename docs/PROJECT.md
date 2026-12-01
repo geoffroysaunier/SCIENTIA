@@ -173,7 +173,7 @@ SCIENTIA/
 - [~] Phase 4 — Extraction et indexation
 - [~] Phase 5 — Citations et export
 - [~] Phase 6 — Sauvegardes
-- [ ] Phase 7 — Modèles IA locaux
+- [~] Phase 7 — Modèles IA locaux
 - [ ] Phase 8 — Chat scientifique
 - [ ] Phase 9 — Fiabilité scientifique
 - [ ] Phase 10 — Calculs et sciences
