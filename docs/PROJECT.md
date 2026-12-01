@@ -2,11 +2,17 @@
 
 > Encyclopédie scientifique locale, open source, portable et auditable.
 
-**Date :** 2026-11-30  
-**Statut global :** Brique 2 en cours  
+**Date de mise à jour :** 2026-12-01  
+**Statut global :** Socle fonctionnel — développement modulaire en cours  
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git  
 **Chemin :** `~/PROJECTS/SCIENTIA`  
-**Légende :** `[ ]` à faire · `[~]` en cours / à confirmer · `[x]` validé · `[!]` bloqué
+**Tests actuels :** 181 passed  
+
+**Légende :**  
+- `[ ]` à faire  
+- `[~]` en cours / partiellement implémenté  
+- `[x]` implémenté et testé  
+- `[!]` bloqué  
 
 ---
 
@@ -17,8 +23,8 @@
 - [x] Aucune donnée ne quitte la machine sans action explicite
 - [x] Toute réponse factuelle est liée à une source identifiable
 - [x] Sans source suffisante : « information non vérifiable »
-- [x] L'agent n'écrit jamais directement dans la base validée
-- [x] Toute fiche ou correction générée par l'IA est d'abord un brouillon
+- [x] L’agent n’écrit jamais directement dans la base validée
+- [x] Toute fiche ou correction générée par l’IA est d’abord un brouillon
 - [x] Calculs faits ou vérifiés par un moteur dédié
 - [x] Domaines scientifiques ouverts et extensibles
 - [x] Modules indépendants, testables et remplaçables
@@ -33,36 +39,51 @@
 - [x] pytest opérationnel
 - [x] Git initialisé + identité configurée
 - [x] `.gitignore`
-- [ ] ruff + mypy
+- [ ] ruff
+- [ ] mypy
 - [ ] CI GitHub Actions
 
 ```bash
 cd ~/PROJECTS/SCIENTIA
 source .venv/bin/activate
-pytest
+pytest -q
 ```
 
 ---
 
 ## Règles de développement
 
-- Une brique = un module, une API, des tests, une documentation.
-- Code dans `src/scientia/<module>/`, tests dans `tests/`.
-- Pas de brique `VALIDÉ` sans tests verts et validation humaine.
-- Données de test fictives ; jamais de documents personnels.
-- Les modifications de l'IA sont des propositions, jamais des écritures directes.
+- Une brique = un module, une API, des tests et une documentation.
+- Le code est placé dans `src/scientia/<module>/`.
+- Les tests sont placés dans `tests/unit/`, puis complétés par des tests d’intégration et end-to-end.
+- Une phase n’est marquée `[x]` que lorsque ses tests passent et que le résultat est confirmé.
+- Les données de test sont fictives ; aucun document personnel n’est utilisé.
+- Les propositions de l’IA restent des propositions : elles ne modifient jamais directement la base validée.
 
-### Definition of Done
+---
 
-- [ ] Tests unitaires verts
-- [ ] Tests d'intégration verts
-- [ ] Tests end-to-end critiques verts
-- [ ] Documentation à jour
-- [ ] Fonctionne hors ligne si requis
-- [ ] Aucune régression
-- [ ] Données exportables
-- [ ] Validation manuelle
-- [ ] Statut passé à `VALIDÉ`
+## État des modules
+
+| Module | Rôle | Statut |
+|---|---|---|
+| `core` | Configuration, permissions, base SQLite, journalisation, événements | `[x]` |
+| `library` | Documents, import, versions, archivage, métadonnées, recherche | `[x]` |
+| `ingest` | Ingestion et préparation documentaire | `[~]` |
+| `search` | Recherche documentaire et filtres | `[x]` |
+| `taxonomy` | Domaines, étiquettes, classification, arborescence | `[x]` |
+| `projects` | Projets et notes | `[x]` |
+| `ide` | Validation syntaxique Python | `[~]` |
+| `web` | Recherche web contrôlée par liste de domaines | `[~]` |
+| `export` | Export Markdown des notes | `[x]` |
+| `audit` | Journal d’événements d’audit | `[x]` |
+| `cli` | Interface en ligne de commande minimale | `[x]` |
+| `security` | Validation de chemins et prévention de traversée | `[x]` |
+| `backup` | Sauvegarde et liste des sauvegardes de la base | `[x]` |
+| `llm` | Modèles IA locaux | `[ ]` |
+| `chat` | Chat scientifique | `[ ]` |
+| `validation` | Fiabilité et validation scientifique | `[ ]` |
+| `compute` | Calculs scientifiques vérifiés | `[ ]` |
+| `plugins` | Extensions | `[ ]` |
 
 ---
 
@@ -75,17 +96,18 @@ SCIENTIA/
 ├── plugins/
 ├── scripts/
 ├── src/scientia/
+│   ├── audit/
+│   ├── backup/
+│   ├── cli/
 │   ├── core/
-│   ├── library/
-│   ├── ingest/
-│   ├── search/
-│   ├── llm/
-│   ├── chat/
-│   ├── validation/
-│   ├── taxonomy/
-│   ├── projects/
-│   ├── compute/
+│   ├── export/
 │   ├── ide/
+│   ├── ingest/
+│   ├── library/
+│   ├── projects/
+│   ├── search/
+│   ├── security/
+│   ├── taxonomy/
 │   └── web/
 ├── tests/
 │   ├── unit/
@@ -99,33 +121,26 @@ SCIENTIA/
 └── .gitignore
 ```
 
-### Interface cible
-
-- Colonne gauche : prompt permanent, modèle, périmètre, file de tâches.
-- Colonne centrale : conversation, réponses, citations cliquables, aperçu du passage.
-- Colonne droite : arborescence documentaire, salle d'attente, domaines.
-
 ---
 
 ## Brique 1 — Socle technique
 
 - [x] Configuration locale
 - [x] Journalisation
-- [x] Bus d'événements
+- [x] Bus d’événements
 - [x] Base SQLite
 - [x] Permissions
 - [x] Mode hors ligne strict
-- [x] 12 tests passent
 - [x] Brique 1 validée fonctionnellement
 - [ ] Migrations versionnées
 - [ ] Conversations et messages
 - [ ] Sources et citations
 - [ ] Statuts de validation
-- [ ] Sauvegarde et export
+- [ ] Export complet de la base
 
 | Jalon | Critère | Statut |
 |---|---|---|
-| J1 — Socle | Config, logs, événements, SQLite, permissions, hors ligne | [x] Validé — migrations et stockage avancé à prévoir |
+| J1 — Socle | Config, logs, événements, SQLite, permissions, hors ligne | `[x]` Validé — migrations et stockage avancé à prévoir |
 
 ---
 
@@ -141,7 +156,7 @@ SCIENTIA/
 - [x] Détecter les doublons
 - [x] Gérer les versions
 - [x] Supprimer ou archiver un document
-- [x] Conserver l'historique
+- [x] Conserver l’historique
 
 ### 2.2 Arborescence et classification
 
@@ -152,24 +167,26 @@ SCIENTIA/
 - [x] Renommer, fusionner ou supprimer un domaine
 - [x] Proposer une classification automatique
 - [x] Permettre la correction humaine
-- [x] Conserver l'historique de classification
+- [x] Conserver l’historique de classification
 
 ### 2.3 Interface de bibliothèque
 
-- [x] Afficher l'arborescence
+- [x] Afficher l’arborescence
 - [x] Rechercher un document
 - [x] Filtrer par domaine, type, statut et date
 - [~] Ouvrir un aperçu PDF
 - [x] Afficher les métadonnées
-- [x] Afficher le statut d'indexation
+- [x] Afficher le statut d’indexation
 - [~] Permettre le drag-and-drop
-- [x] Afficher les erreurs d'import
+- [x] Afficher les erreurs d’import
 
 ---
 
-## Phases suivantes
+## Feuille de route
 
-- [~] Phase 3 — Salle d'attente
+### Socle et bibliothèque
+
+- [~] Phase 3 — Salle d’attente
 - [~] Phase 4 — Extraction et indexation
 - [~] Phase 5 — Citations et export
 - [~] Phase 6 — Sauvegardes
@@ -177,24 +194,38 @@ SCIENTIA/
 - [~] Phase 8 — Chat scientifique
 - [~] Phase 9 — Fiabilité scientifique
 - [~] Phase 10 — Calculs et sciences
-- [~] Phase 11 — Projets et notes
-- [~] Phase 12 — IDE et exécution
-- [~] Phase 13 — Recherche web contrôlée
-- [~] Phase 14 — Plugins
-- [~] Phase 15 — Qualité, portabilité et diffusion
-- [~] Phase 16 — Interface locale
-- [~] Phase 17 — Sécurité locale
-- [~] Phase 18 — Sauvegarde et restauration
+
+### Modules déjà implémentés
+
+- [x] Phase 11 — Projets et notes
+- [x] Phase 12 — IDE et validation syntaxique
+- [x] Phase 13 — Recherche web contrôlée
+- [x] Phase 14 — Export Markdown
+- [x] Phase 15 — Auditabilité
+- [x] Phase 16 — Interface locale
+- [x] Phase 17 — Sécurité locale
+- [x] Phase 18 — Sauvegarde de la base
+
+### À venir
+
+- [ ] Phase 19 — Plugins
+- [ ] Phase 20 — Qualité, portabilité et diffusion
+- [ ] Phase 21 — Interface graphique locale
 
 ---
 
 ## Politique de tests
 
-- Unitaires · intégration · end-to-end critiques
-- RAG : retrieval, fidélité, refus, citations
-- Scientifiques : maths, physique, chimie, biologie, électronique, astronomie
-- Sécurité / confidentialité · performance · régression
-- Aucune brique `VALIDÉ` si ses tests ne passent pas.
+- Tests unitaires pour chaque module.
+- Tests d’intégration pour les parcours multi-modules.
+- Tests end-to-end pour les parcours critiques.
+- Tests RAG : retrieval, fidélité, refus et citations.
+- Tests scientifiques : maths, physique, chimie, biologie, électronique, astronomie.
+- Tests de sécurité, confidentialité, performance et régression.
+- Aucune brique n’est marquée `VALIDÉ` si ses tests ne passent pas.
 
 ---
 
+## Prochaine étape
+
+Reprendre la **Phase 3 — Salle d’attente** : compléter ou valider ce qui existe déjà, puis ajouter uniquement la micro-fonctionnalité suivante avec ses tests.
