@@ -179,3 +179,42 @@ def validate_queue_item(
         )
     finally:
         connection.close()
+
+def remove_queue_item(
+    item_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> QueueItem:
+    check_permission(permissions or Permissions(), "ingest:write")
+
+    connection = connect(config)
+
+    try:
+        ensure_queue_table(connection)
+
+        row = connection.execute(
+            """
+            SELECT id, document_id, status, created_at
+            FROM ingestion_queue
+            WHERE id = ?
+            """,
+            (item_id,),
+        ).fetchone()
+
+        if row is None:
+            raise ValueError(f"Élément de file introuvable : {item_id}")
+
+        connection.execute(
+            "DELETE FROM ingestion_queue WHERE id = ?",
+            (item_id,),
+        )
+        connection.commit()
+
+        return QueueItem(
+            id=row[0],
+            document_id=row[1],
+            status=row[2],
+            created_at=row[3],
+        )
+    finally:
+        connection.close()

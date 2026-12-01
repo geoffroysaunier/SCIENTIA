@@ -2,7 +2,12 @@ import pytest
 
 from scientia.core.config import AppConfig
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.ingest.queue import add_document_to_queue, list_queue
+from scientia.ingest.queue import (
+    add_document_to_queue,
+    list_queue,
+    remove_queue_item,
+    validate_queue_item,
+)
 from scientia.library.documents import import_document
 
 
@@ -282,3 +287,43 @@ def test_list_queue_filters_by_status(config, tmp_path):
 
 def test_list_queue_returns_empty_list_for_unknown_status(config):
     assert list_queue(config, status="inconnu") == []
+
+
+def test_remove_queue_item_removes_document_from_queue(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    item = add_document_to_queue(
+        document.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    removed = remove_queue_item(
+        item.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    assert removed.id == item.id
+    assert list_queue(config=config) == []
+
+
+def test_remove_queue_item_rejects_unknown_item(config):
+    with pytest.raises(ValueError):
+        remove_queue_item(
+            999,
+            config=config,
+            permissions=create_permissions("ingest:write"),
+        )
+
+
+def test_remove_queue_item_requires_permission(config):
+    with pytest.raises(PermissionDenied):
+        remove_queue_item(1, config=config)
