@@ -163,7 +163,7 @@ SCIENTIA/
 - [x] Afficher les métadonnées
 - [x] Afficher le statut d'indexation
 - [ ] Permettre le drag-and-drop
-- [ ] Afficher les erreurs d'import
+- [x] Afficher les erreurs d'import
 
 ---
 
