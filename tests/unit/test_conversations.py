@@ -1,0 +1,93 @@
+import pytest
+
+from scientia.chat.conversations import (
+    add_chat_message,
+    create_conversation,
+    list_chat_messages,
+)
+from scientia.core.config import AppConfig
+from scientia.core.permissions import PermissionDenied, create_permissions
+
+
+@pytest.fixture
+def config(tmp_path):
+    return AppConfig(data_dir=tmp_path)
+
+
+def test_create_conversation_stores_title(config):
+    conversation = create_conversation(
+        "Question sur la photosynthese",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    assert conversation.id == 1
+    assert conversation.title == "Question sur la photosynthese"
+
+
+def test_add_chat_message_stores_user_and_assistant_messages(config):
+    conversation = create_conversation(
+        "Question sur la photosynthese",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    user_message = add_chat_message(
+        conversation.id,
+        "utilisateur",
+        "Explique la photosynthese.",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    assistant_message = add_chat_message(
+        conversation.id,
+        "assistant",
+        "La photosynthese permet aux plantes de produire des sucres.",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    messages = list_chat_messages(conversation.id, config=config)
+
+    assert [message.id for message in messages] == [
+        user_message.id,
+        assistant_message.id,
+    ]
+    assert [message.role for message in messages] == [
+        "utilisateur",
+        "assistant",
+    ]
+
+
+def test_add_chat_message_rejects_invalid_role(config):
+    conversation = create_conversation(
+        "Question sur la photosynthese",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    with pytest.raises(ValueError):
+        add_chat_message(
+            conversation.id,
+            "systeme",
+            "Message invalide",
+            config=config,
+            permissions=create_permissions("chat:write"),
+        )
+
+
+def test_add_chat_message_requires_existing_conversation(config):
+    with pytest.raises(ValueError):
+        add_chat_message(
+            999,
+            "utilisateur",
+            "Message",
+            config=config,
+            permissions=create_permissions("chat:write"),
+        )
+
+
+def test_create_conversation_requires_permission(config):
+    with pytest.raises(PermissionDenied):
+        create_conversation("Question", config=config)
