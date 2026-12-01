@@ -170,7 +170,7 @@ SCIENTIA/
 ## Phases suivantes
 
 - [~] Phase 3 — Salle d'attente
-- [ ] Phase 4 — Extraction et indexation
+- [~] Phase 4 — Extraction et indexation
 - [ ] Phase 5 — Modèles IA locaux
 - [ ] Phase 6 — Chat scientifique
 - [ ] Phase 7 — Fiabilité scientifique
