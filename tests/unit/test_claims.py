@@ -79,3 +79,74 @@ def test_flag_unverified_claim_requires_permission(config, document):
             "Affirmation",
             config=config,
         )
+
+from scientia.validation.claims import review_claim
+
+
+def test_review_claim_validates_claim(config, document):
+    claim = flag_unverified_claim(
+        document.id,
+        "Affirmation à valider.",
+        config=config,
+        permissions=create_permissions("validation:write"),
+    )
+
+    reviewed = review_claim(
+        claim.id,
+        "validé",
+        config=config,
+        permissions=create_permissions("validation:review"),
+    )
+
+    assert reviewed.status == "validé"
+
+
+def test_review_claim_rejects_claim(config, document):
+    claim = flag_unverified_claim(
+        document.id,
+        "Affirmation à rejeter.",
+        config=config,
+        permissions=create_permissions("validation:write"),
+    )
+
+    reviewed = review_claim(
+        claim.id,
+        "rejeté",
+        config=config,
+        permissions=create_permissions("validation:review"),
+    )
+
+    assert reviewed.status == "rejeté"
+
+
+def test_review_claim_rejects_invalid_decision(config, document):
+    claim = flag_unverified_claim(
+        document.id,
+        "Affirmation à examiner.",
+        config=config,
+        permissions=create_permissions("validation:write"),
+    )
+
+    with pytest.raises(ValueError):
+        review_claim(
+            claim.id,
+            "peut-être",
+            config=config,
+            permissions=create_permissions("validation:review"),
+        )
+
+
+def test_review_claim_requires_permission(config, document):
+    claim = flag_unverified_claim(
+        document.id,
+        "Affirmation à examiner.",
+        config=config,
+        permissions=create_permissions("validation:write"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        review_claim(
+            claim.id,
+            "validé",
+            config=config,
+        )

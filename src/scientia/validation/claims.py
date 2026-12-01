@@ -126,3 +126,51 @@ def list_claims(
         ]
     finally:
         connection.close()
+
+def review_claim(
+    claim_id: int,
+    decision: str,
+    config=None,
+    permissions: Permissions | None = None,
+) -> Claim:
+    check_permission(permissions or Permissions(), "validation:review")
+
+    if decision not in {"validé", "rejeté"}:
+        raise ValueError(f"Décision de validation invalide : {decision}")
+
+    connection = connect(config)
+
+    try:
+        ensure_claims_table(connection)
+
+        cursor = connection.execute(
+            """
+            UPDATE scientific_claims
+            SET status = ?
+            WHERE id = ?
+            """,
+            (decision, claim_id),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Affirmation introuvable : {claim_id}")
+
+        row = connection.execute(
+            """
+            SELECT id, document_id, claim, status, created_at
+            FROM scientific_claims
+            WHERE id = ?
+            """,
+            (claim_id,),
+        ).fetchone()
+
+        return Claim(
+            id=row[0],
+            document_id=row[1],
+            claim=row[2],
+            status=row[3],
+            created_at=row[4],
+        )
+    finally:
+        connection.close()
