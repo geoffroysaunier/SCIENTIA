@@ -186,7 +186,7 @@ SCIENTIA/
 
 ### Socle et bibliothèque
 
-- [~] Phase 3 — Salle d’attente
+- [x] Phase 3 — Salle d’attente
 - [~] Phase 4 — Extraction et indexation
 - [~] Phase 5 — Citations et export
 - [~] Phase 6 — Sauvegardes
