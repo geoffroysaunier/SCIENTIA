@@ -121,3 +121,112 @@ def test_list_queue_returns_queued_documents(config, tmp_path):
         first_document.id,
         second_document.id,
     ]
+
+from scientia.ingest.queue import validate_queue_item
+from scientia.library.documents import get_document_history
+
+
+def test_validate_queue_item_accepts_document(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    item = add_document_to_queue(
+        document.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    validated = validate_queue_item(
+        item.id,
+        "validé",
+        config=config,
+        permissions=create_permissions("ingest:validate"),
+    )
+
+    assert validated.status == "validé"
+
+    history = get_document_history(document.id, config=config)
+    event_types = [event.event_type for event in history]
+
+    assert "ingestion validé" in event_types
+
+
+def test_validate_queue_item_rejects_document(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    item = add_document_to_queue(
+        document.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    rejected = validate_queue_item(
+        item.id,
+        "rejeté",
+        config=config,
+        permissions=create_permissions("ingest:validate"),
+    )
+
+    assert rejected.status == "rejeté"
+
+
+def test_validate_queue_item_rejects_invalid_decision(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    item = add_document_to_queue(
+        document.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    with pytest.raises(ValueError):
+        validate_queue_item(
+            item.id,
+            "peut-être",
+            config=config,
+            permissions=create_permissions("ingest:validate"),
+        )
+
+
+def test_validate_queue_item_requires_permission(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    item = add_document_to_queue(
+        document.id,
+        config=config,
+        permissions=create_permissions("ingest:write"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        validate_queue_item(
+            item.id,
+            "validé",
+            config=config,
+        )

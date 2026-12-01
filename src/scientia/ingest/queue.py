@@ -1,6 +1,8 @@
 import sqlite3
 from dataclasses import dataclass
 
+from scientia.library.documents import record_document_event
+
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 
@@ -106,5 +108,59 @@ def list_queue(config=None) -> list[QueueItem]:
             )
             for row in rows
         ]
+    finally:
+        connection.close()
+
+def validate_queue_item(
+    item_id: int,
+    decision: str,
+    config=None,
+    permissions: Permissions | None = None,
+) -> QueueItem:
+    check_permission(permissions or Permissions(), "ingest:validate")
+
+    if decision not in {"validé", "rejeté"}:
+        raise ValueError(f"Décision de validation invalide : {decision}")
+
+    connection = connect(config)
+
+    try:
+        ensure_queue_table(connection)
+
+        cursor = connection.execute(
+            """
+            UPDATE ingestion_queue
+            SET status = ?
+            WHERE id = ?
+            """,
+            (decision, item_id),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Élément de file introuvable : {item_id}")
+
+        row = connection.execute(
+            """
+            SELECT id, document_id, status, created_at
+            FROM ingestion_queue
+            WHERE id = ?
+            """,
+            (item_id,),
+        ).fetchone()
+
+        record_document_event(
+            connection,
+            row[1],
+            f"ingestion {decision}",
+            f"Document {decision} dans la salle d'attente",
+        )
+
+        return QueueItem(
+            id=row[0],
+            document_id=row[1],
+            status=row[2],
+            created_at=row[3],
+        )
     finally:
         connection.close()
