@@ -178,7 +178,7 @@ SCIENTIA/
 - [~] Phase 9 — Fiabilité scientifique
 - [~] Phase 10 — Calculs et sciences
 - [~] Phase 11 — Projets et notes
-- [ ] Phase 12 — IDE et exécution
+- [~] Phase 12 — IDE et exécution
 - [ ] Phase 13 — Recherche web contrôlée
 - [ ] Phase 14 — Plugins
 - [ ] Phase 15 — Qualité, portabilité et diffusion
