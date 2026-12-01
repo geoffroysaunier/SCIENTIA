@@ -184,6 +184,7 @@ SCIENTIA/
 - [~] Phase 15 — Qualité, portabilité et diffusion
 - [~] Phase 16 — Interface locale
 - [~] Phase 17 — Sécurité locale
+- [~] Phase 18 — Sauvegarde et restauration
 
 ---
 
