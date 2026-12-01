@@ -162,7 +162,7 @@ SCIENTIA/
 - [~] Ouvrir un aperçu PDF
 - [x] Afficher les métadonnées
 - [x] Afficher le statut d'indexation
-- [ ] Permettre le drag-and-drop
+- [~] Permettre le drag-and-drop
 - [x] Afficher les erreurs d'import
 
 ---
