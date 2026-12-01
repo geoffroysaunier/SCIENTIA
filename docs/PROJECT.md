@@ -183,6 +183,7 @@ SCIENTIA/
 - [~] Phase 14 — Plugins
 - [~] Phase 15 — Qualité, portabilité et diffusion
 - [~] Phase 16 — Interface locale
+- [~] Phase 17 — Sécurité locale
 
 ---
 
