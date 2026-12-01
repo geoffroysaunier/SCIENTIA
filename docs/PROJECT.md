@@ -3,16 +3,31 @@
 > Encyclopédie scientifique locale, open source, portable et auditable.
 
 **Date de mise à jour :** 2026-12-01  
-**Statut global :** Socle fonctionnel — développement modulaire en cours  
+**Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours  
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git  
 **Chemin :** `~/PROJECTS/SCIENTIA`  
-**Tests actuels :** 181 passed  
+**Tests actuels :** 188 passed  
 
 **Légende :**  
 - `[ ]` à faire  
-- `[~]` en cours / partiellement implémenté  
-- `[x]` implémenté et testé  
+- `[~]` partiellement implémenté  
+- `[x]` implémenté et couvert par des tests  
 - `[!]` bloqué  
+
+---
+
+## Règle anti-duplication
+
+Avant toute nouvelle micro-tâche :
+
+1. Identifier le module concerné.
+2. Lire les fonctions publiques déjà présentes.
+3. Lire les tests existants.
+4. Ne créer une fonction, une table ou un test que s’ils n’existent pas.
+5. Compléter ou corriger l’existant plutôt que recréer un module parallèle.
+
+`docs/PROJECT.md` est la source de vérité pour la feuille de route.  
+Le code et les tests sont la source de vérité pour les fonctionnalités réellement disponibles.
 
 ---
 
@@ -51,43 +66,33 @@ pytest -q
 
 ---
 
-## Règles de développement
+## Cartographie des modules
 
-- Une brique = un module, une API, des tests et une documentation.
-- Le code est placé dans `src/scientia/<module>/`.
-- Les tests sont placés dans `tests/unit/`, puis complétés par des tests d’intégration et end-to-end.
-- Une phase n’est marquée `[x]` que lorsque ses tests passent et que le résultat est confirmé.
-- Les données de test sont fictives ; aucun document personnel n’est utilisé.
-- Les propositions de l’IA restent des propositions : elles ne modifient jamais directement la base validée.
-
----
-
-## État des modules
-
-| Module | Rôle | Statut |
-|---|---|---|
-| `core` | Configuration, permissions, base SQLite, journalisation, événements | `[x]` |
-| `library` | Documents, import, versions, archivage, métadonnées, recherche | `[x]` |
-| `ingest` | Ingestion et préparation documentaire | `[~]` |
-| `search` | Recherche documentaire et filtres | `[x]` |
-| `taxonomy` | Domaines, étiquettes, classification, arborescence | `[x]` |
-| `projects` | Projets et notes | `[x]` |
-| `ide` | Validation syntaxique Python | `[~]` |
-| `web` | Recherche web contrôlée par liste de domaines | `[~]` |
-| `export` | Export Markdown des notes | `[x]` |
-| `audit` | Journal d’événements d’audit | `[x]` |
-| `cli` | Interface en ligne de commande minimale | `[x]` |
-| `security` | Validation de chemins et prévention de traversée | `[x]` |
-| `backup` | Sauvegarde et liste des sauvegardes de la base | `[x]` |
-| `llm` | Modèles IA locaux | `[ ]` |
-| `chat` | Chat scientifique | `[ ]` |
-| `validation` | Fiabilité et validation scientifique | `[ ]` |
-| `compute` | Calculs scientifiques vérifiés | `[ ]` |
-| `plugins` | Extensions | `[ ]` |
+| Module | Fichiers | Fonctionnalités testées | Statut |
+|---|---|---|---|
+| `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
+| `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[~]` |
+| `chat` | `answers.py`, `conversations.py` | Conversations, messages et réponses | `[~]` |
+| `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
+| `cli` | `main.py` | Interface en ligne de commande minimale | `[x]` |
+| `compute` | `units.py` | Unités et conversions | `[~]` |
+| `core` | `config.py`, `database.py`, `events.py`, `logging.py`, `offline.py`, `permissions.py` | Configuration, SQLite, permissions, journalisation, événements, mode hors ligne | `[x]` |
+| `export` | `markdown.py` | Export Markdown des notes | `[x]` |
+| `ide` | `validation.py` | Validation syntaxique Python | `[x]` |
+| `ingest` | `chunking.py`, `embeddings.py`, `extract.py`, `indexing.py`, `pipeline.py`, `queue.py` | Salle d’attente, extraction PDF, découpage, embeddings, indexation, pipeline | `[x]` |
+| `library` | `documents.py`, `drop_import.py`, `import_errors.py`, `preview.py` | Documents, import, versions, archivage, historique, recherche, filtres, métadonnées, aperçu, erreurs | `[x]` |
+| `llm` | `local.py` | Modèle local | `[~]` |
+| `projects` | `notes.py` | Projets et notes | `[x]` |
+| `search` | `semantic.py` | Recherche sémantique dans les fragments indexés | `[x]` |
+| `security` | `paths.py` | Validation de chemins et prévention de traversée | `[x]` |
+| `taxonomy` | `classification.py`, `domains.py`, `tags.py`, `tree.py` | Domaines, tags, classification, historique, arborescence | `[x]` |
+| `validation` | `claims.py` | Affirmations et fiabilité scientifique | `[~]` |
+| `web` | `controlled_search.py` | Recherche web contrôlée par domaines autorisés | `[x]` |
+| `plugins` | — | Extensions | `[ ]` |
 
 ---
 
-## Architecture
+## Architecture réelle
 
 ```text
 SCIENTIA/
@@ -98,24 +103,23 @@ SCIENTIA/
 ├── src/scientia/
 │   ├── audit/
 │   ├── backup/
+│   ├── chat/
+│   ├── citations/
 │   ├── cli/
+│   ├── compute/
 │   ├── core/
 │   ├── export/
 │   ├── ide/
 │   ├── ingest/
 │   ├── library/
+│   ├── llm/
 │   ├── projects/
 │   ├── search/
 │   ├── security/
 │   ├── taxonomy/
+│   ├── validation/
 │   └── web/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── rag/
-│   ├── scientific/
-│   ├── e2e/
-│   └── performance/
+├── tests/unit/
 ├── pyproject.toml
 ├── README.md
 └── .gitignore
@@ -131,10 +135,9 @@ SCIENTIA/
 - [x] Base SQLite
 - [x] Permissions
 - [x] Mode hors ligne strict
+- [x] Conversations et messages
 - [x] Brique 1 validée fonctionnellement
 - [ ] Migrations versionnées
-- [ ] Conversations et messages
-- [ ] Sources et citations
 - [ ] Statuts de validation
 - [ ] Export complet de la base
 
@@ -157,6 +160,7 @@ SCIENTIA/
 - [x] Gérer les versions
 - [x] Supprimer ou archiver un document
 - [x] Conserver l’historique
+- [x] Import par glisser-déposer
 
 ### 2.2 Arborescence et classification
 
@@ -174,43 +178,52 @@ SCIENTIA/
 - [x] Afficher l’arborescence
 - [x] Rechercher un document
 - [x] Filtrer par domaine, type, statut et date
-- [~] Ouvrir un aperçu PDF
+- [x] Ouvrir un aperçu PDF
 - [x] Afficher les métadonnées
 - [x] Afficher le statut d’indexation
-- [~] Permettre le drag-and-drop
+- [~] Permettre le drag-and-drop complet dans l’interface
 - [x] Afficher les erreurs d’import
 
 ---
 
-## Feuille de route
+## Feuille de route consolidée
 
-### Socle et bibliothèque
+### Terminé et testé
 
-- [x] Phase 3 — Salle d’attente
-- [~] Phase 4 — Extraction et indexation
-- [~] Phase 5 — Citations et export
-- [~] Phase 6 — Sauvegardes
-- [~] Phase 7 — Modèles IA locaux
-- [~] Phase 8 — Chat scientifique
-- [~] Phase 9 — Fiabilité scientifique
-- [~] Phase 10 — Calculs et sciences
+- [x] Salle d’attente : ajout, liste, filtre, validation, rejet, retrait
+- [x] Extraction PDF
+- [x] Découpage en fragments
+- [x] Embeddings
+- [x] Indexation des fragments
+- [x] Pipeline de traitement d’un élément de la salle d’attente
+- [x] Citations et export BibTeX
+- [x] Projets et notes
+- [x] Export Markdown
+- [x] Auditabilité
+- [x] Interface CLI minimale
+- [x] Sécurité des chemins
+- [x] Recherche web contrôlée
+- [x] Validation syntaxique Python
+- [x] Recherche sémantique dans un module dédié
 
-### Modules déjà implémentés
+### En cours
 
-- [x] Phase 11 — Projets et notes
-- [x] Phase 12 — IDE et validation syntaxique
-- [x] Phase 13 — Recherche web contrôlée
-- [x] Phase 14 — Export Markdown
-- [x] Phase 15 — Auditabilité
-- [x] Phase 16 — Interface locale
-- [x] Phase 17 — Sécurité locale
-- [x] Phase 18 — Sauvegarde de la base
+- [~] Sauvegarde : création et liste disponibles ; restauration à ajouter
+- [~] Modèles IA locaux : module et tests présents ; intégration chat à consolider
+- [~] Chat scientifique : conversations, messages et réponses présents ; parcours complet à consolider
+- [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider
+- [~] Calculs : unités et conversions présentes ; moteur de calcul à consolider
+- [~] Interface graphique : aperçu PDF disponible ; interface complète à construire
 
-### À venir
+### À faire
 
-- [ ] Phase 19 — Plugins
-- [ ] Phase 20 — Qualité, portabilité et diffusion
-- [ ] Phase 21 — Interface graphique locale
+- [ ] Migrations versionnées
+- [ ] Restauration de sauvegarde
+- [ ] Plugins
+- [ ] Qualité, portabilité et diffusion
+- [ ] CI GitHub Actions
+- [ ] ruff
+- [ ] mypy
 
 ---
 
@@ -226,6 +239,6 @@ SCIENTIA/
 
 ---
 
-## Prochaine étape
+## Prochaine micro-tâche
 
-Reprendre la **Phase 3 — Salle d’attente** : compléter ou valider ce qui existe déjà, puis ajouter uniquement la micro-fonctionnalité suivante avec ses tests.
+Compléter la **restauration de sauvegarde** dans `src/scientia/backup/backup.py`, sans modifier l’API existante de `create_backup` et `list_backups`.
