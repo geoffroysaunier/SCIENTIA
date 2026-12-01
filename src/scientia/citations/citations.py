@@ -47,3 +47,31 @@ def create_citation(
         text=text,
         page=page,
     )
+
+def export_citations_bibtex(
+    citations: list[Citation],
+    permissions: Permissions | None = None,
+) -> str:
+    check_permission(permissions or Permissions(), "citations:export")
+
+    if not citations:
+        raise ValueError("Aucune citation à exporter")
+
+    entries: list[str] = []
+
+    for index, citation in enumerate(citations, start=1):
+        key = f"document{citation.document_id}_{index}"
+        title = citation.text.rstrip(".")
+
+        entries.append(
+            "\n".join(
+                [
+                    "@misc{" + key + ",",
+                    f"  title = {{{title}}},",
+                    f"  note = {{Document SCIENTIA #{citation.document_id}}},",
+                    "}",
+                ]
+            )
+        )
+
+    return "\n\n".join(entries) + "\n"

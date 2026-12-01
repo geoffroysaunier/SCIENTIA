@@ -59,3 +59,42 @@ def test_create_citation_rejects_invalid_page(config, document):
 def test_create_citation_requires_permission(config, document):
     with pytest.raises(PermissionDenied):
         create_citation(document.id, config=config)
+
+from scientia.citations.citations import export_citations_bibtex
+
+
+def test_export_citations_bibtex_creates_entry(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    bibtex = export_citations_bibtex(
+        [citation],
+        permissions=create_permissions("citations:export"),
+    )
+
+    assert bibtex.startswith("@misc{document1_1,")
+    assert f"title = {{{document.title}}}" in bibtex
+    assert f"note = {{Document SCIENTIA #{document.id}}}" in bibtex
+    assert bibtex.endswith("}\n")
+
+
+def test_export_citations_bibtex_rejects_empty_list():
+    with pytest.raises(ValueError):
+        export_citations_bibtex(
+            [],
+            permissions=create_permissions("citations:export"),
+        )
+
+
+def test_export_citations_bibtex_requires_permission(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        export_citations_bibtex([citation])
