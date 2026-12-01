@@ -156,7 +156,7 @@ SCIENTIA/
 
 ### 2.3 Interface de bibliothèque
 
-- [ ] Afficher l'arborescence
+- [x] Afficher l'arborescence
 - [x] Rechercher un document
 - [x] Filtrer par domaine, type, statut et date
 - [ ] Ouvrir un aperçu PDF
