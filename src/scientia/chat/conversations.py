@@ -177,3 +177,33 @@ def list_chat_messages(
         ]
     finally:
         connection.close()
+
+def list_conversations(
+    config=None,
+    permissions: Permissions | None = None,
+) -> list[Conversation]:
+    check_permission(permissions or Permissions(), "chat:read")
+
+    connection = connect(config)
+
+    try:
+        ensure_chat_tables(connection)
+
+        rows = connection.execute(
+            """
+            SELECT id, title, created_at
+            FROM conversations
+            ORDER BY id DESC
+            """
+        ).fetchall()
+
+        return [
+            Conversation(
+                id=row[0],
+                title=row[1],
+                created_at=row[2],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()

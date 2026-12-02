@@ -91,3 +91,38 @@ def test_add_chat_message_requires_existing_conversation(config):
 def test_create_conversation_requires_permission(config):
     with pytest.raises(PermissionDenied):
         create_conversation("Question", config=config)
+
+from scientia.chat.conversations import list_conversations
+
+
+def test_list_conversations_returns_created_conversations(config):
+    first = create_conversation(
+        "Premiere conversation",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    second = create_conversation(
+        "Seconde conversation",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    conversations = list_conversations(
+        config=config,
+        permissions=create_permissions("chat:read"),
+    )
+
+    assert [conversation.id for conversation in conversations] == [
+        second.id,
+        first.id,
+    ]
+    assert [conversation.title for conversation in conversations] == [
+        "Seconde conversation",
+        "Premiere conversation",
+    ]
+
+
+def test_list_conversations_requires_permission(config):
+    with pytest.raises(PermissionDenied):
+        list_conversations(config=config)
