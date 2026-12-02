@@ -2,6 +2,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from scientia.core.permissions import PermissionDenied
 from scientia.core.permissions import Permissions, check_permission
 
 
@@ -48,3 +49,30 @@ def list_backups(
         ),
         key=lambda path: path.name,
     )
+
+def restore_backup(
+    backup_path: Path,
+    config=None,
+    permissions: Permissions | None = None,
+) -> Path:
+    check_permission(permissions or Permissions(), "backup:restore")
+
+    backup_path = Path(backup_path)
+    database_path = Path(config.data_dir) / "scientia.db"
+    backup_dir = Path(config.data_dir) / "backups"
+
+    if not backup_path.is_file():
+        raise FileNotFoundError(
+            f"Sauvegarde introuvable : {backup_path}"
+        )
+
+    try:
+        backup_path.resolve().relative_to(backup_dir.resolve())
+    except ValueError as error:
+        raise PermissionDenied(
+            "La sauvegarde doit appartenir au dossier de sauvegardes"
+        ) from error
+
+    shutil.copy2(backup_path, database_path)
+
+    return database_path

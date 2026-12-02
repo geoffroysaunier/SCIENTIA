@@ -71,7 +71,7 @@ pytest -q
 | Module | Fichiers | Fonctionnalités testées | Statut |
 |---|---|---|---|
 | `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
-| `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[~]` |
+| `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
 | `chat` | `answers.py`, `conversations.py` | Conversations, messages et réponses | `[~]` |
 | `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
 | `cli` | `main.py` | Interface en ligne de commande minimale | `[x]` |
@@ -205,10 +205,10 @@ SCIENTIA/
 - [x] Recherche web contrôlée
 - [x] Validation syntaxique Python
 - [x] Recherche sémantique dans un module dédié
+- [x] Sauvegarde : création, liste et restauration
 
 ### En cours
 
-- [~] Sauvegarde : création et liste disponibles ; restauration à ajouter
 - [~] Modèles IA locaux : module et tests présents ; intégration chat à consolider
 - [~] Chat scientifique : conversations, messages et réponses présents ; parcours complet à consolider
 - [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider

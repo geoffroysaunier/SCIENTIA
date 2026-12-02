@@ -57,3 +57,62 @@ def test_create_backup_requires_permission(config, tmp_path):
 
     with pytest.raises(PermissionDenied):
         create_backup(config)
+
+from scientia.backup.backup import restore_backup
+
+
+def test_restore_backup_restores_database(config, tmp_path):
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu initial")
+
+    backup_path = create_backup(
+        config,
+        permissions=create_permissions("backup:create"),
+    )
+
+    database.write_bytes(b"contenu modifie")
+
+    restored_path = restore_backup(
+        backup_path,
+        config=config,
+        permissions=create_permissions("backup:restore"),
+    )
+
+    assert restored_path == database
+    assert database.read_bytes() == b"contenu initial"
+
+
+def test_restore_backup_requires_existing_backup(config, tmp_path):
+    missing_backup = tmp_path / "backups" / "scientia-missing.db"
+
+    with pytest.raises(FileNotFoundError):
+        restore_backup(
+            missing_backup,
+            config=config,
+            permissions=create_permissions("backup:restore"),
+        )
+
+
+def test_restore_backup_rejects_path_outside_backup_dir(config, tmp_path):
+    outside_backup = tmp_path / "outside.db"
+    outside_backup.write_bytes(b"contenu externe")
+
+    with pytest.raises(PermissionDenied):
+        restore_backup(
+            outside_backup,
+            config=config,
+            permissions=create_permissions("backup:restore"),
+        )
+
+
+def test_restore_backup_requires_permission(config, tmp_path):
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu de la base")
+
+    backup_path = create_backup(
+        config,
+        permissions=create_permissions("backup:create"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        restore_backup(backup_path, config=config)
