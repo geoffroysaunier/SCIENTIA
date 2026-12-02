@@ -81,7 +81,7 @@ pytest -q
 | `ide` | `validation.py` | Validation syntaxique Python | `[x]` |
 | `ingest` | `chunking.py`, `embeddings.py`, `extract.py`, `indexing.py`, `pipeline.py`, `queue.py` | Salle d’attente, extraction PDF, découpage, embeddings, indexation, pipeline | `[x]` |
 | `library` | `documents.py`, `drop_import.py`, `import_errors.py`, `preview.py` | Documents, import, versions, archivage, historique, recherche, filtres, métadonnées, aperçu, erreurs | `[x]` |
-| `llm` | `local.py` | Modèle local | `[~]` |
+| `llm` | `local.py` | Enregistrement, persistance, liste et disponibilité des modèles locaux | `[~]` |
 | `projects` | `notes.py` | Projets et notes | `[x]` |
 | `search` | `semantic.py` | Recherche sémantique dans les fragments indexés | `[x]` |
 | `security` | `paths.py` | Validation de chemins et prévention de traversée | `[x]` |
@@ -209,7 +209,7 @@ SCIENTIA/
 
 ### En cours
 
-- [~] Modèles IA locaux : module et tests présents ; intégration chat à consolider
+- [~] Modèles IA locaux : enregistrement, persistance, liste et disponibilité ; intégration chat à consolider
 - [~] Chat scientifique : conversations, messages et réponses RAG enregistrées ; intégration modèle local à consolider
 - [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider
 - [~] Calculs : unités et conversions présentes ; moteur de calcul à consolider
