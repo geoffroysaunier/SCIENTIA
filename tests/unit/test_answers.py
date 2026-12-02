@@ -86,3 +86,86 @@ def test_answer_question_requires_permission(config, indexed_document):
             "photosynthese des plantes",
             config=config,
         )
+
+from scientia.chat.answers import answer_in_conversation
+from scientia.chat.conversations import (
+    create_conversation,
+    list_chat_messages,
+)
+
+
+def test_answer_in_conversation_stores_question_and_answer(
+    config,
+    indexed_document,
+):
+    conversation = create_conversation(
+        "Photosynthese",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    result = answer_in_conversation(
+        conversation.id,
+        "photosynthese des plantes",
+        config=config,
+        permissions=create_permissions(
+            "chat:answer",
+            "chat:write",
+            "ingest:search",
+            "ingest:embed",
+        ),
+    )
+
+    messages = list_chat_messages(conversation.id, config=config)
+
+    assert result.user_message_id == messages[0].id
+    assert result.assistant_message_id == messages[1].id
+    assert messages[0].role == "utilisateur"
+    assert messages[0].content == "photosynthese des plantes"
+    assert messages[1].role == "assistant"
+    assert messages[1].content == result.answer.text
+    assert result.answer.citations != []
+
+
+def test_answer_in_conversation_stores_refusal(config):
+    conversation = create_conversation(
+        "Question sans source",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    result = answer_in_conversation(
+        conversation.id,
+        "question sans document indexé",
+        config=config,
+        permissions=create_permissions(
+            "chat:answer",
+            "chat:write",
+            "ingest:search",
+            "ingest:embed",
+        ),
+    )
+
+    messages = list_chat_messages(conversation.id, config=config)
+
+    assert result.answer.citations == []
+    assert messages[1].content.startswith("Information non vérifiable")
+
+
+def test_answer_in_conversation_requires_permissions(
+    config,
+    indexed_document,
+):
+    conversation = create_conversation(
+        "Photosynthese",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        answer_in_conversation(
+            conversation.id,
+            "photosynthese des plantes",
+            config=config,
+            permissions=create_permissions("chat:write"),
+        )

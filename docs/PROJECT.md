@@ -72,7 +72,7 @@ pytest -q
 |---|---|---|---|
 | `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
 | `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
-| `chat` | `answers.py`, `conversations.py` | Conversations, messages et réponses | `[~]` |
+| `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG et réponses enregistrées dans une conversation | `[~]` |
 | `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
 | `cli` | `main.py` | Interface en ligne de commande minimale | `[x]` |
 | `compute` | `units.py` | Unités et conversions | `[~]` |
@@ -210,7 +210,7 @@ SCIENTIA/
 ### En cours
 
 - [~] Modèles IA locaux : module et tests présents ; intégration chat à consolider
-- [~] Chat scientifique : conversations, messages et réponses présents ; parcours complet à consolider
+- [~] Chat scientifique : conversations, messages et réponses RAG enregistrées ; intégration modèle local à consolider
 - [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider
 - [~] Calculs : unités et conversions présentes ; moteur de calcul à consolider
 - [~] Interface graphique : aperçu PDF disponible ; interface complète à construire

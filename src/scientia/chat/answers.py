@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.search import search_chunks
+from scientia.chat.conversations import add_chat_message
 
 
 @dataclass(frozen=True)
@@ -17,6 +18,11 @@ class Answer:
     text: str
     citations: list[AnswerCitation]
 
+@dataclass(frozen=True)
+class ConversationAnswer:
+    answer: Answer
+    user_message_id: int
+    assistant_message_id: int
 
 def answer_question(
     question: str,
@@ -64,4 +70,43 @@ def answer_question(
             f"{best.text}"
         ),
         citations=citations,
+    )
+
+def answer_in_conversation(
+    conversation_id: int,
+    question: str,
+    config=None,
+    permissions: Permissions | None = None,
+    limit: int = 3,
+) -> ConversationAnswer:
+    check_permission(permissions or Permissions(), "chat:answer")
+    check_permission(permissions or Permissions(), "chat:write")
+
+    answer = answer_question(
+        question,
+        config=config,
+        permissions=permissions,
+        limit=limit,
+    )
+
+    user_message = add_chat_message(
+        conversation_id,
+        "utilisateur",
+        question,
+        config=config,
+        permissions=permissions,
+    )
+
+    assistant_message = add_chat_message(
+        conversation_id,
+        "assistant",
+        answer.text,
+        config=config,
+        permissions=permissions,
+    )
+
+    return ConversationAnswer(
+        answer=answer,
+        user_message_id=user_message.id,
+        assistant_message_id=assistant_message.id,
     )
