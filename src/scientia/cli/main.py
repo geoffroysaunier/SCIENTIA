@@ -17,6 +17,7 @@ from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
     import_document,
     search_documents,
+    get_document_metadata,
 )
 
 SCIENTIA_VERSION = "0.1.0"
@@ -161,6 +162,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Filtrer par statut",
     )
+    show_parser = document_subparsers.add_parser(
+        "show",
+        help="Afficher les métadonnées d’un document",
+    )
+    show_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
 
     return parser
 
@@ -269,5 +280,19 @@ def main(argv: list[str] | None = None) -> int:
                     f"{document.id}\t{document.title}\t"
                     f"{document.file_type}\t{document.status}"
                 )
+        elif args.document_command == "show":
+            metadata = get_document_metadata(
+                args.id,
+                config=config,
+            )
+
+            document = metadata.document
+
+            print(f"Identifiant : {document.id}")
+            print(f"Titre : {document.title}")
+            print(f"Chemin : {document.file_path}")
+            print(f"Type : {document.file_type}")
+            print(f"Statut : {document.status}")
+            print(f"Domaines : {', '.join(map(str, metadata.domain_ids)) or 'aucun'}")
 
     return 0

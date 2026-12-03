@@ -313,3 +313,36 @@ def test_cli_lists_documents_with_query_filter(tmp_path, capsys):
 
     assert result == 0
     assert "cours" in output
+
+def test_cli_shows_document_metadata(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "show",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Titre : cours" in output
+    assert "Type : pdf" in output
+    assert "Domaines : aucun" in output
