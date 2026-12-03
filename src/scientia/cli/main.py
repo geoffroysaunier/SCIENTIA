@@ -14,7 +14,10 @@ from scientia.chat.conversations import (
 )
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
-from scientia.library.documents import import_document
+from scientia.library.documents import (
+    import_document,
+    search_documents,
+)
 
 SCIENTIA_VERSION = "0.1.0"
 
@@ -139,6 +142,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Chemin du fichier PDF à importer",
     )
 
+    list_parser = document_subparsers.add_parser(
+        "list",
+        help="Lister les documents",
+    )
+    list_parser.add_argument(
+        "--query",
+        default=None,
+        help="Rechercher dans le titre ou le chemin",
+    )
+    list_parser.add_argument(
+        "--file-type",
+        default=None,
+        help="Filtrer par type de fichier",
+    )
+    list_parser.add_argument(
+        "--status",
+        default=None,
+        help="Filtrer par statut",
+    )
+
     return parser
 
 
@@ -233,5 +256,18 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Document importé : {document.id}")
+        elif args.document_command == "list":
+            documents = search_documents(
+                query=args.query,
+                file_type=args.file_type,
+                status=args.status,
+                config=config,
+            )
+
+            for document in documents:
+                print(
+                    f"{document.id}\t{document.title}\t"
+                    f"{document.file_type}\t{document.status}"
+                )
 
     return 0

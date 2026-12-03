@@ -208,6 +208,7 @@ SCIENTIA/
 - [x] Sauvegarde : création, liste et restauration
 - [x] Liste des conversations
 - [x] Suppression d’une conversation et de ses messages
+- [x] Liste et recherche de documents depuis la CLI
 
 ### En cours
 

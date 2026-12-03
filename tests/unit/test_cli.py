@@ -252,3 +252,64 @@ def test_cli_imports_document(tmp_path, capsys):
 
     assert result == 0
     assert "Document importé : 1" in output
+
+def test_cli_lists_documents(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "list",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "cours" in output
+
+
+def test_cli_lists_documents_with_query_filter(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "list",
+            "--query",
+            "cours",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "cours" in output
