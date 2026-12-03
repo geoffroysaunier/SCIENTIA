@@ -207,3 +207,45 @@ def list_conversations(
         ]
     finally:
         connection.close()
+
+def delete_conversation(
+    conversation_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> None:
+    check_permission(permissions or Permissions(), "chat:delete")
+
+    connection = connect(config)
+
+    try:
+        ensure_chat_tables(connection)
+
+        conversation = connection.execute(
+            "SELECT id FROM conversations WHERE id = ?",
+            (conversation_id,),
+        ).fetchone()
+
+        if conversation is None:
+            raise ValueError(
+                f"Conversation introuvable : {conversation_id}"
+            )
+
+        connection.execute(
+            """
+            DELETE FROM chat_messages
+            WHERE conversation_id = ?
+            """,
+            (conversation_id,),
+        )
+
+        connection.execute(
+            """
+            DELETE FROM conversations
+            WHERE id = ?
+            """,
+            (conversation_id,),
+        )
+
+        connection.commit()
+    finally:
+        connection.close()

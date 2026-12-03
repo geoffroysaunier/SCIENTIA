@@ -72,7 +72,7 @@ pytest -q
 |---|---|---|---|
 | `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
 | `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
-| `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG enregistrées et liste des conversations | `[~]` |
+| `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG enregistrées, liste et suppression | `[~]` |
 | `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
 | `cli` | `main.py` | Interface en ligne de commande minimale | `[x]` |
 | `compute` | `units.py` | Unités et conversions | `[~]` |
@@ -207,6 +207,7 @@ SCIENTIA/
 - [x] Recherche sémantique dans un module dédié
 - [x] Sauvegarde : création, liste et restauration
 - [x] Liste des conversations
+- [x] Suppression d’une conversation et de ses messages
 
 ### En cours
 

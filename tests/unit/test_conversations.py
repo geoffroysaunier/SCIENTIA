@@ -126,3 +126,56 @@ def test_list_conversations_returns_created_conversations(config):
 def test_list_conversations_requires_permission(config):
     with pytest.raises(PermissionDenied):
         list_conversations(config=config)
+
+from scientia.chat.conversations import delete_conversation
+
+
+def test_delete_conversation_removes_conversation_and_messages(config):
+    conversation = create_conversation(
+        "Conversation a supprimer",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    add_chat_message(
+        conversation.id,
+        "utilisateur",
+        "Question",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    delete_conversation(
+        conversation.id,
+        config=config,
+        permissions=create_permissions("chat:delete"),
+    )
+
+    assert list_chat_messages(conversation.id, config=config) == []
+    assert conversation.id not in [
+        item.id
+        for item in list_conversations(
+            config=config,
+            permissions=create_permissions("chat:read"),
+        )
+    ]
+
+
+def test_delete_conversation_rejects_unknown_conversation(config):
+    with pytest.raises(ValueError):
+        delete_conversation(
+            999,
+            config=config,
+            permissions=create_permissions("chat:delete"),
+        )
+
+
+def test_delete_conversation_requires_permission(config):
+    conversation = create_conversation(
+        "Conversation protegee",
+        config=config,
+        permissions=create_permissions("chat:write"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        delete_conversation(conversation.id, config=config)
