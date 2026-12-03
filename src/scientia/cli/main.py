@@ -18,6 +18,7 @@ from scientia.library.documents import (
     import_document,
     search_documents,
     get_document_metadata,
+    get_document_history,
 )
 
 SCIENTIA_VERSION = "0.1.0"
@@ -172,6 +173,16 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Identifiant du document",
     )
+    history_parser = document_subparsers.add_parser(
+        "history",
+        help="Afficher l’historique d’un document",
+    )
+    history_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
 
     return parser
 
@@ -294,5 +305,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Type : {document.file_type}")
             print(f"Statut : {document.status}")
             print(f"Domaines : {', '.join(map(str, metadata.domain_ids)) or 'aucun'}")
+        elif args.document_command == "history":
+            events = get_document_history(
+                args.id,
+                config=config,
+            )
+
+            for event in events:
+                print(
+                    f"{event.created_at}\t{event.event_type}\t"
+                    f"{event.detail or ''}"
+                )
 
     return 0

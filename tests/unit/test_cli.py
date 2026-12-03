@@ -346,3 +346,34 @@ def test_cli_shows_document_metadata(tmp_path, capsys):
     assert "Titre : cours" in output
     assert "Type : pdf" in output
     assert "Domaines : aucun" in output
+
+def test_cli_shows_document_history(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "history",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "import" in output

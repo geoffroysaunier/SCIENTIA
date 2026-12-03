@@ -210,6 +210,7 @@ SCIENTIA/
 - [x] Suppression d’une conversation et de ses messages
 - [x] Liste et recherche de documents depuis la CLI
 - [x] Affichage des métadonnées d’un document depuis la CLI
+- [x] Affichage de l’historique d’un document depuis la CLI
 
 ### En cours
 
