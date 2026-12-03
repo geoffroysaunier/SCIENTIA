@@ -178,3 +178,57 @@ def test_cli_restores_backup(tmp_path, capsys):
     assert result == 0
     assert "Base restaurée" in output
     assert database.read_bytes() == b"contenu initial"
+
+from scientia.ingest.indexing import index_document_text
+from scientia.library.documents import import_document
+
+
+def test_cli_ask_returns_cited_answer(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=AppConfig(data_dir=tmp_path),
+        permissions=create_permissions("library:import"),
+    )
+
+    index_document_text(
+        document.id,
+        "La photosynthese permet aux plantes de produire des sucres.",
+        config=AppConfig(data_dir=tmp_path),
+        permissions=create_permissions("ingest:index", "ingest:embed"),
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "ask",
+            "--question",
+            "photosynthese des plantes",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "passage indexé" in output
+    assert "Source : document" in output
+
+
+def test_cli_ask_refuses_without_indexed_passage(tmp_path, capsys):
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "ask",
+            "--question",
+            "question sans document indexé",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Information non vérifiable" in output

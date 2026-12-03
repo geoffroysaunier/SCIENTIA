@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from scientia.chat.answers import answer_question
 from scientia.chat.conversations import (
     create_conversation,
     delete_conversation,
@@ -94,6 +95,23 @@ def build_parser() -> argparse.ArgumentParser:
         "delete",
         help="Supprimer une conversation",
     )
+
+    ask_parser = subparsers.add_parser(
+        "ask",
+        help="Poser une question à partir des documents indexés",
+    )
+    ask_parser.add_argument(
+        "--question",
+        required=True,
+        help="Question scientifique",
+    )
+    ask_parser.add_argument(
+        "--limit",
+        type=int,
+        default=3,
+        help="Nombre maximum de passages utilisés",
+    )
+
     delete_parser.add_argument(
         "--id",
         type=int,
@@ -165,5 +183,26 @@ def main(argv: list[str] | None = None) -> int:
                 permissions=create_permissions("backup:restore"),
             )
             print(f"Base restaurée : {database_path}")
+
+    elif args.command == "ask":
+        answer = answer_question(
+            args.question,
+            config=config,
+            permissions=create_permissions(
+                "chat:answer",
+                "ingest:search",
+                "ingest:embed",
+            ),
+            limit=args.limit,
+        )
+
+        print(answer.text)
+
+        for citation in answer.citations:
+            print(
+                f"Source : document {citation.document_id}, "
+                f"fragment {citation.chunk_id}, "
+                f"score {citation.score:.4f}"
+            )
 
     return 0
