@@ -74,7 +74,7 @@ pytest -q
 | `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
 | `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG enregistrées, liste et suppression | `[~]` |
 | `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
-| `cli` | `main.py` | Interface CLI avec version, répertoire de données, conversations, sauvegardes et questions RAG | `[x]` |
+| `cli` | `main.py` | Interface CLI avec version, répertoire de données, documents, conversations, sauvegardes et questions RAG | `[x]` |
 | `compute` | `units.py` | Unités et conversions | `[~]` |
 | `core` | `config.py`, `database.py`, `events.py`, `logging.py`, `offline.py`, `permissions.py` | Configuration, SQLite, permissions, journalisation, événements, mode hors ligne | `[x]` |
 | `export` | `markdown.py` | Export Markdown des notes | `[x]` |
@@ -200,7 +200,7 @@ SCIENTIA/
 - [x] Projets et notes
 - [x] Export Markdown
 - [x] Auditabilité
-- [x] Interface CLI : version, répertoire de données, conversations, sauvegardes et questions RAG
+- [x] Interface CLI : version, répertoire de données, documents, conversations, sauvegardes et questions RAG
 - [x] Sécurité des chemins
 - [x] Recherche web contrôlée
 - [x] Validation syntaxique Python

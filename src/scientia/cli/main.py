@@ -1,19 +1,20 @@
 import argparse
 from pathlib import Path
 
+from scientia.backup.backup import (
+    create_backup,
+    list_backups,
+    restore_backup,
+)
 from scientia.chat.answers import answer_question
 from scientia.chat.conversations import (
     create_conversation,
     delete_conversation,
     list_conversations,
 )
-from scientia.backup.backup import (
-    create_backup,
-    list_backups,
-    restore_backup,
-)
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
+from scientia.library.documents import import_document
 
 SCIENTIA_VERSION = "0.1.0"
 
@@ -61,6 +62,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Lister les conversations",
     )
 
+    delete_parser = chat_subparsers.add_parser(
+        "delete",
+        help="Supprimer une conversation",
+    )
+    delete_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la conversation",
+    )
+
     backup_parser = subparsers.add_parser(
         "backup",
         help="Gérer les sauvegardes de la base",
@@ -91,11 +103,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="Chemin de la sauvegarde à restaurer",
     )
 
-    delete_parser = chat_subparsers.add_parser(
-        "delete",
-        help="Supprimer une conversation",
-    )
-
     ask_parser = subparsers.add_parser(
         "ask",
         help="Poser une question à partir des documents indexés",
@@ -112,11 +119,24 @@ def build_parser() -> argparse.ArgumentParser:
         help="Nombre maximum de passages utilisés",
     )
 
-    delete_parser.add_argument(
-        "--id",
-        type=int,
+    document_parser = subparsers.add_parser(
+        "document",
+        help="Gérer les documents de la bibliothèque",
+    )
+
+    document_subparsers = document_parser.add_subparsers(
+        dest="document_command"
+    )
+
+    import_parser = document_subparsers.add_parser(
+        "import",
+        help="Importer un document PDF",
+    )
+    import_parser.add_argument(
+        "--file",
+        type=Path,
         required=True,
-        help="Identifiant de la conversation",
+        help="Chemin du fichier PDF à importer",
     )
 
     return parser
@@ -148,9 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             for conversation in conversations:
-                print(
-                    f"{conversation.id}\t{conversation.title}"
-                )
+                print(f"{conversation.id}\t{conversation.title}")
 
         elif args.chat_command == "delete":
             delete_conversation(
@@ -159,6 +177,7 @@ def main(argv: list[str] | None = None) -> int:
                 permissions=create_permissions("chat:delete"),
             )
             print(f"Conversation supprimée : {args.id}")
+
     elif args.command == "backup":
         if args.backup_command == "create":
             backup_path = create_backup(
@@ -204,5 +223,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"fragment {citation.chunk_id}, "
                 f"score {citation.score:.4f}"
             )
+
+    elif args.command == "document":
+        if args.document_command == "import":
+            document = import_document(
+                args.file,
+                config=config,
+                permissions=create_permissions("library:import"),
+            )
+
+            print(f"Document importé : {document.id}")
 
     return 0

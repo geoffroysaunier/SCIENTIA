@@ -232,3 +232,23 @@ def test_cli_ask_refuses_without_indexed_passage(tmp_path, capsys):
 
     assert result == 0
     assert "Information non vérifiable" in output
+
+def test_cli_imports_document(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Document importé : 1" in output
