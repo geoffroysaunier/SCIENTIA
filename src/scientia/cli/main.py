@@ -6,6 +6,11 @@ from scientia.chat.conversations import (
     delete_conversation,
     list_conversations,
 )
+from scientia.backup.backup import (
+    create_backup,
+    list_backups,
+    restore_backup,
+)
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 
@@ -53,6 +58,36 @@ def build_parser() -> argparse.ArgumentParser:
     chat_subparsers.add_parser(
         "list",
         help="Lister les conversations",
+    )
+
+    backup_parser = subparsers.add_parser(
+        "backup",
+        help="Gérer les sauvegardes de la base",
+    )
+
+    backup_subparsers = backup_parser.add_subparsers(
+        dest="backup_command"
+    )
+
+    backup_subparsers.add_parser(
+        "create",
+        help="Créer une sauvegarde",
+    )
+
+    backup_subparsers.add_parser(
+        "list",
+        help="Lister les sauvegardes",
+    )
+
+    restore_parser = backup_subparsers.add_parser(
+        "restore",
+        help="Restaurer une sauvegarde",
+    )
+    restore_parser.add_argument(
+        "--path",
+        type=Path,
+        required=True,
+        help="Chemin de la sauvegarde à restaurer",
     )
 
     delete_parser = chat_subparsers.add_parser(
@@ -106,5 +141,29 @@ def main(argv: list[str] | None = None) -> int:
                 permissions=create_permissions("chat:delete"),
             )
             print(f"Conversation supprimée : {args.id}")
+    elif args.command == "backup":
+        if args.backup_command == "create":
+            backup_path = create_backup(
+                config=config,
+                permissions=create_permissions("backup:create"),
+            )
+            print(f"Sauvegarde créée : {backup_path}")
+
+        elif args.backup_command == "list":
+            backups = list_backups(
+                config=config,
+                permissions=create_permissions("backup:read"),
+            )
+
+            for backup_path in backups:
+                print(str(backup_path))
+
+        elif args.backup_command == "restore":
+            database_path = restore_backup(
+                args.path,
+                config=config,
+                permissions=create_permissions("backup:restore"),
+            )
+            print(f"Base restaurée : {database_path}")
 
     return 0

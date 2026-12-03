@@ -100,3 +100,81 @@ def test_cli_deletes_conversation(tmp_path, capsys):
 
     assert result == 0
     assert "Conversation supprimée : 1" in output
+
+from scientia.backup.backup import create_backup
+from scientia.core.config import AppConfig
+
+
+def test_cli_creates_backup(tmp_path, capsys):
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu de la base")
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "backup",
+            "create",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Sauvegarde créée" in output
+    assert (tmp_path / "backups").is_dir()
+
+
+def test_cli_lists_backups(tmp_path, capsys):
+    config = AppConfig(data_dir=tmp_path)
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu de la base")
+
+    create_backup(
+        config,
+        permissions=create_permissions("backup:create"),
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "backup",
+            "list",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "scientia-" in output
+
+
+def test_cli_restores_backup(tmp_path, capsys):
+    config = AppConfig(data_dir=tmp_path)
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu initial")
+
+    backup_path = create_backup(
+        config,
+        permissions=create_permissions("backup:create"),
+    )
+
+    database.write_bytes(b"contenu modifie")
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "backup",
+            "restore",
+            "--path",
+            str(backup_path),
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Base restaurée" in output
+    assert database.read_bytes() == b"contenu initial"
