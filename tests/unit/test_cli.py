@@ -1,7 +1,10 @@
 import pytest
 
 from scientia.cli.main import build_parser, main
-from scientia.chat.conversations import list_conversations
+from scientia.chat.conversations import (
+    list_conversations,
+    add_chat_message,
+)
 from scientia.core.permissions import create_permissions
 
 
@@ -509,3 +512,39 @@ def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
     assert result == 0
     assert "@misc{document1_1," in output
     assert "title = {cours, p. 3}" in output
+
+def test_cli_lists_chat_messages(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "chat",
+            "create",
+            "--title",
+            "Analyse",
+        ]
+    )
+
+    add_chat_message(
+        1,
+        "utilisateur",
+        "Question de test",
+        config=AppConfig(data_dir=tmp_path),
+        permissions=create_permissions("chat:write"),
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "chat",
+            "messages",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "utilisateur\tQuestion de test" in output

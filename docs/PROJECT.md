@@ -213,6 +213,7 @@ SCIENTIA/
 - [x] Affichage de l’historique d’un document depuis la CLI
 - [x] Création d’une citation depuis la CLI
 - [x] Export BibTeX d’une citation depuis la CLI
+- [x] Affichage des messages d’une conversation depuis la CLI
 
 ### En cours
 

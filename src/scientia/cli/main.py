@@ -15,6 +15,7 @@ from scientia.chat.conversations import (
     create_conversation,
     delete_conversation,
     list_conversations,
+    list_chat_messages,
 )
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
@@ -76,6 +77,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Supprimer une conversation",
     )
     delete_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la conversation",
+    )
+
+    messages_parser = chat_subparsers.add_parser(
+        "messages",
+        help="Afficher les messages d’une conversation",
+    )
+    messages_parser.add_argument(
         "--id",
         type=int,
         required=True,
@@ -269,6 +281,17 @@ def main(argv: list[str] | None = None) -> int:
                 permissions=create_permissions("chat:delete"),
             )
             print(f"Conversation supprimée : {args.id}")
+
+        elif args.chat_command == "messages":
+            messages = list_chat_messages(
+                args.id,
+                config=config,
+            )
+
+            for message in messages:
+                print(
+                    f"{message.created_at}\t{message.role}\t{message.content}"
+                )
 
     elif args.command == "backup":
         if args.backup_command == "create":
