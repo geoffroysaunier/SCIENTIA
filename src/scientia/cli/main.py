@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from scientia.citations.citations import create_citation
 from scientia.backup.backup import (
     create_backup,
     list_backups,
@@ -137,6 +138,7 @@ def build_parser() -> argparse.ArgumentParser:
         "import",
         help="Importer un document PDF",
     )
+
     import_parser.add_argument(
         "--file",
         type=Path,
@@ -182,6 +184,32 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         required=True,
         help="Identifiant du document",
+    )
+
+    citation_parser = subparsers.add_parser(
+        "citation",
+        help="Gérer les citations",
+    )
+    citation_subparsers = citation_parser.add_subparsers(
+        dest="citation_command",
+        required=True,
+    )
+
+    create_citation_parser = citation_subparsers.add_parser(
+        "create",
+        help="Créer une citation",
+    )
+    create_citation_parser.add_argument(
+        "--document-id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+    create_citation_parser.add_argument(
+        "--page",
+        type=int,
+        default=None,
+        help="Numéro de page",
     )
 
     return parser
@@ -316,5 +344,14 @@ def main(argv: list[str] | None = None) -> int:
                     f"{event.created_at}\t{event.event_type}\t"
                     f"{event.detail or ''}"
                 )
+    elif args.command == "citation":
+        if args.citation_command == "create":
+            citation = create_citation(
+                args.document_id,
+                config=config,
+                page=args.page,
+            )
+
+            print(f"Citation créée : {citation.text}")
 
     return 0
