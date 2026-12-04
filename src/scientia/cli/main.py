@@ -349,9 +349,9 @@ def main(argv: list[str] | None = None) -> int:
             citation = create_citation(
                 args.document_id,
                 config=config,
+                permissions=create_permissions("citations:create"),
                 page=args.page,
             )
-
             print(f"Citation créée : {citation.text}")
 
     return 0
