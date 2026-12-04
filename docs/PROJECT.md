@@ -212,6 +212,7 @@ SCIENTIA/
 - [x] Affichage des métadonnées d’un document depuis la CLI
 - [x] Affichage de l’historique d’un document depuis la CLI
 - [x] Création d’une citation depuis la CLI
+- [x] Export BibTeX d’une citation depuis la CLI
 
 ### En cours
 

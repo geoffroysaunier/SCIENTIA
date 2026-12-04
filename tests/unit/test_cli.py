@@ -442,3 +442,70 @@ def test_cli_creates_citation_with_page(tmp_path, capsys):
 
     assert result == 0
     assert "Citation créée : cours, p. 3." in output
+
+def test_cli_exports_citation_bibtex_without_page(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "export",
+            "--document-id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "@misc{document1_1," in output
+    assert "title = {cours}" in output
+
+
+def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "export",
+            "--document-id",
+            "1",
+            "--page",
+            "3",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "@misc{document1_1," in output
+    assert "title = {cours, p. 3}" in output

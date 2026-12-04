@@ -1,7 +1,10 @@
 import argparse
 from pathlib import Path
 
-from scientia.citations.citations import create_citation
+from scientia.citations.citations import (
+    create_citation,
+    export_citations_bibtex,
+)
 from scientia.backup.backup import (
     create_backup,
     list_backups,
@@ -211,6 +214,22 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Numéro de page",
     )
+    export_citation_parser = citation_subparsers.add_parser(
+        "export",
+        help="Exporter une citation au format BibTeX",
+    )
+    export_citation_parser.add_argument(
+        "--document-id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+    export_citation_parser.add_argument(
+        "--page",
+        type=int,
+        default=None,
+        help="Numéro de page",
+    )
 
     return parser
 
@@ -353,5 +372,20 @@ def main(argv: list[str] | None = None) -> int:
                 page=args.page,
             )
             print(f"Citation créée : {citation.text}")
+
+        elif args.citation_command == "export":
+            citation = create_citation(
+                args.document_id,
+                config=config,
+                permissions=create_permissions("citations:create"),
+                page=args.page,
+            )
+
+            bibtex = export_citations_bibtex(
+                [citation],
+                permissions=create_permissions("citations:export"),
+            )
+
+            print(bibtex, end="")
 
     return 0
