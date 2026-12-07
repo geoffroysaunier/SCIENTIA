@@ -319,6 +319,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Identifiant de la citation",
     )
 
+    show_citation_parser = citation_subparsers.add_parser(
+        "show",
+        help="Afficher une citation",
+    )
+    show_citation_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la citation",
+    )
+
     export_citation_parser = citation_subparsers.add_parser(
         "export",
         help="Exporter une citation",
@@ -650,6 +661,20 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Citation supprimée : {args.id}")
+
+        elif args.citation_command == "show":
+            citation = get_citation(
+                args.id,
+                config=config,
+                permissions=create_permissions("citations:read"),
+            )
+
+            page = citation.page if citation.page is not None else "-"
+
+            print(f"ID : {citation.id}")
+            print(f"Document : {citation.document_id}")
+            print(f"Page : {page}")
+            print(f"Texte : {citation.text}")
 
         elif args.citation_command == "export":
             citation = get_citation(

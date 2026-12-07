@@ -1101,3 +1101,50 @@ def test_cli_exports_existing_citation(tmp_path, capsys):
     assert "@misc{citation1," in output
     assert "title = {cours, p. 4}" in output
     assert "note = {Document SCIENTIA #1}" in output
+
+def test_cli_shows_citation(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "5",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "show",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "ID : 1" in output
+    assert "Document : 1" in output
+    assert "Page : 5" in output
+    assert "Texte : cours, p. 5." in output
