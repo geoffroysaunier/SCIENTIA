@@ -1,11 +1,17 @@
 from dataclasses import dataclass
 
-from scientia.core.permissions import Permissions, check_permission
+from scientia.core.config import AppConfig
+from scientia.core.database import connect
+from scientia.core.permissions import (
+    Permissions,
+    check_permission,
+)
 from scientia.library.documents import list_documents
 
 
 @dataclass(frozen=True)
 class Citation:
+    id: int
     document_id: int
     text: str
     page: int | None
@@ -36,17 +42,31 @@ def create_citation(
     if document is None:
         raise ValueError(f"Document introuvable : {document_id}")
 
-
     if page is None:
         text = f"{document.title}."
     else:
         text = f"{document.title}, p. {page}."
 
-    return Citation(
-        document_id=document.id,
-        text=text,
-        page=page,
-    )
+    connection = connect(config)
+
+    try:
+        cursor = connection.execute(
+            """
+            INSERT INTO citations (document_id, text, page)
+            VALUES (?, ?, ?)
+            """,
+            (document.id, text, page),
+        )
+        connection.commit()
+
+        return Citation(
+            id=cursor.lastrowid,
+            document_id=document.id,
+            text=text,
+            page=page,
+        )
+    finally:
+        connection.close()
 
 def export_citations_bibtex(
     citations: list[Citation],
@@ -60,7 +80,7 @@ def export_citations_bibtex(
     entries: list[str] = []
 
     for index, citation in enumerate(citations, start=1):
-        key = f"document{citation.document_id}_{index}"
+        key = f"citation{citation.id}"
         title = citation.text.rstrip(".")
 
         entries.append(

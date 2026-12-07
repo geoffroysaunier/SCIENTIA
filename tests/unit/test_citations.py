@@ -1,6 +1,7 @@
 import pytest
 
 from scientia.citations.citations import create_citation
+from scientia.core.database import connect
 from scientia.core.config import AppConfig
 from scientia.core.permissions import PermissionDenied, create_permissions
 from scientia.library.documents import import_document
@@ -60,6 +61,34 @@ def test_create_citation_requires_permission(config, document):
     with pytest.raises(PermissionDenied):
         create_citation(document.id, config=config)
 
+def test_create_citation_persists_citation(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    connection = connect(config)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT id, document_id, text, page
+            FROM citations
+            WHERE id = ?
+            """,
+            (citation.id,),
+        ).fetchone()
+    finally:
+        connection.close()
+
+    assert row == (
+        citation.id,
+        document.id,
+        citation.text,
+        citation.page,
+    )
+
 from scientia.citations.citations import export_citations_bibtex
 
 
@@ -75,7 +104,7 @@ def test_export_citations_bibtex_creates_entry(config, document):
         permissions=create_permissions("citations:export"),
     )
 
-    assert bibtex.startswith("@misc{document1_1,")
+    assert bibtex.startswith("@misc{citation1,")
     assert f"title = {{{document.title}}}" in bibtex
     assert f"note = {{Document SCIENTIA #{document.id}}}" in bibtex
     assert bibtex.endswith("}\n")

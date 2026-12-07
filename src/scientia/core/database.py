@@ -34,6 +34,14 @@ CREATE TABLE IF NOT EXISTS document_domains (
     domain_id INTEGER NOT NULL REFERENCES domains(id) ON DELETE CASCADE,
     PRIMARY KEY (document_id, domain_id)
 );
+
+CREATE TABLE IF NOT EXISTS citations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    page INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 

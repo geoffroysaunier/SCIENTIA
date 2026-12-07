@@ -73,7 +73,7 @@ pytest -q
 | `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
 | `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
 | `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG enregistrées, liste et suppression | `[~]` |
-| `citations` | `citations.py` | Citations transitoires, pages et export BibTeX ; sans persistance ni identifiant stable | `[x]` |
+| `citations` | `citations.py` | Citations persistées avec identifiant, pages et export BibTeX | `[x]` |
 | `cli` | `main.py` | Interface CLI avec version, répertoire de données, documents, citations, domaines, conversations, sauvegardes et questions RAG | `[x]` |
 | `compute` | `units.py` | Unités et conversions | `[~]` |
 | `core` | `config.py`, `database.py`, `events.py`, `logging.py`, `offline.py`, `permissions.py` | Configuration, SQLite, permissions, journalisation, événements, mode hors ligne | `[x]` |
@@ -225,6 +225,7 @@ SCIENTIA/
 - [x] Fusion de domaines depuis la CLI
 - [x] Suppression de toutes les assignations de domaines d’un document depuis la CLI
 - [x] Affichage des domaines assignés à un document depuis la CLI
+- [x] Persistance des citations avec identifiant stable
 
 ### En cours
 
@@ -243,7 +244,8 @@ SCIENTIA/
 - [ ] CI GitHub Actions
 - [ ] ruff
 - [ ] mypy
-- [ ] Persistance des citations avec identifiant stable, liste et suppression
+- [ ] Liste des citations persistées
+- [ ] Suppression d’une citation persistée
 
 ---
 
