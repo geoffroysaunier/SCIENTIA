@@ -230,6 +230,7 @@ SCIENTIA/
 - [x] Suppression d’une citation persistée
 - [x] Liste des citations persistées depuis la CLI
 - [x] Suppression d’une citation depuis la CLI
+- [x] Récupération d’une citation persistée par identifiant
 
 ### En cours
 

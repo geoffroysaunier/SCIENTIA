@@ -3,6 +3,7 @@ import pytest
 from scientia.citations.citations import (
     create_citation,
     delete_citation,
+    get_citation,
     list_citations,
 )
 from scientia.core.database import connect
@@ -198,3 +199,39 @@ def test_delete_citation_requires_permission(config, document):
 
     with pytest.raises(PermissionDenied):
         delete_citation(citation.id, config=config)
+
+def test_get_citation_returns_created_citation(config, document):
+    created = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=12,
+    )
+
+    citation = get_citation(
+        created.id,
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert citation == created
+
+
+def test_get_citation_rejects_unknown_citation(config):
+    with pytest.raises(ValueError):
+        get_citation(
+            999,
+            config=config,
+            permissions=create_permissions("citations:read"),
+        )
+
+
+def test_get_citation_requires_permission(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        get_citation(citation.id, config=config)

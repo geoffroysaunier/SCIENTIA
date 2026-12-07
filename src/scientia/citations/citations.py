@@ -97,6 +97,37 @@ def list_citations(
     finally:
         connection.close()
 
+def get_citation(
+    citation_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> Citation:
+    check_permission(permissions or Permissions(), "citations:read")
+
+    connection = connect(config)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT id, document_id, text, page
+            FROM citations
+            WHERE id = ?
+            """,
+            (citation_id,),
+        ).fetchone()
+
+        if row is None:
+            raise ValueError(f"Citation introuvable : {citation_id}")
+
+        return Citation(
+            id=row[0],
+            document_id=row[1],
+            text=row[2],
+            page=row[3],
+        )
+    finally:
+        connection.close()
+
 def delete_citation(
     citation_id: int,
     config=None,
