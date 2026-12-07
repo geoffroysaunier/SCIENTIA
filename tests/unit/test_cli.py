@@ -475,7 +475,7 @@ def test_cli_exports_citation_bibtex_without_page(tmp_path, capsys):
     output = capsys.readouterr().out
 
     assert result == 0
-    assert "@misc{document1_1," in output
+    assert "@misc{citation1," in output
     assert "title = {cours}" in output
 
 
@@ -510,7 +510,7 @@ def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
     output = capsys.readouterr().out
 
     assert result == 0
-    assert "@misc{document1_1," in output
+    assert "@misc{citation1," in output
     assert "title = {cours, p. 3}" in output
 
 def test_cli_lists_chat_messages(tmp_path, capsys):
@@ -933,3 +933,45 @@ def test_cli_lists_document_domains(tmp_path, capsys):
 
     assert result == 0
     assert "1\t1" in output
+
+def test_cli_lists_citations(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "3",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "list",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "1\t1\t3\tcours, p. 3." in output

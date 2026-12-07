@@ -17,6 +17,7 @@ from scientia.taxonomy.domains import (
 from scientia.citations.citations import (
     create_citation,
     export_citations_bibtex,
+    list_citations,
 )
 from scientia.backup.backup import (
     create_backup,
@@ -292,12 +293,19 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Identifiant du document",
     )
+
     create_citation_parser.add_argument(
         "--page",
         type=int,
         default=None,
         help="Numéro de page",
     )
+
+    citation_subparsers.add_parser(
+        "list",
+        help="Lister les citations",
+    )
+
     export_citation_parser = citation_subparsers.add_parser(
         "export",
         help="Exporter une citation au format BibTeX",
@@ -605,6 +613,20 @@ def main(argv: list[str] | None = None) -> int:
                 page=args.page,
             )
             print(f"Citation créée : {citation.text}")
+
+        elif args.citation_command == "list":
+            citations = list_citations(
+                config=config,
+                permissions=create_permissions("citations:read"),
+            )
+
+            for citation in citations:
+                page = citation.page if citation.page is not None else "-"
+
+                print(
+                    f"{citation.id}\t{citation.document_id}\t"
+                    f"{page}\t{citation.text}"
+                )
 
         elif args.citation_command == "export":
             citation = create_citation(

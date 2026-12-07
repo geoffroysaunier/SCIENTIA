@@ -228,6 +228,7 @@ SCIENTIA/
 - [x] Persistance des citations avec identifiant stable
 - [x] Liste des citations persistées
 - [x] Suppression d’une citation persistée
+- [x] Liste des citations persistées depuis la CLI
 
 ### En cours
 
