@@ -595,3 +595,20 @@ def test_cli_lists_domains(tmp_path, capsys):
 
     assert result == 0
     assert output == ""
+
+def test_cli_creates_domain(tmp_path, capsys):
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Domaine créé : 1" in output

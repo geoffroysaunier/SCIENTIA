@@ -1,7 +1,10 @@
 import argparse
 from pathlib import Path
 
-from scientia.taxonomy.domains import list_domains
+from scientia.taxonomy.domains import (
+    list_domains,
+    create_domain,
+)
 from scientia.citations.citations import (
     create_citation,
     export_citations_bibtex,
@@ -282,6 +285,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Lister les domaines",
     )
 
+    create_domain_parser = domain_subparsers.add_parser(
+        "create",
+        help="Créer un domaine",
+    )
+    create_domain_parser.add_argument(
+        "--name",
+        required=True,
+        help="Nom du domaine",
+    )
+    create_domain_parser.add_argument(
+        "--parent-id",
+        type=int,
+        default=None,
+        help="Identifiant du domaine parent",
+    )
+
     return parser
 
 
@@ -467,5 +486,15 @@ def main(argv: list[str] | None = None) -> int:
 
             for domain in domains:
                 print(f"{domain.id}\t{domain.name}")
+
+        elif args.domain_command == "create":
+            domain = create_domain(
+                args.name,
+                parent_id=args.parent_id,
+                config=config,
+                permissions=create_permissions("taxonomy:write"),
+            )
+
+            print(f"Domaine créé : {domain.id}")
 
     return 0

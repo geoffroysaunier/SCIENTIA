@@ -216,6 +216,7 @@ SCIENTIA/
 - [x] Affichage des messages d’une conversation depuis la CLI
 - [x] Ajout d’un message dans une conversation depuis la CLI
 - [x] Liste des domaines depuis la CLI
+- [x] Création d’un domaine depuis la CLI
 
 ### En cours
 
