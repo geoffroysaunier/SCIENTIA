@@ -222,6 +222,7 @@ SCIENTIA/
 - [x] Suppression d’un domaine vide depuis la CLI
 - [x] Assignation d’un document à plusieurs domaines depuis la CLI
 - [x] Fusion de domaines depuis la CLI
+- [x] Suppression de toutes les assignations de domaines d’un document depuis la CLI
 
 ### En cours
 

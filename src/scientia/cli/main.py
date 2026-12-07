@@ -247,12 +247,18 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help="Identifiant du document",
     )
+
     assign_domains_parser.add_argument(
         "--domain-id",
         type=int,
         action="append",
-        required=True,
+        default=None,
         help="Identifiant d’un domaine à assigner",
+    )
+    assign_domains_parser.add_argument(
+        "--clear",
+        action="store_true",
+        help="Supprimer toutes les assignations du document",
     )
 
     citation_parser = subparsers.add_parser(
@@ -532,22 +538,36 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
         elif args.document_command == "assign-domains":
+            if args.clear:
+                domain_ids = []
+            elif args.domain_id is None:
+                raise ValueError(
+                    "Précisez au moins un --domain-id ou utilisez --clear"
+                )
+            else:
+                domain_ids = args.domain_id
+
             assignments = assign_document_to_domains(
                 args.id,
-                args.domain_id,
+                domain_ids,
                 config=config,
                 permissions=create_permissions("taxonomy:write"),
             )
 
-            domain_ids = ", ".join(
-                str(assignment.domain_id)
-                for assignment in assignments
-            )
+            if assignments:
+                domain_ids = ", ".join(
+                    str(assignment.domain_id)
+                    for assignment in assignments
+                )
 
-            print(
-                f"Domaines assignés au document {args.id} : "
-                f"{domain_ids}"
-            )
+                print(
+                    f"Domaines assignés au document {args.id} : "
+                    f"{domain_ids}"
+                )
+            else:
+                print(
+                    f"Aucun domaine assigné au document {args.id}"
+                )
 
     elif args.command == "citation":
         if args.citation_command == "create":
