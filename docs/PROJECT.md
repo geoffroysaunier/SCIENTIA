@@ -226,6 +226,7 @@ SCIENTIA/
 - [x] Suppression de toutes les assignations de domaines d’un document depuis la CLI
 - [x] Affichage des domaines assignés à un document depuis la CLI
 - [x] Persistance des citations avec identifiant stable
+- [x] Liste des citations persistées
 
 ### En cours
 
@@ -244,7 +245,6 @@ SCIENTIA/
 - [ ] CI GitHub Actions
 - [ ] ruff
 - [ ] mypy
-- [ ] Liste des citations persistées
 - [ ] Suppression d’une citation persistée
 
 ---

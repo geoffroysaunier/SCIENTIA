@@ -68,6 +68,35 @@ def create_citation(
     finally:
         connection.close()
 
+def list_citations(
+    config=None,
+    permissions: Permissions | None = None,
+) -> list[Citation]:
+    check_permission(permissions or Permissions(), "citations:read")
+
+    connection = connect(config)
+
+    try:
+        rows = connection.execute(
+            """
+            SELECT id, document_id, text, page
+            FROM citations
+            ORDER BY id ASC
+            """
+        ).fetchall()
+
+        return [
+            Citation(
+                id=row[0],
+                document_id=row[1],
+                text=row[2],
+                page=row[3],
+            )
+            for row in rows
+        ]
+    finally:
+        connection.close()
+
 def export_citations_bibtex(
     citations: list[Citation],
     permissions: Permissions | None = None,

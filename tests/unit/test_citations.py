@@ -127,3 +127,32 @@ def test_export_citations_bibtex_requires_permission(config, document):
 
     with pytest.raises(PermissionDenied):
         export_citations_bibtex([citation])
+
+from scientia.citations.citations import list_citations
+
+
+def test_list_citations_returns_created_citations(config, document):
+    first = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    second = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=12,
+    )
+
+    citations = list_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert citations == [first, second]
+
+
+def test_list_citations_requires_permission(config):
+    with pytest.raises(PermissionDenied):
+        list_citations(config=config)
