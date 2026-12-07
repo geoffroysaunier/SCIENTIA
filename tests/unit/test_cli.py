@@ -1269,3 +1269,77 @@ def test_cli_exports_all_citations(tmp_path, capsys):
     assert "title = {cours, p. 2}" in output
     assert "@misc{citation2," in output
     assert "title = {cours, p. 5}" in output
+
+def test_cli_lists_citations_for_document(tmp_path, capsys):
+    first = tmp_path / "cours.pdf"
+    first.write_bytes(b"contenu du cours")
+
+    second = tmp_path / "article.pdf"
+    second.write_bytes(b"contenu de l'article")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(first),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(second),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "2",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "2",
+            "--page",
+            "7",
+        ]
+    )
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "list",
+            "--document-id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "1\t1\t2\tcours, p. 2." in output
+    assert "article, p. 7." not in output

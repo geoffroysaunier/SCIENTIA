@@ -315,3 +315,67 @@ def test_update_citation_requires_permission(config, document):
 
     with pytest.raises(PermissionDenied):
         update_citation(citation.id, config=config, page=2)
+
+def test_list_citations_filters_by_document(config, document):
+    other_path = document.file_path.parent / "article.pdf"
+    other_path.write_bytes(b"contenu de l'article")
+
+    other = import_document(
+        other_path,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    first = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=2,
+    )
+
+    create_citation(
+        other.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=7,
+    )
+
+    citations = list_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+        document_id=document.id,
+    )
+
+    assert citations == [first]
+
+
+def test_list_citations_without_filter_returns_all(config, document):
+    other_path = document.file_path.parent / "article.pdf"
+    other_path.write_bytes(b"contenu de l'article")
+
+    other = import_document(
+        other_path,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    first = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=2,
+    )
+
+    second = create_citation(
+        other.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=7,
+    )
+
+    citations = list_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert citations == [first, second]

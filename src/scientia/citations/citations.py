@@ -71,19 +71,31 @@ def create_citation(
 def list_citations(
     config=None,
     permissions: Permissions | None = None,
+    document_id: int | None = None,
 ) -> list[Citation]:
     check_permission(permissions or Permissions(), "citations:read")
 
     connection = connect(config)
 
     try:
-        rows = connection.execute(
-            """
-            SELECT id, document_id, text, page
-            FROM citations
-            ORDER BY id ASC
-            """
-        ).fetchall()
+        if document_id is None:
+            rows = connection.execute(
+                """
+                SELECT id, document_id, text, page
+                FROM citations
+                ORDER BY id
+                """
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                """
+                SELECT id, document_id, text, page
+                FROM citations
+                WHERE document_id = ?
+                ORDER BY id
+                """,
+                (document_id,),
+            ).fetchall()
 
         return [
             Citation(

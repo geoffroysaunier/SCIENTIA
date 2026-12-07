@@ -304,9 +304,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Numéro de page",
     )
 
-    citation_subparsers.add_parser(
+    list_citation_parser = citation_subparsers.add_parser(
         "list",
         help="Lister les citations",
+    )
+    list_citation_parser.add_argument(
+        "--document-id",
+        type=int,
+        default=None,
+        help="Filtrer par identifiant de document",
     )
 
     delete_citation_parser = citation_subparsers.add_parser(
@@ -666,6 +672,7 @@ def main(argv: list[str] | None = None) -> int:
             citations = list_citations(
                 config=config,
                 permissions=create_permissions("citations:read"),
+                document_id=args.document_id,
             )
 
             for citation in citations:
