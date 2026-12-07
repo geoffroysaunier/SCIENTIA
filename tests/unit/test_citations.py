@@ -5,6 +5,7 @@ from scientia.citations.citations import (
     delete_citation,
     get_citation,
     list_citations,
+    update_citation,
 )
 from scientia.core.database import connect
 from scientia.core.config import AppConfig
@@ -235,3 +236,82 @@ def test_get_citation_requires_permission(config, document):
 
     with pytest.raises(PermissionDenied):
         get_citation(citation.id, config=config)
+
+def test_update_citation_changes_page(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=3,
+    )
+
+    updated = update_citation(
+        citation.id,
+        config=config,
+        permissions=create_permissions("citations:update"),
+        page=7,
+    )
+
+    assert updated.page == 7
+
+    stored = get_citation(
+        citation.id,
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert stored.page == 7
+
+
+def test_update_citation_without_page_keeps_existing_page(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+        page=3,
+    )
+
+    updated = update_citation(
+        citation.id,
+        config=config,
+        permissions=create_permissions("citations:update"),
+    )
+
+    assert updated.page == 3
+
+
+def test_update_citation_rejects_invalid_page(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    with pytest.raises(ValueError):
+        update_citation(
+            citation.id,
+            config=config,
+            permissions=create_permissions("citations:update"),
+            page=0,
+        )
+
+
+def test_update_citation_rejects_unknown_citation(config):
+    with pytest.raises(ValueError):
+        update_citation(
+            999,
+            config=config,
+            permissions=create_permissions("citations:update"),
+            page=2,
+        )
+
+
+def test_update_citation_requires_permission(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        update_citation(citation.id, config=config, page=2)

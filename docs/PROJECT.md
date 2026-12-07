@@ -233,6 +233,7 @@ SCIENTIA/
 - [x] Récupération d’une citation persistée par identifiant
 - [x] Export BibTeX d’une citation persistée depuis la CLI
 - [x] Affichage détaillé d’une citation depuis la CLI
+- [x] Mise à jour de la page d’une citation persistée
 
 ### En cours
 

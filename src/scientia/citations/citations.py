@@ -128,6 +128,53 @@ def get_citation(
     finally:
         connection.close()
 
+def update_citation(
+    citation_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+    page: int | None = None,
+) -> Citation:
+    check_permission(permissions or Permissions(), "citations:update")
+
+    if page is not None and page <= 0:
+        raise ValueError("La page doit être strictement positive.")
+
+    connection = connect(config)
+
+    try:
+        row = connection.execute(
+            """
+            SELECT id, document_id, text, page
+            FROM citations
+            WHERE id = ?
+            """,
+            (citation_id,),
+        ).fetchone()
+
+        if row is None:
+            raise ValueError(f"Citation introuvable : {citation_id}")
+
+        updated_page = page if page is not None else row[3]
+
+        connection.execute(
+            """
+            UPDATE citations
+            SET page = ?
+            WHERE id = ?
+            """,
+            (updated_page, citation_id),
+        )
+        connection.commit()
+
+        return Citation(
+            id=row[0],
+            document_id=row[1],
+            text=row[2],
+            page=updated_page,
+        )
+    finally:
+        connection.close()
+
 def delete_citation(
     citation_id: int,
     config=None,
