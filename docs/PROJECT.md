@@ -220,6 +220,7 @@ SCIENTIA/
 - [x] Affichage de l’arborescence des domaines depuis la CLI
 - [x] Renommage d’un domaine depuis la CLI
 - [x] Suppression d’un domaine vide depuis la CLI
+- [x] Assignation d’un document à plusieurs domaines depuis la CLI
 
 ### En cours
 

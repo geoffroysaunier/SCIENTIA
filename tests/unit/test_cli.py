@@ -724,3 +724,60 @@ def test_cli_deletes_domain(tmp_path, capsys):
 
     assert list_result == 0
     assert "Biologie" not in list_output
+
+def test_cli_assigns_document_to_domains(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Zoologie",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "assign-domains",
+            "--id",
+            "1",
+            "--domain-id",
+            "1",
+            "--domain-id",
+            "2",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Domaines assignés au document 1 : 1, 2" in output

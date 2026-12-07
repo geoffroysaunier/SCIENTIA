@@ -10,6 +10,7 @@ from scientia.taxonomy.domains import (
     create_domain,
     rename_domain,
     delete_domain,
+    assign_document_to_domains,
 )
 from scientia.citations.citations import (
     create_citation,
@@ -233,6 +234,24 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         required=True,
         help="Identifiant du document",
+    )
+
+    assign_domains_parser = document_subparsers.add_parser(
+        "assign-domains",
+        help="Remplacer les domaines assignés à un document",
+    )
+    assign_domains_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+    assign_domains_parser.add_argument(
+        "--domain-id",
+        type=int,
+        action="append",
+        required=True,
+        help="Identifiant d’un domaine à assigner",
     )
 
     citation_parser = subparsers.add_parser(
@@ -493,6 +512,25 @@ def main(argv: list[str] | None = None) -> int:
                     f"{event.created_at}\t{event.event_type}\t"
                     f"{event.detail or ''}"
                 )
+
+        elif args.document_command == "assign-domains":
+            assignments = assign_document_to_domains(
+                args.id,
+                args.domain_id,
+                config=config,
+                permissions=create_permissions("taxonomy:write"),
+            )
+
+            domain_ids = ", ".join(
+                str(assignment.domain_id)
+                for assignment in assignments
+            )
+
+            print(
+                f"Domaines assignés au document {args.id} : "
+                f"{domain_ids}"
+            )
+
     elif args.command == "citation":
         if args.citation_command == "create":
             citation = create_citation(
