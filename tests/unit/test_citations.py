@@ -1,6 +1,10 @@
 import pytest
 
-from scientia.citations.citations import create_citation
+from scientia.citations.citations import (
+    create_citation,
+    delete_citation,
+    list_citations,
+)
 from scientia.core.database import connect
 from scientia.core.config import AppConfig
 from scientia.core.permissions import PermissionDenied, create_permissions
@@ -128,8 +132,6 @@ def test_export_citations_bibtex_requires_permission(config, document):
     with pytest.raises(PermissionDenied):
         export_citations_bibtex([citation])
 
-from scientia.citations.citations import list_citations
-
 
 def test_list_citations_returns_created_citations(config, document):
     first = create_citation(
@@ -156,3 +158,43 @@ def test_list_citations_returns_created_citations(config, document):
 def test_list_citations_requires_permission(config):
     with pytest.raises(PermissionDenied):
         list_citations(config=config)
+
+def test_delete_citation_removes_citation(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    delete_citation(
+        citation.id,
+        config=config,
+        permissions=create_permissions("citations:delete"),
+    )
+
+    citations = list_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert citations == []
+
+
+def test_delete_citation_rejects_unknown_citation(config):
+    with pytest.raises(ValueError):
+        delete_citation(
+            999,
+            config=config,
+            permissions=create_permissions("citations:delete"),
+        )
+
+
+def test_delete_citation_requires_permission(config, document):
+    citation = create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    with pytest.raises(PermissionDenied):
+        delete_citation(citation.id, config=config)

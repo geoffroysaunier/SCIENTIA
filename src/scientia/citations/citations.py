@@ -97,6 +97,27 @@ def list_citations(
     finally:
         connection.close()
 
+def delete_citation(
+    citation_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+) -> None:
+    check_permission(permissions or Permissions(), "citations:delete")
+
+    connection = connect(config)
+
+    try:
+        cursor = connection.execute(
+            "DELETE FROM citations WHERE id = ?",
+            (citation_id,),
+        )
+        connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Citation introuvable : {citation_id}")
+    finally:
+        connection.close()
+
 def export_citations_bibtex(
     citations: list[Citation],
     permissions: Permissions | None = None,
