@@ -781,3 +781,44 @@ def test_cli_assigns_document_to_domains(tmp_path, capsys):
 
     assert result == 0
     assert "Domaines assignés au document 1 : 1, 2" in output
+
+def test_cli_merges_domains(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Zoologie",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "merge",
+            "--source-id",
+            "2",
+            "--target-id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Domaine 2 fusionné dans 1 (Biologie)" in output

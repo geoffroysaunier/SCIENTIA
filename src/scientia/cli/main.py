@@ -6,11 +6,12 @@ from scientia.taxonomy.tree import (
     flatten_domain_tree,
 )
 from scientia.taxonomy.domains import (
-    list_domains,
-    create_domain,
-    rename_domain,
-    delete_domain,
     assign_document_to_domains,
+    create_domain,
+    delete_domain,
+    list_domains,
+    merge_domains,
+    rename_domain,
 )
 from scientia.citations.citations import (
     create_citation,
@@ -358,6 +359,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Identifiant du domaine",
     )
 
+    merge_domains_parser = domain_subparsers.add_parser(
+        "merge",
+        help="Fusionner un domaine source dans un domaine cible",
+    )
+    merge_domains_parser.add_argument(
+        "--source-id",
+        type=int,
+        required=True,
+        help="Identifiant du domaine source",
+    )
+    merge_domains_parser.add_argument(
+        "--target-id",
+        type=int,
+        required=True,
+        help="Identifiant du domaine cible",
+    )
+
     return parser
 
 
@@ -600,5 +618,18 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Domaine supprimé : {args.id}")
+
+        elif args.domain_command == "merge":
+            domain = merge_domains(
+                args.source_id,
+                args.target_id,
+                config=config,
+                permissions=create_permissions("taxonomy:write"),
+            )
+
+            print(
+                f"Domaine {args.source_id} fusionné dans "
+                f"{domain.id} ({domain.name})"
+            )
 
     return 0
