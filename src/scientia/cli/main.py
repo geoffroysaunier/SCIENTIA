@@ -20,6 +20,7 @@ from scientia.citations.citations import (
     export_citations_bibtex,
     get_citation,
     list_citations,
+    update_citation,
 )
 from scientia.backup.backup import (
     create_backup,
@@ -328,6 +329,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         required=True,
         help="Identifiant de la citation",
+    )
+
+    update_citation_parser = citation_subparsers.add_parser(
+        "update",
+        help="Mettre à jour une citation",
+    )
+    update_citation_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la citation",
+    )
+    update_citation_parser.add_argument(
+        "--page",
+        type=int,
+        required=True,
+        help="Nouvelle page",
     )
 
     export_citation_parser = citation_subparsers.add_parser(
@@ -675,6 +693,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Document : {citation.document_id}")
             print(f"Page : {page}")
             print(f"Texte : {citation.text}")
+
+        elif args.citation_command == "update":
+            citation = update_citation(
+                args.id,
+                config=config,
+                permissions=create_permissions("citations:update"),
+                page=args.page,
+            )
+
+            print(f"Citation mise à jour : {citation.id}")
+            print(f"Page : {citation.page}")
 
         elif args.citation_command == "export":
             citation = get_citation(

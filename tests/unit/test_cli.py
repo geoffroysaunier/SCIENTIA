@@ -1148,3 +1148,66 @@ def test_cli_shows_citation(tmp_path, capsys):
     assert "Document : 1" in output
     assert "Page : 5" in output
     assert "Texte : cours, p. 5." in output
+
+def test_cli_updates_citation_page(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "3",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "update",
+            "--id",
+            "1",
+            "--page",
+            "8",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Citation mise à jour : 1" in output
+    assert "Page : 8" in output
+
+    show_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "show",
+            "--id",
+            "1",
+        ]
+    )
+
+    show_output = capsys.readouterr().out
+
+    assert show_result == 0
+    assert "Page : 8" in show_output

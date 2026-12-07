@@ -234,6 +234,7 @@ SCIENTIA/
 - [x] Export BibTeX d’une citation persistée depuis la CLI
 - [x] Affichage détaillé d’une citation depuis la CLI
 - [x] Mise à jour de la page d’une citation persistée
+- [x] Mise à jour de la page d’une citation depuis la CLI
 
 ### En cours
 
