@@ -612,3 +612,43 @@ def test_cli_creates_domain(tmp_path, capsys):
 
     assert result == 0
     assert "Domaine créé : 1" in output
+
+def test_cli_shows_domain_tree(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Zoologie",
+            "--parent-id",
+            "1",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "tree",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Biologie" in output
+    assert "  Zoologie" in output

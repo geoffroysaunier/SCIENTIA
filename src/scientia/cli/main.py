@@ -1,6 +1,10 @@
 import argparse
 from pathlib import Path
 
+from scientia.taxonomy.tree import (
+    build_domain_tree,
+    flatten_domain_tree,
+)
 from scientia.taxonomy.domains import (
     list_domains,
     create_domain,
@@ -301,6 +305,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Identifiant du domaine parent",
     )
 
+    domain_subparsers.add_parser(
+        "tree",
+        help="Afficher l’arborescence des domaines",
+    )
+
     return parser
 
 
@@ -496,5 +505,14 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Domaine créé : {domain.id}")
+
+        elif args.domain_command == "tree":
+            nodes = build_domain_tree(
+                config=config,
+                permissions=create_permissions("taxonomy:read"),
+            )
+
+            for domain, depth in flatten_domain_tree(nodes):
+                print(f"{'  ' * depth}{domain.name}")
 
     return 0
