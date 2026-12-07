@@ -1,6 +1,7 @@
 import argparse
 from pathlib import Path
 
+from scientia.taxonomy.domains import list_domains
 from scientia.citations.citations import (
     create_citation,
     export_citations_bibtex,
@@ -267,6 +268,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="Numéro de page",
     )
 
+    domain_parser = subparsers.add_parser(
+        "domain",
+        help="Gérer les domaines scientifiques",
+    )
+    domain_subparsers = domain_parser.add_subparsers(
+        dest="domain_command",
+        required=True,
+    )
+
+    domain_subparsers.add_parser(
+        "list",
+        help="Lister les domaines",
+    )
+
     return parser
 
 
@@ -445,5 +460,12 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(bibtex, end="")
+
+    elif args.command == "domain":
+        if args.domain_command == "list":
+            domains = list_domains(config=config)
+
+            for domain in domains:
+                print(f"{domain.id}\t{domain.name}")
 
     return 0
