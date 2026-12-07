@@ -878,3 +878,58 @@ def test_cli_clears_document_domain_assignments(tmp_path, capsys):
 
     assert result == 0
     assert "Aucun domaine assigné au document 1" in output
+
+def test_cli_lists_document_domains(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "assign-domains",
+            "--id",
+            "1",
+            "--domain-id",
+            "1",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "domains",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "1\t1" in output

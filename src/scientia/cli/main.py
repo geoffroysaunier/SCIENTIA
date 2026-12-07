@@ -9,6 +9,7 @@ from scientia.taxonomy.domains import (
     assign_document_to_domains,
     create_domain,
     delete_domain,
+    list_document_domains,
     list_domains,
     merge_domains,
     rename_domain,
@@ -259,6 +260,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--clear",
         action="store_true",
         help="Supprimer toutes les assignations du document",
+    )
+
+    document_domains_parser = document_subparsers.add_parser(
+        "domains",
+        help="Afficher les domaines assignés à un document",
+    )
+    document_domains_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
     )
 
     citation_parser = subparsers.add_parser(
@@ -568,6 +580,21 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"Aucun domaine assigné au document {args.id}"
                 )
+
+        elif args.document_command == "domains":
+            assignments = list_document_domains(
+                args.id,
+                config=config,
+            )
+
+            if assignments:
+                for assignment in assignments:
+                    print(
+                        f"{assignment.document_id}\t"
+                        f"{assignment.domain_id}"
+                    )
+            else:
+                print("Aucun domaine assigné")
 
     elif args.command == "citation":
         if args.citation_command == "create":

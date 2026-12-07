@@ -223,6 +223,7 @@ SCIENTIA/
 - [x] Assignation d’un document à plusieurs domaines depuis la CLI
 - [x] Fusion de domaines depuis la CLI
 - [x] Suppression de toutes les assignations de domaines d’un document depuis la CLI
+- [x] Affichage des domaines assignés à un document depuis la CLI
 
 ### En cours
 
