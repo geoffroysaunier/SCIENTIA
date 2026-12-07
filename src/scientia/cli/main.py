@@ -8,6 +8,7 @@ from scientia.taxonomy.tree import (
 from scientia.taxonomy.domains import (
     list_domains,
     create_domain,
+    rename_domain,
 )
 from scientia.citations.citations import (
     create_citation,
@@ -310,6 +311,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Afficher l’arborescence des domaines",
     )
 
+    rename_domain_parser = domain_subparsers.add_parser(
+        "rename",
+        help="Renommer un domaine",
+    )
+    rename_domain_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du domaine",
+    )
+    rename_domain_parser.add_argument(
+        "--name",
+        required=True,
+        help="Nouveau nom du domaine",
+    )
+
     return parser
 
 
@@ -514,5 +531,15 @@ def main(argv: list[str] | None = None) -> int:
 
             for domain, depth in flatten_domain_tree(nodes):
                 print(f"{'  ' * depth}{domain.name}")
+
+        elif args.domain_command == "rename":
+            domain = rename_domain(
+                args.id,
+                args.name,
+                config=config,
+                permissions=create_permissions("taxonomy:write"),
+            )
+
+            print(f"Domaine renommé : {domain.id} -> {domain.name}")
 
     return 0

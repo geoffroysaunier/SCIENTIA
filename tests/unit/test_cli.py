@@ -652,3 +652,33 @@ def test_cli_shows_domain_tree(tmp_path, capsys):
     assert result == 0
     assert "Biologie" in output
     assert "  Zoologie" in output
+
+def test_cli_renames_domain(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "rename",
+            "--id",
+            "1",
+            "--name",
+            "Sciences du vivant",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Domaine renommé : 1 -> Sciences du vivant" in output
