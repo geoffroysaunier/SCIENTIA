@@ -682,3 +682,45 @@ def test_cli_renames_domain(tmp_path, capsys):
 
     assert result == 0
     assert "Domaine renommé : 1 -> Sciences du vivant" in output
+
+def test_cli_deletes_domain(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "create",
+            "--name",
+            "Biologie",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "delete",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Domaine supprimé : 1" in output
+
+    list_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "domain",
+            "list",
+        ]
+    )
+
+    list_output = capsys.readouterr().out
+
+    assert list_result == 0
+    assert "Biologie" not in list_output

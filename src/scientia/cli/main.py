@@ -9,6 +9,7 @@ from scientia.taxonomy.domains import (
     list_domains,
     create_domain,
     rename_domain,
+    delete_domain,
 )
 from scientia.citations.citations import (
     create_citation,
@@ -327,6 +328,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Nouveau nom du domaine",
     )
 
+    delete_domain_parser = domain_subparsers.add_parser(
+        "delete",
+        help="Supprimer un domaine",
+    )
+    delete_domain_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du domaine",
+    )
+
     return parser
 
 
@@ -541,5 +553,14 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Domaine renommé : {domain.id} -> {domain.name}")
+
+        elif args.domain_command == "delete":
+            delete_domain(
+                args.id,
+                config=config,
+                permissions=create_permissions("taxonomy:write"),
+            )
+
+            print(f"Domaine supprimé : {args.id}")
 
     return 0

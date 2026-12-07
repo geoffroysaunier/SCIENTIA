@@ -219,6 +219,7 @@ SCIENTIA/
 - [x] Création d’un domaine depuis la CLI
 - [x] Affichage de l’arborescence des domaines depuis la CLI
 - [x] Renommage d’un domaine depuis la CLI
+- [x] Suppression d’un domaine vide depuis la CLI
 
 ### En cours
 
