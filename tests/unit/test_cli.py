@@ -548,3 +548,35 @@ def test_cli_lists_chat_messages(tmp_path, capsys):
 
     assert result == 0
     assert "utilisateur\tQuestion de test" in output
+
+def test_cli_adds_chat_message(tmp_path, capsys):
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "chat",
+            "create",
+            "--title",
+            "Analyse",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "chat",
+            "message",
+            "--id",
+            "1",
+            "--role",
+            "utilisateur",
+            "--content",
+            "Question de test",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Message ajouté : 1" in output

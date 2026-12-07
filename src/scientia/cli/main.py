@@ -16,10 +16,12 @@ from scientia.chat.conversations import (
     delete_conversation,
     list_conversations,
     list_chat_messages,
+    add_chat_message,
 )
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
+    list_documents,
     import_document,
     search_documents,
     get_document_metadata,
@@ -92,6 +94,28 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         required=True,
         help="Identifiant de la conversation",
+    )
+
+    message_parser = chat_subparsers.add_parser(
+        "message",
+        help="Ajouter un message à une conversation",
+    )
+    message_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la conversation",
+    )
+    message_parser.add_argument(
+        "--role",
+        required=True,
+        choices=["utilisateur", "assistant"],
+        help="Rôle du message",
+    )
+    message_parser.add_argument(
+        "--content",
+        required=True,
+        help="Contenu du message",
     )
 
     backup_parser = subparsers.add_parser(
@@ -292,6 +316,17 @@ def main(argv: list[str] | None = None) -> int:
                 print(
                     f"{message.created_at}\t{message.role}\t{message.content}"
                 )
+
+        elif args.chat_command == "message":
+            message = add_chat_message(
+                args.id,
+                args.role,
+                args.content,
+                config=config,
+                permissions=create_permissions("chat:write"),
+            )
+
+            print(f"Message ajouté : {message.id}")
 
     elif args.command == "backup":
         if args.backup_command == "create":

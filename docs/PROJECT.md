@@ -214,6 +214,7 @@ SCIENTIA/
 - [x] Création d’une citation depuis la CLI
 - [x] Export BibTeX d’une citation depuis la CLI
 - [x] Affichage des messages d’une conversation depuis la CLI
+- [x] Ajout d’un message dans une conversation depuis la CLI
 
 ### En cours
 
