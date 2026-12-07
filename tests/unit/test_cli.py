@@ -975,3 +975,59 @@ def test_cli_lists_citations(tmp_path, capsys):
 
     assert result == 0
     assert "1\t1\t3\tcours, p. 3." in output
+
+def test_cli_deletes_citation(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "delete",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Citation supprimée : 1" in output
+
+    list_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "list",
+        ]
+    )
+
+    list_output = capsys.readouterr().out
+
+    assert list_result == 0
+    assert "cours" not in list_output

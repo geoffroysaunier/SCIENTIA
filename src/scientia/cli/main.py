@@ -16,6 +16,7 @@ from scientia.taxonomy.domains import (
 )
 from scientia.citations.citations import (
     create_citation,
+    delete_citation,
     export_citations_bibtex,
     list_citations,
 )
@@ -304,6 +305,17 @@ def build_parser() -> argparse.ArgumentParser:
     citation_subparsers.add_parser(
         "list",
         help="Lister les citations",
+    )
+
+    delete_citation_parser = citation_subparsers.add_parser(
+        "delete",
+        help="Supprimer une citation",
+    )
+    delete_citation_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant de la citation",
     )
 
     export_citation_parser = citation_subparsers.add_parser(
@@ -627,6 +639,15 @@ def main(argv: list[str] | None = None) -> int:
                     f"{citation.id}\t{citation.document_id}\t"
                     f"{page}\t{citation.text}"
                 )
+
+        elif args.citation_command == "delete":
+            delete_citation(
+                args.id,
+                config=config,
+                permissions=create_permissions("citations:delete"),
+            )
+
+            print(f"Citation supprimée : {args.id}")
 
         elif args.citation_command == "export":
             citation = create_citation(
