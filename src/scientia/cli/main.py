@@ -348,6 +348,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Nouvelle page",
     )
 
+    citation_subparsers.add_parser(
+        "export-all",
+        help="Exporter toutes les citations",
+    )
+
     export_citation_parser = citation_subparsers.add_parser(
         "export",
         help="Exporter une citation",
@@ -704,6 +709,19 @@ def main(argv: list[str] | None = None) -> int:
 
             print(f"Citation mise à jour : {citation.id}")
             print(f"Page : {citation.page}")
+
+        elif args.citation_command == "export-all":
+            citations = list_citations(
+                config=config,
+                permissions=create_permissions("citations:read"),
+            )
+
+            print(
+                export_citations_bibtex(
+                    citations,
+                    permissions=create_permissions("citations:export"),
+                )
+            )
 
         elif args.citation_command == "export":
             citation = get_citation(

@@ -1211,3 +1211,61 @@ def test_cli_updates_citation_page(tmp_path, capsys):
 
     assert show_result == 0
     assert "Page : 8" in show_output
+
+def test_cli_exports_all_citations(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "2",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "5",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "export-all",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "@misc{citation1," in output
+    assert "title = {cours, p. 2}" in output
+    assert "@misc{citation2," in output
+    assert "title = {cours, p. 5}" in output
