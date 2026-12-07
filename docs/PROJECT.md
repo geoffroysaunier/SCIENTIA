@@ -73,7 +73,7 @@ pytest -q
 | `audit` | `log.py` | Journal d’événements d’audit | `[x]` |
 | `backup` | `backup.py` | Création et liste des sauvegardes de la base | `[x]` |
 | `chat` | `answers.py`, `conversations.py` | Conversations, messages, réponses RAG enregistrées, liste et suppression | `[~]` |
-| `citations` | `citations.py` | Citations, pages et export BibTeX | `[x]` |
+| `citations` | `citations.py` | Citations transitoires, pages et export BibTeX ; sans persistance ni identifiant stable | `[x]` |
 | `cli` | `main.py` | Interface CLI avec version, répertoire de données, documents, citations, domaines, conversations, sauvegardes et questions RAG | `[x]` |
 | `compute` | `units.py` | Unités et conversions | `[~]` |
 | `core` | `config.py`, `database.py`, `events.py`, `logging.py`, `offline.py`, `permissions.py` | Configuration, SQLite, permissions, journalisation, événements, mode hors ligne | `[x]` |
@@ -213,6 +213,7 @@ SCIENTIA/
 - [x] Affichage de l’historique d’un document depuis la CLI
 - [x] Création d’une citation depuis la CLI
 - [x] Export BibTeX d’une citation depuis la CLI
+- [x] Clarification : les citations sont transitoires et ne sont pas persistées
 - [x] Affichage des messages d’une conversation depuis la CLI
 - [x] Ajout d’un message dans une conversation depuis la CLI
 - [x] Liste des domaines depuis la CLI
@@ -242,6 +243,7 @@ SCIENTIA/
 - [ ] CI GitHub Actions
 - [ ] ruff
 - [ ] mypy
+- [ ] Persistance des citations avec identifiant stable, liste et suppression
 
 ---
 
