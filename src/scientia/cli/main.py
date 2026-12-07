@@ -18,6 +18,7 @@ from scientia.citations.citations import (
     create_citation,
     delete_citation,
     export_citations_bibtex,
+    get_citation,
     list_citations,
 )
 from scientia.backup.backup import (
@@ -320,14 +321,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     export_citation_parser = citation_subparsers.add_parser(
         "export",
-        help="Exporter une citation au format BibTeX",
+        help="Exporter une citation",
     )
     export_citation_parser.add_argument(
-        "--document-id",
+        "--id",
         type=int,
         required=True,
-        help="Identifiant du document",
+        help="Identifiant de la citation",
     )
+
     export_citation_parser.add_argument(
         "--page",
         type=int,
@@ -650,19 +652,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Citation supprimée : {args.id}")
 
         elif args.citation_command == "export":
-            citation = create_citation(
-                args.document_id,
+            citation = get_citation(
+                args.id,
                 config=config,
-                permissions=create_permissions("citations:create"),
-                page=args.page,
+                permissions=create_permissions("citations:read"),
             )
 
-            bibtex = export_citations_bibtex(
-                [citation],
-                permissions=create_permissions("citations:export"),
+            print(
+                export_citations_bibtex(
+                    [citation],
+                    permissions=create_permissions("citations:export"),
+                )
             )
-
-            print(bibtex, end="")
 
     elif args.command == "domain":
         if args.domain_command == "list":

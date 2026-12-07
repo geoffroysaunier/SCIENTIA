@@ -231,6 +231,7 @@ SCIENTIA/
 - [x] Liste des citations persistées depuis la CLI
 - [x] Suppression d’une citation depuis la CLI
 - [x] Récupération d’une citation persistée par identifiant
+- [x] Export BibTeX d’une citation persistée depuis la CLI
 
 ### En cours
 

@@ -461,13 +461,24 @@ def test_cli_exports_citation_bibtex_without_page(tmp_path, capsys):
         ]
     )
 
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+        ]
+    )
+
     result = main(
         [
             "--data-dir",
             str(tmp_path),
             "citation",
             "export",
-            "--document-id",
+            "--id",
             "1",
         ]
     )
@@ -477,6 +488,7 @@ def test_cli_exports_citation_bibtex_without_page(tmp_path, capsys):
     assert result == 0
     assert "@misc{citation1," in output
     assert "title = {cours}" in output
+    assert "note = {Document SCIENTIA #1}" in output
 
 
 def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
@@ -494,16 +506,27 @@ def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
         ]
     )
 
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "3",
+        ]
+    )
+
     result = main(
         [
             "--data-dir",
             str(tmp_path),
             "citation",
             "export",
-            "--document-id",
+            "--id",
             "1",
-            "--page",
-            "3",
         ]
     )
 
@@ -512,6 +535,7 @@ def test_cli_exports_citation_bibtex_with_page(tmp_path, capsys):
     assert result == 0
     assert "@misc{citation1," in output
     assert "title = {cours, p. 3}" in output
+    assert "note = {Document SCIENTIA #1}" in output
 
 def test_cli_lists_chat_messages(tmp_path, capsys):
     main(
@@ -1031,3 +1055,49 @@ def test_cli_deletes_citation(tmp_path, capsys):
 
     assert list_result == 0
     assert "cours" not in list_output
+
+def test_cli_exports_existing_citation(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+            "--page",
+            "4",
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "export",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "@misc{citation1," in output
+    assert "title = {cours, p. 4}" in output
+    assert "note = {Document SCIENTIA #1}" in output
