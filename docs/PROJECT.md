@@ -240,6 +240,7 @@ SCIENTIA/
 - [x] Cartographie documentée du module citations
 - [x] Filtrage des citations par texte depuis la CLI
 - [x] Comptage des citations avec filtres
+- [x] Cartographie documentée du module bibliothèque
 
 ### En cours
 
@@ -292,6 +293,39 @@ Règle de vérification avant toute nouvelle fonctionnalité citations :
 
 1. Vérifier si la fonction existe déjà dans `src/scientia/citations/citations.py`.
 2. Vérifier les tests existants dans `tests/unit/test_citations.py`.
+3. Vérifier les commandes CLI existantes dans `src/scientia/cli/main.py` et `tests/unit/test_cli.py`.
+4. Mettre à jour cette cartographie dans la même micro-tâche que le code.
+
+---
+
+## Cartographie du module bibliothèque
+
+Le module `src/scientia/library/documents.py` est l’implémentation unique de la gestion des documents. Ne pas créer de module parallèle pour l’import, la recherche ou les métadonnées documentaires.
+
+| Fonction | Rôle | Tests |
+|---|---|---|
+| `import_document` | Importe un fichier et crée un document | `test_documents.py` |
+| `list_documents` | Liste les documents | `test_documents.py` |
+| `search_documents` | Recherche et filtre les documents | `test_documents.py` |
+| `get_document_metadata` | Récupère les métadonnées d’un document | `test_documents.py` |
+| `get_document_history` | Récupère l’historique d’un document | `test_documents.py` |
+| `delete_document` | Supprime un document | `test_documents.py` |
+
+Commandes CLI associées :
+
+| Commande | Rôle | Tests |
+|---|---|---|
+| `scientia document import` | Importe un document | `test_cli.py` |
+| `scientia document list` | Liste ou recherche les documents | `test_cli.py` |
+| `scientia document show` | Affiche les métadonnées | `test_cli.py` |
+| `scientia document history` | Affiche l’historique | `test_cli.py` |
+| `scientia document assign-domains` | Assigne ou retire des domaines | `test_cli.py` |
+| `scientia document domains` | Affiche les domaines assignés | `test_cli.py` |
+
+Règle de vérification avant toute nouvelle fonctionnalité bibliothèque :
+
+1. Vérifier si la fonction existe déjà dans `src/scientia/library/documents.py`.
+2. Vérifier les tests existants dans `tests/unit/test_documents.py`.
 3. Vérifier les commandes CLI existantes dans `src/scientia/cli/main.py` et `tests/unit/test_cli.py`.
 4. Mettre à jour cette cartographie dans la même micro-tâche que le code.
 
