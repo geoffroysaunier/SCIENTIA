@@ -15,6 +15,7 @@ from scientia.taxonomy.domains import (
     rename_domain,
 )
 from scientia.citations.citations import (
+    count_citations,
     create_citation,
     delete_citation,
     export_citations_bibtex,
@@ -363,6 +364,22 @@ def build_parser() -> argparse.ArgumentParser:
     citation_subparsers.add_parser(
         "export-all",
         help="Exporter toutes les citations",
+    )
+
+    count_citation_parser = citation_subparsers.add_parser(
+        "count",
+        help="Compter les citations",
+    )
+    count_citation_parser.add_argument(
+        "--document-id",
+        type=int,
+        default=None,
+        help="Filtrer par identifiant de document",
+    )
+    count_citation_parser.add_argument(
+        "--query",
+        default=None,
+        help="Filtrer les citations par texte",
     )
 
     export_citation_parser = citation_subparsers.add_parser(
@@ -736,6 +753,16 @@ def main(argv: list[str] | None = None) -> int:
                     permissions=create_permissions("citations:export"),
                 )
             )
+
+        elif args.citation_command == "count":
+            total = count_citations(
+                config=config,
+                permissions=create_permissions("citations:read"),
+                document_id=args.document_id,
+                query=args.query,
+            )
+
+            print(f"Nombre de citations : {total}")
 
         elif args.citation_command == "export":
             citation = get_citation(

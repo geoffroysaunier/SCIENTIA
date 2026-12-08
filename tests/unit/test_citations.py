@@ -1,6 +1,7 @@
 import pytest
 
 from scientia.citations.citations import (
+    count_citations,
     create_citation,
     delete_citation,
     get_citation,
@@ -443,3 +444,69 @@ def test_list_citations_combines_document_and_query_filters(config, document):
 
     assert len(citations) == 1
     assert citations[0].document_id == document.id
+
+def test_count_citations_returns_total(config, document):
+    other_path = document.file_path.parent / "article.pdf"
+    other_path.write_bytes(b"contenu de l'article")
+
+    other = import_document(
+        other_path,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    create_citation(
+        other.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    total = count_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+    )
+
+    assert total == 2
+
+
+def test_count_citations_applies_filters(config, document):
+    other_path = document.file_path.parent / "article.pdf"
+    other_path.write_bytes(b"contenu de l'article")
+
+    other = import_document(
+        other_path,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    create_citation(
+        document.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    create_citation(
+        other.id,
+        config=config,
+        permissions=create_permissions("citations:create"),
+    )
+
+    total = count_citations(
+        config=config,
+        permissions=create_permissions("citations:read"),
+        document_id=document.id,
+        query="cours",
+    )
+
+    assert total == 1
+
+
+def test_count_citations_requires_permission(config):
+    with pytest.raises(PermissionDenied):
+        count_citations(config=config)

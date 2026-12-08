@@ -1413,3 +1413,74 @@ def test_cli_lists_citations_with_query_filter(tmp_path, capsys):
     assert result == 0
     assert "2\t2\t-\tarticle" in output
     assert "cours" not in output
+
+def test_cli_counts_citations_with_filters(tmp_path, capsys):
+    first = tmp_path / "cours.pdf"
+    first.write_bytes(b"contenu du cours")
+
+    second = tmp_path / "article.pdf"
+    second.write_bytes(b"contenu de l'article")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(first),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(second),
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "1",
+        ]
+    )
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "create",
+            "--document-id",
+            "2",
+        ]
+    )
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "citation",
+            "count",
+            "--document-id",
+            "1",
+            "--query",
+            "cours",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Nombre de citations : 1" in output

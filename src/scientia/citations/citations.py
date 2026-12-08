@@ -117,6 +117,46 @@ def list_citations(
     finally:
         connection.close()
 
+def count_citations(
+    config=None,
+    permissions: Permissions | None = None,
+    document_id: int | None = None,
+    query: str | None = None,
+) -> int:
+    check_permission(permissions or Permissions(), "citations:read")
+
+    connection = connect(config)
+
+    try:
+        clauses = []
+        parameters: list[object] = []
+
+        if document_id is not None:
+            clauses.append("document_id = ?")
+            parameters.append(document_id)
+
+        if query is not None:
+            clauses.append("text LIKE ?")
+            parameters.append(f"%{query}%")
+
+        where = ""
+
+        if clauses:
+            where = f"WHERE {' AND '.join(clauses)}"
+
+        row = connection.execute(
+            f"""
+            SELECT COUNT(*)
+            FROM citations
+            {where}
+            """,
+            parameters,
+        ).fetchone()
+
+        return int(row[0])
+    finally:
+        connection.close()
+
 def get_citation(
     citation_id: int,
     config=None,
