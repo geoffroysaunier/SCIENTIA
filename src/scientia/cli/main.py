@@ -315,6 +315,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Filtrer par identifiant de document",
     )
 
+    list_citation_parser.add_argument(
+        "--query",
+        default=None,
+        help="Filtrer les citations par texte",
+    )
+
     delete_citation_parser = citation_subparsers.add_parser(
         "delete",
         help="Supprimer une citation",
@@ -673,6 +679,7 @@ def main(argv: list[str] | None = None) -> int:
                 config=config,
                 permissions=create_permissions("citations:read"),
                 document_id=args.document_id,
+                query=args.query,
             )
 
             for citation in citations:

@@ -238,6 +238,7 @@ SCIENTIA/
 - [x] Export BibTeX de toutes les citations depuis la CLI
 - [x] Filtrage des citations par document depuis la CLI
 - [x] Cartographie documentée du module citations
+- [x] Filtrage des citations par texte depuis la CLI
 
 ### En cours
 
@@ -266,7 +267,7 @@ Le module `src/scientia/citations/citations.py` est l’implémentation unique d
 | Fonction | Rôle | Tests |
 |---|---|---|
 | `create_citation` | Crée une citation liée à un document, avec une page optionnelle | `test_citations.py` |
-| `list_citations` | Liste toutes les citations ou filtre par `document_id` | `test_citations.py` |
+| `list_citations` | Liste les citations, avec filtres `document_id` et `query` | `test_citations.py` |
 | `get_citation` | Récupère une citation par identifiant | `test_citations.py` |
 | `update_citation` | Met à jour la page d’une citation | `test_citations.py` |
 | `delete_citation` | Supprime une citation par identifiant | `test_citations.py` |
