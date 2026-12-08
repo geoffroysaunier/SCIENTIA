@@ -237,6 +237,7 @@ SCIENTIA/
 - [x] Mise à jour de la page d’une citation depuis la CLI
 - [x] Export BibTeX de toutes les citations depuis la CLI
 - [x] Filtrage des citations par document depuis la CLI
+- [x] Cartographie documentée du module citations
 
 ### En cours
 
@@ -258,6 +259,40 @@ SCIENTIA/
 
 ---
 
+## Cartographie du module citations
+
+Le module `src/scientia/citations/citations.py` est l’implémentation unique des citations. Ne pas créer de module parallèle tel que `records.py`.
+
+| Fonction | Rôle | Tests |
+|---|---|---|
+| `create_citation` | Crée une citation liée à un document, avec une page optionnelle | `test_citations.py` |
+| `list_citations` | Liste toutes les citations ou filtre par `document_id` | `test_citations.py` |
+| `get_citation` | Récupère une citation par identifiant | `test_citations.py` |
+| `update_citation` | Met à jour la page d’une citation | `test_citations.py` |
+| `delete_citation` | Supprime une citation par identifiant | `test_citations.py` |
+| `export_citations_bibtex` | Exporte une liste de citations au format BibTeX | `test_citations.py` |
+
+Commandes CLI associées :
+
+| Commande | Rôle | Tests |
+|---|---|---|
+| `scientia citation create` | Crée une citation | `test_cli.py` |
+| `scientia citation list` | Liste les citations, avec filtre `--document-id` | `test_cli.py` |
+| `scientia citation show` | Affiche une citation | `test_cli.py` |
+| `scientia citation update` | Met à jour la page | `test_cli.py` |
+| `scientia citation delete` | Supprime une citation | `test_cli.py` |
+| `scientia citation export` | Exporte une citation existante en BibTeX | `test_cli.py` |
+| `scientia citation export-all` | Exporte toutes les citations en BibTeX | `test_cli.py` |
+
+Règle de vérification avant toute nouvelle fonctionnalité citations :
+
+1. Vérifier si la fonction existe déjà dans `src/scientia/citations/citations.py`.
+2. Vérifier les tests existants dans `tests/unit/test_citations.py`.
+3. Vérifier les commandes CLI existantes dans `src/scientia/cli/main.py` et `tests/unit/test_cli.py`.
+4. Mettre à jour cette cartographie dans la même micro-tâche que le code.
+
+---
+
 ## Politique de tests
 
 - Tests unitaires pour chaque module.
@@ -272,4 +307,3 @@ SCIENTIA/
 
 ## Prochaine micro-tâche
 
-Compléter la **restauration de sauvegarde** dans `src/scientia/backup/backup.py`, sans modifier l’API existante de `create_backup` et `list_backups`.
