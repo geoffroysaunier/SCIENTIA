@@ -241,6 +241,7 @@ SCIENTIA/
 - [x] Filtrage des citations par texte depuis la CLI
 - [x] Comptage des citations avec filtres
 - [x] Cartographie documentée du module bibliothèque
+- [x] Cartographie bibliothèque corrigée à partir de l’inventaire réel
 
 ### En cours
 
@@ -300,18 +301,51 @@ Règle de vérification avant toute nouvelle fonctionnalité citations :
 
 ## Cartographie du module bibliothèque
 
-Le module `src/scientia/library/documents.py` est l’implémentation unique de la gestion des documents. Ne pas créer de module parallèle pour l’import, la recherche ou les métadonnées documentaires.
+Le module `src/scientia/library/` est l’implémentation unique de la gestion documentaire. Ne pas créer de module parallèle pour l’import, la recherche, les versions, l’archivage, les erreurs d’import ou les aperçus.
 
-| Fonction | Rôle | Tests |
+### `src/scientia/library/documents.py`
+
+| Fonction ou classe | Rôle | Tests |
 |---|---|---|
+| `ImportedDocument` | Représente un document importé | `test_documents.py` |
+| `compute_file_hash` | Calcule l’empreinte stable d’un fichier | `test_documents.py` |
+| `detect_file_type` | Détecte le type de fichier | `test_documents.py` |
 | `import_document` | Importe un fichier et crée un document | `test_documents.py` |
 | `list_documents` | Liste les documents | `test_documents.py` |
 | `search_documents` | Recherche et filtre les documents | `test_documents.py` |
-| `get_document_metadata` | Récupère les métadonnées d’un document | `test_documents.py` |
-| `get_document_history` | Récupère l’historique d’un document | `test_documents.py` |
+| `DocumentMetadata` | Regroupe les métadonnées et domaines d’un document | `test_documents.py` |
+| `get_document_metadata` | Récupère les métadonnées et domaines | `test_documents.py` |
+| `ensure_indexing_status_column` | Garantit la colonne de statut d’indexation | `test_documents.py` |
+| `get_indexing_status` | Récupère le statut d’indexation | `test_documents.py` |
+| `update_indexing_status` | Met à jour le statut d’indexation | `test_documents.py` |
+| `ImportBatch` | Représente un lot d’import | `test_documents.py` |
+| `import_documents` | Importe plusieurs fichiers en ignorant les doublons | `test_documents.py` |
+| `import_directory` | Importe tous les fichiers d’un répertoire | `test_documents.py` |
+| `archive_document` | Archive un document | `test_documents.py` |
 | `delete_document` | Supprime un document | `test_documents.py` |
+| `DocumentEvent` | Représente un événement d’historique | `test_documents.py` |
+| `DocumentVersion` | Représente une version de document | `test_documents.py` |
+| `ensure_document_versions_table` | Garantit la table des versions | `test_documents.py` |
+| `add_document_version` | Ajoute une version de document | `test_documents.py` |
+| `list_document_versions` | Liste les versions d’un document | `test_documents.py` |
+| `ensure_document_history_table` | Garantit la table d’historique | `test_documents.py` |
+| `record_document_event` | Enregistre un événement d’historique | `test_documents.py` |
+| `get_document_history` | Récupère l’historique d’un document | `test_documents.py` |
 
-Commandes CLI associées :
+### Autres modules de la bibliothèque
+
+| Module | Fonction ou classe | Rôle |
+|---|---|---|
+| `drop_import.py` | `DropImportResult` | Résultat d’un import par dépôt de fichiers |
+| `drop_import.py` | `import_dropped_paths` | Importe des chemins déposés |
+| `import_errors.py` | `ImportError` | Représente une erreur d’import |
+| `import_errors.py` | `ensure_import_errors_table` | Garantit la table des erreurs d’import |
+| `import_errors.py` | `record_import_error` | Enregistre une erreur d’import |
+| `import_errors.py` | `list_import_errors` | Liste les erreurs d’import |
+| `preview.py` | `PdfPreview` | Représente un aperçu PDF |
+| `preview.py` | `prepare_pdf_preview` | Prépare un aperçu PDF |
+
+### Commandes CLI existantes
 
 | Commande | Rôle | Tests |
 |---|---|---|
@@ -319,12 +353,14 @@ Commandes CLI associées :
 | `scientia document list` | Liste ou recherche les documents | `test_cli.py` |
 | `scientia document show` | Affiche les métadonnées | `test_cli.py` |
 | `scientia document history` | Affiche l’historique | `test_cli.py` |
-| `scientia document assign-domains` | Assigne ou retire des domaines | `test_cli.py` |
+| `scientia document assign-domains` | Remplace les domaines assignés | `test_cli.py` |
 | `scientia document domains` | Affiche les domaines assignés | `test_cli.py` |
 
-Règle de vérification avant toute nouvelle fonctionnalité bibliothèque :
+### Règle de vérification
 
-1. Vérifier si la fonction existe déjà dans `src/scientia/library/documents.py`.
+Avant toute nouvelle fonctionnalité bibliothèque :
+
+1. Vérifier si la fonction existe déjà dans `src/scientia/library/documents.py`, `drop_import.py`, `import_errors.py` ou `preview.py`.
 2. Vérifier les tests existants dans `tests/unit/test_documents.py`.
 3. Vérifier les commandes CLI existantes dans `src/scientia/cli/main.py` et `tests/unit/test_cli.py`.
 4. Mettre à jour cette cartographie dans la même micro-tâche que le code.
