@@ -40,6 +40,7 @@ from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
     archive_document,
+    delete_document,
     list_documents,
     import_document,
     search_documents,
@@ -284,6 +285,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Archiver un document",
     )
     archive_document_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+
+    delete_document_parser = document_subparsers.add_parser(
+        "delete",
+        help="Supprimer un document",
+    )
+    delete_document_parser.add_argument(
         "--id",
         type=int,
         required=True,
@@ -701,6 +713,15 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Document archivé : {document.id}")
+
+        elif args.document_command == "delete":
+            delete_document(
+                args.id,
+                config=config,
+                permissions=create_permissions("library:delete"),
+            )
+
+            print(f"Document supprimé : {args.id}")
 
     elif args.command == "citation":
         if args.citation_command == "create":

@@ -1531,3 +1531,50 @@ def test_cli_archives_document(tmp_path, capsys):
 
     assert show_result == 0
     assert "Statut : archivé" in show_output
+
+def test_cli_deletes_document(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "delete",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Document supprimé : 1" in output
+
+    list_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "list",
+        ]
+    )
+
+    list_output = capsys.readouterr().out
+
+    assert list_result == 0
+    assert "cours" not in list_output

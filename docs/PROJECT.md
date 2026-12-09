@@ -243,6 +243,7 @@ SCIENTIA/
 - [x] Cartographie documentée du module bibliothèque
 - [x] Cartographie bibliothèque corrigée à partir de l’inventaire réel
 - [x] Archivage d’un document depuis la CLI
+- [x] Suppression d'un document depuis la CLI
 
 ### En cours
 
@@ -261,6 +262,10 @@ SCIENTIA/
 - [ ] CI GitHub Actions
 - [ ] ruff
 - [ ] mypy
+
+### Dette technique
+
+- [ ] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
 
 ---
 
@@ -357,6 +362,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document assign-domains` | Remplace les domaines assignés | `test_cli.py` |
 | `scientia document domains` | Affiche les domaines assignés | `test_cli.py` |
 | `scientia document archive` | Archive un document | `test_cli.py` |
+| `scientia document delete` | Supprime un document | `test_cli.py` |
 
 ### Règle de vérification
 
