@@ -2,11 +2,15 @@ import pytest
 
 from scientia.core.config import AppConfig
 from scientia.core.database import connect
-from scientia.core.permissions import PermissionDenied, create_permissions
+from scientia.core.permissions import (
+    PermissionDenied,
+    create_permissions,
+)
 from scientia.library.documents import (
     compute_file_hash,
     import_document,
     list_documents,
+    get_document_history,
 )
 
 
@@ -697,3 +701,24 @@ def test_update_indexing_status_requires_permission(config, tmp_path):
             "indexé",
             config=config,
         )
+
+def test_archive_unknown_document_records_no_history(config):
+    with pytest.raises(ValueError):
+        archive_document(
+            999,
+            config=config,
+            permissions=create_permissions("library:archive"),
+        )
+
+    assert get_document_history(999, config=config) == []
+
+
+def test_delete_unknown_document_records_no_history(config):
+    with pytest.raises(ValueError):
+        delete_document(
+            999,
+            config=config,
+            permissions=create_permissions("library:delete"),
+        )
+
+    assert get_document_history(999, config=config) == []

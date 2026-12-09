@@ -265,7 +265,7 @@ SCIENTIA/
 
 ### Dette technique
 
-- [ ] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
+- [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
 
 ---
 

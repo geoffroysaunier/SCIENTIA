@@ -394,7 +394,11 @@ def archive_document(
             """,
             (document_id,),
         )
+
         connection.commit()
+
+        if cursor.rowcount != 1:
+            raise ValueError(f"Document introuvable : {document_id}")
 
         record_document_event(
             connection,
@@ -402,9 +406,6 @@ def archive_document(
             "archivé",
             "Document archivé",
         )
-
-        if cursor.rowcount != 1:
-            raise ValueError(f"Document introuvable : {document_id}")
 
         row = connection.execute(
             """
@@ -437,6 +438,13 @@ def delete_document(
     connection = connect(config)
 
     try:
+        exists = connection.execute(
+            "SELECT 1 FROM documents WHERE id = ?",
+            (document_id,),
+        ).fetchone()
+
+        if exists is None:
+            raise ValueError(f"Document introuvable : {document_id}")
 
         record_document_event(
             connection,
@@ -445,16 +453,11 @@ def delete_document(
             "Document supprimé",
         )
 
-        cursor = connection.execute(
+        connection.execute(
             "DELETE FROM documents WHERE id = ?",
             (document_id,),
         )
         connection.commit()
-
-
-
-        if cursor.rowcount != 1:
-            raise ValueError(f"Document introuvable : {document_id}")
     finally:
         connection.close()
 
