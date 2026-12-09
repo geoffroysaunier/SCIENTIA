@@ -300,7 +300,7 @@ def test_merge_domains_moves_documents_and_children(config, tmp_path):
         config=config,
         permissions=permissions,
     )
-    child = create_domain(
+    create_domain(
         "Statique",
         parent_id=source.id,
         config=config,

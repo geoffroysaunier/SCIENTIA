@@ -54,7 +54,7 @@ Le code et les tests sont la source de vérité pour les fonctionnalités réell
 - [x] pytest opérationnel
 - [x] Git initialisé + identité configurée
 - [x] `.gitignore`
-- [ ] ruff
+- [x] ruff
 - [ ] mypy
 - [ ] CI GitHub Actions
 
@@ -264,7 +264,7 @@ SCIENTIA/
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
 - [ ] CI GitHub Actions
-- [ ] ruff
+- [x] ruff
 - [ ] mypy
 
 ### Dette technique
@@ -274,6 +274,7 @@ SCIENTIA/
 - [x] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
 - [x] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
 - [x] Commande CLI pour lister `import_errors`
+- [ ] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
 
 ---
 

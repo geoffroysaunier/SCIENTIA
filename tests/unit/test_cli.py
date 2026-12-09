@@ -2,7 +2,6 @@ import pytest
 
 from scientia.chat.conversations import (
     add_chat_message,
-    list_conversations,
 )
 from scientia.cli.main import build_parser, main
 from scientia.core.permissions import create_permissions
@@ -43,11 +42,6 @@ def test_cli_creates_conversation(tmp_path, capsys):
 
     assert result == 0
     assert "Conversation créée" in output
-
-    conversations = list_conversations(
-        config=None,
-        permissions=create_permissions("chat:read"),
-    )
 
 
 def test_cli_lists_conversations(tmp_path, capsys):

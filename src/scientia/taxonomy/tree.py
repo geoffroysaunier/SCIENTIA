@@ -17,7 +17,6 @@ def build_domain_tree(
     check_permission(permissions or Permissions(), "taxonomy:read")
 
     domains = list_domains(config)
-    domains_by_id = {domain.id: domain for domain in domains}
 
     nodes_by_id = {
         domain.id: DomainNode(domain=domain)
