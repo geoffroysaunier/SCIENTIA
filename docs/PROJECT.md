@@ -242,6 +242,7 @@ SCIENTIA/
 - [x] Comptage des citations avec filtres
 - [x] Cartographie documentée du module bibliothèque
 - [x] Cartographie bibliothèque corrigée à partir de l’inventaire réel
+- [x] Archivage d’un document depuis la CLI
 
 ### En cours
 
@@ -355,6 +356,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document history` | Affiche l’historique | `test_cli.py` |
 | `scientia document assign-domains` | Remplace les domaines assignés | `test_cli.py` |
 | `scientia document domains` | Affiche les domaines assignés | `test_cli.py` |
+| `scientia document archive` | Archive un document | `test_cli.py` |
 
 ### Règle de vérification
 

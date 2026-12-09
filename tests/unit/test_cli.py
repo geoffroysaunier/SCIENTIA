@@ -1484,3 +1484,50 @@ def test_cli_counts_citations_with_filters(tmp_path, capsys):
 
     assert result == 0
     assert "Nombre de citations : 1" in output
+
+def test_cli_archives_document(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "archive",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Document archivé : 1" in output
+
+    show_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "show",
+            "--id",
+            "1",
+        ]
+    )
+
+    show_output = capsys.readouterr().out
+
+    assert show_result == 0
+    assert "Statut : archivé" in show_output

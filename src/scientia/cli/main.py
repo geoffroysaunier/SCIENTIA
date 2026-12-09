@@ -39,6 +39,7 @@ from scientia.chat.conversations import (
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
+    archive_document,
     list_documents,
     import_document,
     search_documents,
@@ -272,6 +273,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Afficher les domaines assignés à un document",
     )
     document_domains_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+
+    archive_document_parser = document_subparsers.add_parser(
+        "archive",
+        help="Archiver un document",
+    )
+    archive_document_parser.add_argument(
         "--id",
         type=int,
         required=True,
@@ -680,6 +692,15 @@ def main(argv: list[str] | None = None) -> int:
                     )
             else:
                 print("Aucun domaine assigné")
+
+        elif args.document_command == "archive":
+            document = archive_document(
+                args.id,
+                config=config,
+                permissions=create_permissions("library:archive"),
+            )
+
+            print(f"Document archivé : {document.id}")
 
     elif args.command == "citation":
         if args.citation_command == "create":
