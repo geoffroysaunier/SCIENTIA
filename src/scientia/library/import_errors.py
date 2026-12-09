@@ -7,7 +7,7 @@ from scientia.core.permissions import Permissions, check_permission
 
 
 @dataclass(frozen=True)
-class ImportError:
+class ImportErrorRecord:
     id: int
     file_path: str
     error_type: str
@@ -36,7 +36,7 @@ def record_import_error(
     message: str,
     config=None,
     permissions: Permissions | None = None,
-) -> ImportError:
+) -> ImportErrorRecord:
     check_permission(permissions or Permissions(), "library:import")
 
     connection = connect(config)
@@ -62,7 +62,7 @@ def record_import_error(
             (cursor.lastrowid,),
         ).fetchone()
 
-        return ImportError(
+        return ImportErrorRecord(
             id=row[0],
             file_path=row[1],
             error_type=row[2],
@@ -73,7 +73,7 @@ def record_import_error(
         connection.close()
 
 
-def list_import_errors(config=None) -> list[ImportError]:
+def list_import_errors(config=None) -> list[ImportErrorRecord]:
     connection = connect(config)
 
     try:
@@ -88,7 +88,7 @@ def list_import_errors(config=None) -> list[ImportError]:
         ).fetchall()
 
         return [
-            ImportError(
+            ImportErrorRecord(
                 id=row[0],
                 file_path=row[1],
                 error_type=row[2],

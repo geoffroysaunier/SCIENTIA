@@ -272,7 +272,7 @@ SCIENTIA/
 - [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
 - [x] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
 - [x] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
-- [ ] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
+- [x] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
 - [x] Commande CLI pour lister `import_errors`
 
 ---
@@ -352,7 +352,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 |---|---|---|
 | `drop_import.py` | `DropImportResult` | Résultat d’un import par dépôt de fichiers |
 | `drop_import.py` | `import_dropped_paths` | Importe des chemins déposés |
-| `import_errors.py` | `ImportError` | Représente une erreur d’import |
+| `import_errors.py` | `ImportErrorRecord` | Représente une erreur d’import |
 | `import_errors.py` | `ensure_import_errors_table` | Garantit la table des erreurs d’import |
 | `import_errors.py` | `record_import_error` | Enregistre une erreur d’import |
 | `import_errors.py` | `list_import_errors` | Liste les erreurs d’import |
