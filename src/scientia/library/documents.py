@@ -513,6 +513,14 @@ def add_document_version(
     connection = connect(config)
 
     try:
+        exists = connection.execute(
+            "SELECT 1 FROM documents WHERE id = ?",
+            (document_id,),
+        ).fetchone()
+
+        if exists is None:
+            raise ValueError(f"Document introuvable : {document_id}")
+
         ensure_document_versions_table(connection)
 
         row = connection.execute(

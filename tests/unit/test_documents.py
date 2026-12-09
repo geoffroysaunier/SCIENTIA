@@ -722,3 +722,18 @@ def test_delete_unknown_document_records_no_history(config):
         )
 
     assert get_document_history(999, config=config) == []
+
+def test_add_document_version_rejects_unknown_document(config, tmp_path):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    with pytest.raises(ValueError):
+        add_document_version(
+            999,
+            file,
+            config=config,
+            permissions=create_permissions("library:import"),
+        )
+
+    assert list_document_versions(999, config=config) == []
+    assert get_document_history(999, config=config) == []

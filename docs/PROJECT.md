@@ -267,7 +267,7 @@ SCIENTIA/
 ### Dette technique
 
 - [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
-- [ ] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
+- [x] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
 
 ---
 
