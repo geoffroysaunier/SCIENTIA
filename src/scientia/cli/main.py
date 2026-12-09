@@ -50,6 +50,7 @@ from scientia.library.documents import (
     get_document_metadata,
     get_document_history,
 )
+from scientia.library.import_errors import list_import_errors
 
 SCIENTIA_VERSION = "0.1.0"
 
@@ -342,6 +343,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         required=True,
         help="Répertoire à importer",
+    )
+
+    document_subparsers.add_parser(
+        "import-errors",
+        help="Afficher les erreurs d'import",
     )
 
     citation_parser = subparsers.add_parser(
@@ -805,6 +811,19 @@ def main(argv: list[str] | None = None) -> int:
 
             for path in batch.skipped:
                 print(f"Ignoré : {path}")
+
+        elif args.document_command == "import-errors":
+            errors = list_import_errors(config=config)
+
+            if errors:
+                for error in errors:
+                    print(
+                        f"{error.id}\t{error.file_path}\t"
+                        f"{error.error_type}\t{error.message}\t"
+                        f"{error.created_at}"
+                    )
+            else:
+                print("Aucune erreur d'import")
 
     elif args.command == "citation":
         if args.citation_command == "create":

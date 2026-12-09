@@ -1754,3 +1754,55 @@ def test_cli_import_directory_rejects_missing_directory(tmp_path):
                 str(tmp_path / "inexistant"),
             ]
         )
+
+def test_cli_lists_import_errors(tmp_path, capsys):
+    directory = tmp_path / "documents"
+    directory.mkdir()
+
+    (directory / "cours_1.pdf").write_bytes(b"premier cours")
+    duplicate = directory / "cours_1_copy.pdf"
+    duplicate.write_bytes(b"premier cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import-dir",
+            "--directory",
+            str(directory),
+        ]
+    )
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import-errors",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert str(duplicate) in output
+    assert "duplicate" in output
+
+
+def test_cli_lists_no_import_errors(tmp_path, capsys):
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import-errors",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Aucune erreur d'import" in output

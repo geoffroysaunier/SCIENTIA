@@ -247,6 +247,7 @@ SCIENTIA/
 - [x] Affichage des versions d'un document depuis la CLI
 - [x] Ajout d'une version de document depuis la CLI
 - [x] Import d'un répertoire depuis la CLI
+- [x] Liste des erreurs d'import depuis la CLI
 
 ### En cours
 
@@ -272,7 +273,7 @@ SCIENTIA/
 - [x] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
 - [x] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
 - [ ] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
-- [ ] Aucune commande CLI pour lister `import_errors` (`list_import_errors` existe)
+- [x] Commande CLI pour lister `import_errors`
 
 ---
 
@@ -373,6 +374,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document versions` | Affiche les versions d'un document | `test_cli.py` |
 | `scientia document add-version` | Ajoute une version à un document | `test_cli.py` |
 | `scientia document import-dir` | Importe un répertoire et signale les fichiers ignorés | `test_cli.py` |
+| `scientia document import-errors` | Liste les erreurs d'import enregistrées | `test_cli.py` |
 
 ### Règle de vérification
 
