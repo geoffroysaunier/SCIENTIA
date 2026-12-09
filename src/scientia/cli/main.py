@@ -39,6 +39,7 @@ from scientia.chat.conversations import (
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
+    add_document_version,
     archive_document,
     delete_document,
     list_document_versions,
@@ -312,6 +313,23 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         required=True,
         help="Identifiant du document",
+    )
+
+    add_version_parser = document_subparsers.add_parser(
+        "add-version",
+        help="Ajouter une version à un document",
+    )
+    add_version_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+    add_version_parser.add_argument(
+        "--file",
+        type=Path,
+        required=True,
+        help="Fichier de la nouvelle version",
     )
 
     citation_parser = subparsers.add_parser(
@@ -749,6 +767,19 @@ def main(argv: list[str] | None = None) -> int:
                     )
             else:
                 print("Aucune version")
+
+        elif args.document_command == "add-version":
+            version = add_document_version(
+                args.id,
+                args.file,
+                config=config,
+                permissions=create_permissions("library:import"),
+            )
+
+            print(
+                f"Version ajoutée : {version.version_number} "
+                f"(document {version.document_id})"
+            )
 
     elif args.command == "citation":
         if args.citation_command == "create":

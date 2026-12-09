@@ -245,6 +245,7 @@ SCIENTIA/
 - [x] Archivage d’un document depuis la CLI
 - [x] Suppression d'un document depuis la CLI
 - [x] Affichage des versions d'un document depuis la CLI
+- [x] Ajout d'une version de document depuis la CLI
 
 ### En cours
 
@@ -366,6 +367,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document archive` | Archive un document | `test_cli.py` |
 | `scientia document delete` | Supprime un document | `test_cli.py` |
 | `scientia document versions` | Affiche les versions d'un document | `test_cli.py` |
+| `scientia document add-version` | Ajoute une version à un document | `test_cli.py` |
 
 ### Règle de vérification
 

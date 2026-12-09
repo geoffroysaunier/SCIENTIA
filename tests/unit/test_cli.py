@@ -1659,3 +1659,57 @@ def test_cli_lists_no_versions_message(tmp_path, capsys):
 
     assert result == 0
     assert "Aucune version" in output
+
+def test_cli_adds_document_version(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    updated = tmp_path / "cours_v2.pdf"
+    updated.write_bytes(b"contenu du cours mis a jour")
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "add-version",
+            "--id",
+            "1",
+            "--file",
+            str(updated),
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Version ajoutée : 1 (document 1)" in output
+
+    versions_result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "versions",
+            "--id",
+            "1",
+        ]
+    )
+
+    versions_output = capsys.readouterr().out
+
+    assert versions_result == 0
+    assert f"1\t{updated}\t" in versions_output
