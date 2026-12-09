@@ -12,6 +12,7 @@ from scientia.library.documents import (
     list_documents,
     get_document_history,
 )
+from scientia.library.import_errors import list_import_errors
 
 
 @pytest.fixture
@@ -737,3 +738,22 @@ def test_add_document_version_rejects_unknown_document(config, tmp_path):
 
     assert list_document_versions(999, config=config) == []
     assert get_document_history(999, config=config) == []
+
+def test_import_documents_records_duplicate_errors(config, tmp_path):
+    first = tmp_path / "cours_1.pdf"
+    duplicate = tmp_path / "cours_1_copy.pdf"
+
+    first.write_bytes(b"premier cours")
+    duplicate.write_bytes(b"premier cours")
+
+    import_documents(
+        [first, duplicate],
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    errors = list_import_errors(config)
+
+    assert len(errors) == 1
+    assert errors[0].error_type == "duplicate"
+    assert errors[0].file_path == str(duplicate)

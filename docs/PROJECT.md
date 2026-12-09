@@ -270,7 +270,9 @@ SCIENTIA/
 
 - [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
 - [x] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
-- [ ] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
+- [x] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
+- [ ] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
+- [ ] Aucune commande CLI pour lister `import_errors` (`list_import_errors` existe)
 
 ---
 

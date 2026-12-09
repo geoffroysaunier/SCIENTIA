@@ -4,8 +4,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from scientia.core.database import connect
-from scientia.core.permissions import PermissionDenied, Permissions, check_permission
-
+from scientia.core.permissions import (
+    PermissionDenied,
+    Permissions,
+    check_permission,
+)
+from scientia.library.import_errors import record_import_error
 
 @dataclass(frozen=True)
 class ImportedDocument:
@@ -29,6 +33,10 @@ def compute_file_hash(path: Path) -> str:
 
 def detect_file_type(path: Path) -> str:
     return path.suffix.lower().lstrip(".") or "unknown"
+
+
+class DuplicateDocumentError(ValueError):
+    pass
 
 
 def import_document(
@@ -55,7 +63,7 @@ def import_document(
         ).fetchone()
 
         if existing:
-            raise ValueError(
+            raise DuplicateDocumentError(
                 f"Document déjà importé : {file_path.name} (hash {file_hash})"
             )
 
@@ -347,8 +355,24 @@ def import_documents(
                     permissions=permissions,
                 )
             )
-        except ValueError:
+        except DuplicateDocumentError as error:
             skipped.append(Path(file_path))
+            record_import_error(
+                file_path,
+                "duplicate",
+                str(error),
+                config=config,
+                permissions=permissions,
+            )
+        except ValueError as error:
+            skipped.append(Path(file_path))
+            record_import_error(
+                file_path,
+                "invalid",
+                str(error),
+                config=config,
+                permissions=permissions,
+            )
 
     return ImportBatch(imported=imported, skipped=skipped)
 
