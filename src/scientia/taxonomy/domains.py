@@ -1,6 +1,5 @@
 import sqlite3
 from dataclasses import dataclass
-from pathlib import Path
 
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission

@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 
+from scientia.chat.conversations import add_chat_message
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.search import search_chunks
-from scientia.chat.conversations import add_chat_message
 
 
 @dataclass(frozen=True)

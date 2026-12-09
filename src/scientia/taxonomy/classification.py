@@ -1,12 +1,10 @@
 from dataclasses import dataclass
 
 from scientia.core.database import connect
-
 from scientia.core.permissions import Permissions, check_permission
-from scientia.taxonomy.domains import Domain
-
 from scientia.library.documents import record_document_event
 from scientia.taxonomy.domains import (
+    Domain,
     ensure_document_domains_table,
     ensure_domains_table,
 )

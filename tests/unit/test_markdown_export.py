@@ -1,7 +1,6 @@
 import pytest
 
 from scientia.core.config import AppConfig
-
 from scientia.core.permissions import PermissionDenied, create_permissions
 from scientia.export.markdown import export_notes_to_markdown
 from scientia.projects.notes import add_note, create_project

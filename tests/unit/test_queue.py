@@ -127,7 +127,6 @@ def test_list_queue_returns_queued_documents(config, tmp_path):
         second_document.id,
     ]
 
-from scientia.ingest.queue import validate_queue_item
 from scientia.library.documents import get_document_history
 
 

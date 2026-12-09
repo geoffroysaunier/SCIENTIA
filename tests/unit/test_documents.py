@@ -1,16 +1,15 @@
 import pytest
 
 from scientia.core.config import AppConfig
-from scientia.core.database import connect
 from scientia.core.permissions import (
     PermissionDenied,
     create_permissions,
 )
 from scientia.library.documents import (
     compute_file_hash,
+    get_document_history,
     import_document,
     list_documents,
-    get_document_history,
 )
 from scientia.library.import_errors import list_import_errors
 
@@ -212,7 +211,6 @@ def test_delete_document_requires_permission(config, tmp_path):
     with pytest.raises(PermissionDenied):
         delete_document(document.id, config=config)
 
-from scientia.library.documents import get_document_history
 
 
 def test_import_document_records_history(config, tmp_path):

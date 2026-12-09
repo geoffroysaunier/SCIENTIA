@@ -1,5 +1,4 @@
 import sqlite3
-from pathlib import Path
 
 from scientia.core.config import AppConfig, default_config
 

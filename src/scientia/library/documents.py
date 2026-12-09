@@ -5,11 +5,11 @@ from pathlib import Path
 
 from scientia.core.database import connect
 from scientia.core.permissions import (
-    PermissionDenied,
     Permissions,
     check_permission,
 )
 from scientia.library.import_errors import record_import_error
+
 
 @dataclass(frozen=True)
 class ImportedDocument:

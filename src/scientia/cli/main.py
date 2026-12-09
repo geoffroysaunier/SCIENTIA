@@ -1,18 +1,18 @@
 import argparse
 from pathlib import Path
 
-from scientia.taxonomy.tree import (
-    build_domain_tree,
-    flatten_domain_tree,
+from scientia.backup.backup import (
+    create_backup,
+    list_backups,
+    restore_backup,
 )
-from scientia.taxonomy.domains import (
-    assign_document_to_domains,
-    create_domain,
-    delete_domain,
-    list_document_domains,
-    list_domains,
-    merge_domains,
-    rename_domain,
+from scientia.chat.answers import answer_question
+from scientia.chat.conversations import (
+    add_chat_message,
+    create_conversation,
+    delete_conversation,
+    list_chat_messages,
+    list_conversations,
 )
 from scientia.citations.citations import (
     count_citations,
@@ -23,34 +23,33 @@ from scientia.citations.citations import (
     list_citations,
     update_citation,
 )
-from scientia.backup.backup import (
-    create_backup,
-    list_backups,
-    restore_backup,
-)
-from scientia.chat.answers import answer_question
-from scientia.chat.conversations import (
-    create_conversation,
-    delete_conversation,
-    list_conversations,
-    list_chat_messages,
-    add_chat_message,
-)
 from scientia.core.config import AppConfig
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
     add_document_version,
     archive_document,
     delete_document,
-    import_directory,
-    list_document_versions,
-    list_documents,
-    import_document,
-    search_documents,
-    get_document_metadata,
     get_document_history,
+    get_document_metadata,
+    import_directory,
+    import_document,
+    list_document_versions,
+    search_documents,
 )
 from scientia.library.import_errors import list_import_errors
+from scientia.taxonomy.domains import (
+    assign_document_to_domains,
+    create_domain,
+    delete_domain,
+    list_document_domains,
+    list_domains,
+    merge_domains,
+    rename_domain,
+)
+from scientia.taxonomy.tree import (
+    build_domain_tree,
+    flatten_domain_tree,
+)
 
 SCIENTIA_VERSION = "0.1.0"
 

@@ -3,7 +3,6 @@ from pathlib import Path
 
 from scientia.core.permissions import Permissions, check_permission
 from scientia.library.documents import (
-    ImportBatch,
     import_directory,
     import_documents,
 )

@@ -1,10 +1,10 @@
 import pytest
 
-from scientia.cli.main import build_parser, main
 from scientia.chat.conversations import (
-    list_conversations,
     add_chat_message,
+    list_conversations,
 )
+from scientia.cli.main import build_parser, main
 from scientia.core.permissions import create_permissions
 from scientia.library.documents import add_document_version
 

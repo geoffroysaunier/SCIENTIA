@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 
-from scientia.core.config import AppConfig
 from scientia.core.database import connect
 from scientia.core.permissions import (
     Permissions,

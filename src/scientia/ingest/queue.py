@@ -1,10 +1,9 @@
 import sqlite3
 from dataclasses import dataclass
 
-from scientia.library.documents import record_document_event
-
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
+from scientia.library.documents import record_document_event
 
 
 @dataclass(frozen=True)
