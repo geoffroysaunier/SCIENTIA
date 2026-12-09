@@ -1713,3 +1713,44 @@ def test_cli_adds_document_version(tmp_path, capsys):
 
     assert versions_result == 0
     assert f"1\t{updated}\t" in versions_output
+
+def test_cli_imports_directory_and_reports_skipped(tmp_path, capsys):
+    directory = tmp_path / "documents"
+    directory.mkdir()
+
+    (directory / "cours_1.pdf").write_bytes(b"premier cours")
+    (directory / "cours_2.pdf").write_bytes(b"deuxieme cours")
+    duplicate = directory / "cours_1_copy.pdf"
+    duplicate.write_bytes(b"premier cours")
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import-dir",
+            "--directory",
+            str(directory),
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Documents importés : 2" in output
+    assert "Documents ignorés : 1" in output
+    assert f"Ignoré : {duplicate}" in output
+
+
+def test_cli_import_directory_rejects_missing_directory(tmp_path):
+    with pytest.raises(NotADirectoryError):
+        main(
+            [
+                "--data-dir",
+                str(tmp_path),
+                "document",
+                "import-dir",
+                "--directory",
+                str(tmp_path / "inexistant"),
+            ]
+        )

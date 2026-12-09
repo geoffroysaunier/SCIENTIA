@@ -42,6 +42,7 @@ from scientia.library.documents import (
     add_document_version,
     archive_document,
     delete_document,
+    import_directory,
     list_document_versions,
     list_documents,
     import_document,
@@ -330,6 +331,17 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         required=True,
         help="Fichier de la nouvelle version",
+    )
+
+    import_directory_parser = document_subparsers.add_parser(
+        "import-dir",
+        help="Importer tous les fichiers d'un répertoire",
+    )
+    import_directory_parser.add_argument(
+        "--directory",
+        type=Path,
+        required=True,
+        help="Répertoire à importer",
     )
 
     citation_parser = subparsers.add_parser(
@@ -780,6 +792,19 @@ def main(argv: list[str] | None = None) -> int:
                 f"Version ajoutée : {version.version_number} "
                 f"(document {version.document_id})"
             )
+
+        elif args.document_command == "import-dir":
+            batch = import_directory(
+                args.directory,
+                config=config,
+                permissions=create_permissions("library:import"),
+            )
+
+            print(f"Documents importés : {len(batch.imported)}")
+            print(f"Documents ignorés : {len(batch.skipped)}")
+
+            for path in batch.skipped:
+                print(f"Ignoré : {path}")
 
     elif args.command == "citation":
         if args.citation_command == "create":

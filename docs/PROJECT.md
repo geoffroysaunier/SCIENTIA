@@ -246,6 +246,7 @@ SCIENTIA/
 - [x] Suppression d'un document depuis la CLI
 - [x] Affichage des versions d'un document depuis la CLI
 - [x] Ajout d'une version de document depuis la CLI
+- [x] Import d'un répertoire depuis la CLI
 
 ### En cours
 
@@ -269,6 +270,7 @@ SCIENTIA/
 
 - [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
 - [x] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
+- [ ] `import_documents` classe tout `ValueError` comme « ignoré » : distinguer doublon et autre erreur, et utiliser `import_errors.py`
 
 ---
 
@@ -368,6 +370,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document delete` | Supprime un document | `test_cli.py` |
 | `scientia document versions` | Affiche les versions d'un document | `test_cli.py` |
 | `scientia document add-version` | Ajoute une version à un document | `test_cli.py` |
+| `scientia document import-dir` | Importe un répertoire et signale les fichiers ignorés | `test_cli.py` |
 
 ### Règle de vérification
 
