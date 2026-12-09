@@ -58,8 +58,13 @@ def create_citation(
         )
         connection.commit()
 
+        citation_id = cursor.lastrowid
+
+        if citation_id is None:
+            raise RuntimeError("Insertion de la citation sans identifiant")
+
         return Citation(
-            id=cursor.lastrowid,
+            id=citation_id,
             document_id=document.id,
             text=text,
             page=page,

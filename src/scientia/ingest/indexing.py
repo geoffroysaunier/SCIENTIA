@@ -83,9 +83,14 @@ def index_document_text(
                 ),
             )
 
+            chunk_id = cursor.lastrowid
+
+            if chunk_id is None:
+                raise RuntimeError("Insertion du chunk sans identifiant")
+
             indexed.append(
                 IndexedChunk(
-                    id=cursor.lastrowid,
+                    id=chunk_id,
                     document_id=document_id,
                     chunk_index=chunk.index,
                     text=chunk.text,

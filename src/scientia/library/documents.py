@@ -81,9 +81,14 @@ def import_document(
         )
         connection.commit()
 
+        new_document_id = cursor.lastrowid
+
+        if new_document_id is None:
+            raise RuntimeError("Insertion du document sans identifiant")
+
         record_document_event(
             connection,
-            cursor.lastrowid,
+            new_document_id,
             "importé",
             f"Fichier importé : {file_path.name}",
         )
@@ -94,7 +99,7 @@ def import_document(
             FROM documents
             WHERE id = ?
             """,
-            (cursor.lastrowid,),
+            (new_document_id,),
         ).fetchone()
 
         return ImportedDocument(
