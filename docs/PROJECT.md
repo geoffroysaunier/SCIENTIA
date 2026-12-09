@@ -244,6 +244,7 @@ SCIENTIA/
 - [x] Cartographie bibliothèque corrigée à partir de l’inventaire réel
 - [x] Archivage d’un document depuis la CLI
 - [x] Suppression d'un document depuis la CLI
+- [x] Affichage des versions d'un document depuis la CLI
 
 ### En cours
 
@@ -266,6 +267,7 @@ SCIENTIA/
 ### Dette technique
 
 - [x] Ne pas enregistrer d'événement d'historique avant d'avoir vérifié que le document existe (`archive_document`, `delete_document`)
+- [ ] `add_document_version` ne vérifie pas que le document existe et enregistre l'événement d'historique après le commit
 
 ---
 
@@ -363,6 +365,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document domains` | Affiche les domaines assignés | `test_cli.py` |
 | `scientia document archive` | Archive un document | `test_cli.py` |
 | `scientia document delete` | Supprime un document | `test_cli.py` |
+| `scientia document versions` | Affiche les versions d'un document | `test_cli.py` |
 
 ### Règle de vérification
 

@@ -6,6 +6,7 @@ from scientia.chat.conversations import (
     add_chat_message,
 )
 from scientia.core.permissions import create_permissions
+from scientia.library.documents import add_document_version
 
 
 def test_cli_accepts_no_arguments():
@@ -1578,3 +1579,83 @@ def test_cli_deletes_document(tmp_path, capsys):
 
     assert list_result == 0
     assert "cours" not in list_output
+
+def test_cli_lists_document_versions(tmp_path, capsys):
+    config = AppConfig(data_dir=tmp_path)
+
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    document = import_document(
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    updated = tmp_path / "cours_v2.pdf"
+    updated.write_bytes(b"contenu du cours mis a jour")
+
+    add_document_version(
+        document.id,
+        file,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    add_document_version(
+        document.id,
+        updated,
+        config=config,
+        permissions=create_permissions("library:import"),
+    )
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "versions",
+            "--id",
+            str(document.id),
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert f"1\t{file}\t" in output
+    assert f"2\t{updated}\t" in output
+
+
+def test_cli_lists_no_versions_message(tmp_path, capsys):
+    file = tmp_path / "cours.pdf"
+    file.write_bytes(b"contenu du cours")
+
+    main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "import",
+            "--file",
+            str(file),
+        ]
+    )
+
+    capsys.readouterr()
+
+    result = main(
+        [
+            "--data-dir",
+            str(tmp_path),
+            "document",
+            "versions",
+            "--id",
+            "1",
+        ]
+    )
+
+    output = capsys.readouterr().out
+
+    assert result == 0
+    assert "Aucune version" in output

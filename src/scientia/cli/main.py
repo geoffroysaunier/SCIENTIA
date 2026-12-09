@@ -41,6 +41,7 @@ from scientia.core.permissions import create_permissions
 from scientia.library.documents import (
     archive_document,
     delete_document,
+    list_document_versions,
     list_documents,
     import_document,
     search_documents,
@@ -296,6 +297,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Supprimer un document",
     )
     delete_document_parser.add_argument(
+        "--id",
+        type=int,
+        required=True,
+        help="Identifiant du document",
+    )
+
+    versions_document_parser = document_subparsers.add_parser(
+        "versions",
+        help="Afficher les versions d'un document",
+    )
+    versions_document_parser.add_argument(
         "--id",
         type=int,
         required=True,
@@ -722,6 +734,21 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Document supprimé : {args.id}")
+
+        elif args.document_command == "versions":
+            versions = list_document_versions(
+                args.id,
+                config=config,
+            )
+
+            if versions:
+                for version in versions:
+                    print(
+                        f"{version.version_number}\t{version.file_path}\t"
+                        f"{version.file_hash}\t{version.created_at}"
+                    )
+            else:
+                print("Aucune version")
 
     elif args.command == "citation":
         if args.citation_command == "create":
