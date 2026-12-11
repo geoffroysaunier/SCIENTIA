@@ -56,7 +56,7 @@ Le code et les tests sont la source de vérité pour les fonctionnalités réell
 - [x] `.gitignore`
 - [x] ruff
 - [x] mypy
-- [ ] CI GitHub Actions
+- [x] CI GitHub Actions
 
 ```bash
 cd ~/PROJECTS/SCIENTIA
@@ -263,7 +263,7 @@ SCIENTIA/
 - [ ] Restauration de sauvegarde
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
-- [ ] CI GitHub Actions
+- [x] CI GitHub Actions
 - [x] ruff
 - [x] mypy
 
@@ -276,6 +276,7 @@ SCIENTIA/
 - [x] Commande CLI pour lister `import_errors`
 - [ ] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
 - [ ] `block_socket` n'est utilisée nulle part : l'intégrer au démarrage de la CLI ou la documenter comme utilitaire de test
+- [ ] Vérifier le premier run GitHub Actions (Python 3.11 et 3.14) après liaison du dépôt distant
 
 ---
 
