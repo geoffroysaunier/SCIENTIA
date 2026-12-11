@@ -275,7 +275,7 @@ SCIENTIA/
 - [x] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
 - [x] Commande CLI pour lister `import_errors`
 - [x] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
-- [ ] Fixture `isolated_home` : HOME redirigé vers un dossier temporaire pour tous les tests
+- [x] Fixture `isolated_home` : HOME redirigé vers un dossier temporaire pour tous les tests
 - [ ] `block_socket` n'est utilisée nulle part : l'intégrer au démarrage de la CLI ou la documenter comme utilitaire de test
 - [ ] Vérifier le premier run GitHub Actions — bloqué : verrou de facturation du compte (ticket support ouvert)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
