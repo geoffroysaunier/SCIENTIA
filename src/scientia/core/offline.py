@@ -1,5 +1,6 @@
 import socket
 from dataclasses import dataclass
+from typing import Any, cast
 
 from scientia.core.config import AppConfig, default_config
 from scientia.core.permissions import PermissionDenied
@@ -40,4 +41,4 @@ class BlockedSocket(socket.socket):
 def block_socket() -> None:
     """Empêche toute création de socket réseau tant que le mode hors ligne est actif."""
 
-    setattr(socket, "socket", BlockedSocket)
+    cast(Any, socket).socket = BlockedSocket
