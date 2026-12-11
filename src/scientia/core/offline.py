@@ -30,15 +30,14 @@ def guard_network(
         )
 
 
+class BlockedSocket(socket.socket):
+    def __init__(self, *args, **kwargs):
+        raise NetworkDisabledError(
+            "Création de socket refusée : mode hors ligne strict."
+        )
+
+
 def block_socket() -> None:
     """Empêche toute création de socket réseau tant que le mode hors ligne est actif."""
 
-    original_socket = socket.socket
-
-    class BlockedSocket(original_socket):
-        def __init__(self, *args, **kwargs):
-            raise NetworkDisabledError(
-                "Création de socket refusée : mode hors ligne strict."
-            )
-
-    socket.socket = BlockedSocket
+    setattr(socket, "socket", BlockedSocket)

@@ -28,3 +28,17 @@ def test_guard_network_allows_online_mode(tmp_path):
     config = AppConfig(data_dir=tmp_path, offline_only=False)
 
     guard_network(policy, config)
+
+def test_block_socket_refuses_socket_creation(monkeypatch):
+    import socket
+
+    import pytest
+
+    from scientia.core.offline import NetworkDisabledError, block_socket
+
+    monkeypatch.setattr(socket, "socket", socket.socket)
+
+    block_socket()
+
+    with pytest.raises(NetworkDisabledError):
+        socket.socket()
