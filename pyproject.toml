@@ -32,3 +32,6 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[project.scripts]
+scientia = "scientia.cli.entrypoint:run"
