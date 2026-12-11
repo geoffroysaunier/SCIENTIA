@@ -650,11 +650,11 @@ def main(argv: list[str] | None = None) -> int:
 
         print(answer.text)
 
-        for citation in answer.citations:
+        for answer_citation in answer.citations:
             print(
-                f"Source : document {citation.document_id}, "
-                f"fragment {citation.chunk_id}, "
-                f"score {citation.score:.4f}"
+                f"Source : document {answer_citation.document_id}, "
+                f"fragment {answer_citation.chunk_id}, "
+                f"score {answer_citation.score:.4f}"
             )
 
     elif args.command == "document":

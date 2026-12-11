@@ -55,7 +55,7 @@ Le code et les tests sont la source de vérité pour les fonctionnalités réell
 - [x] Git initialisé + identité configurée
 - [x] `.gitignore`
 - [x] ruff
-- [ ] mypy
+- [x] mypy
 - [ ] CI GitHub Actions
 
 ```bash
@@ -265,7 +265,7 @@ SCIENTIA/
 - [ ] Qualité, portabilité et diffusion
 - [ ] CI GitHub Actions
 - [x] ruff
-- [ ] mypy
+- [x] mypy
 
 ### Dette technique
 
