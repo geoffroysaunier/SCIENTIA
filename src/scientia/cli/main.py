@@ -723,14 +723,14 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             if assignments:
-                domain_ids = ", ".join(
+                assigned_domains = ", ".join(
                     str(assignment.domain_id)
                     for assignment in assignments
                 )
 
                 print(
                     f"Domaines assignés au document {args.id} : "
-                    f"{domain_ids}"
+                    f"{assigned_domains}"
                 )
             else:
                 print(
