@@ -1,6 +1,3 @@
-cd ~/PROJECTS/SCIENTIA
-mkdir -p .github/workflows
-cat > .github/workflows/ci.yml << 'EOF'
 name: CI
 
 on:
@@ -36,7 +33,3 @@ jobs:
 
       - name: Pytest
         run: pytest -q
-EOF
-cat .github/workflows/ci.yml
-ruff check .
-pytest -q
