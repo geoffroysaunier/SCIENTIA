@@ -275,6 +275,7 @@ SCIENTIA/
 - [x] La dataclass `ImportError` de `import_errors.py` masque l'exception native `ImportError` : la renommer (ex. `ImportErrorRecord`)
 - [x] Commande CLI pour lister `import_errors`
 - [ ] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
+- [ ] `block_socket` n'est utilisée nulle part : l'intégrer au démarrage de la CLI ou la documenter comme utilitaire de test
 
 ---
 
