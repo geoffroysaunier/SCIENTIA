@@ -276,8 +276,7 @@ SCIENTIA/
 - [x] Commande CLI pour lister `import_errors`
 - [ ] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
 - [ ] `block_socket` n'est utilisée nulle part : l'intégrer au démarrage de la CLI ou la documenter comme utilitaire de test
-- [ ] Vérifier le premier run GitHub Actions (Python 3.11 et 3.14) après liaison du dépôt distant
-- [ ] Vérifier le premier run GitHub Actions — bloqué : budget Actions à 0 $ (support GitHub sollicité)
+- [ ] Vérifier le premier run GitHub Actions — bloqué : verrou de facturation du compte (ticket support ouvert)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 
 ---
