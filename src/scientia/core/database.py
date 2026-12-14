@@ -218,6 +218,18 @@ def _migration_10_document_history(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_11_indexing_status(connection: sqlite3.Connection) -> None:
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(documents)").fetchall()
+    }
+
+    if "indexing_status" not in columns:
+        connection.execute(
+            "ALTER TABLE documents ADD COLUMN indexing_status TEXT "
+            "NOT NULL DEFAULT 'non indexé'"
+        )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -229,6 +241,7 @@ MIGRATIONS: list[Migration] = [
     _migration_8_ingestion,
     _migration_9_import_errors,
     _migration_10_document_history,
+    _migration_11_indexing_status,
 ]
 
 

@@ -175,3 +175,39 @@ def test_document_history_tables_are_created_by_migration(tmp_path):
         assert {"document_versions", "document_history"} <= tables
     finally:
         connection.close()
+
+
+def test_indexing_status_column_exists_on_new_database(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(documents)")]
+        assert columns.count("indexing_status") == 1
+    finally:
+        connection.close()
+
+
+def test_indexing_status_column_is_added_to_legacy_documents(tmp_path):
+    legacy = sqlite3.connect(tmp_path / "scientia.db")
+    legacy.execute(
+        "CREATE TABLE documents ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "title TEXT, "
+        "file_path TEXT NOT NULL, "
+        "file_hash TEXT NOT NULL UNIQUE, "
+        "file_type TEXT NOT NULL, "
+        "imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+        "status TEXT NOT NULL DEFAULT 'deposé')"
+    )
+    legacy.execute(
+        "INSERT INTO documents (file_path, file_hash, file_type) "
+        "VALUES ('a.pdf', 'hash-a', 'pdf')"
+    )
+    legacy.commit()
+    legacy.close()
+
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        row = connection.execute("SELECT indexing_status FROM documents").fetchone()
+        assert row == ("non indexé",)
+    finally:
+        connection.close()
