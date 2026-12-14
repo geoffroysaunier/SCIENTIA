@@ -508,23 +508,6 @@ class DocumentVersion:
     created_at: str
 
 
-def ensure_document_versions_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS document_versions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            document_id INTEGER NOT NULL,
-            version_number INTEGER NOT NULL,
-            file_path TEXT NOT NULL,
-            file_hash TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE (document_id, version_number)
-        )
-        """
-    )
-    connection.commit()
-
-
 def add_document_version(
     document_id: int,
     file_path: Path,
@@ -549,8 +532,6 @@ def add_document_version(
 
         if exists is None:
             raise ValueError(f"Document introuvable : {document_id}")
-
-        ensure_document_versions_table(connection)
 
         row = connection.execute(
             """
@@ -613,8 +594,6 @@ def list_document_versions(
     connection = connect(config)
 
     try:
-        ensure_document_versions_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, document_id, version_number, file_path, file_hash, created_at
@@ -640,29 +619,12 @@ def list_document_versions(
         connection.close()
 
 
-def ensure_document_history_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS document_history (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            document_id INTEGER NOT NULL,
-            event_type TEXT NOT NULL,
-            detail TEXT,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    connection.commit()
-
-
 def record_document_event(
     connection: sqlite3.Connection,
     document_id: int,
     event_type: str,
     detail: str | None = None,
 ) -> None:
-    ensure_document_history_table(connection)
-
     connection.execute(
         """
         INSERT INTO document_history (document_id, event_type, detail)
@@ -680,8 +642,6 @@ def get_document_history(
     connection = connect(config)
 
     try:
-        ensure_document_history_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, document_id, event_type, detail, created_at

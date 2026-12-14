@@ -191,6 +191,33 @@ def _migration_9_import_errors(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_10_document_history(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_versions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            version_number INTEGER NOT NULL,
+            file_path TEXT NOT NULL,
+            file_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (document_id, version_number)
+        )
+        """
+    )
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            event_type TEXT NOT NULL,
+            detail TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -201,6 +228,7 @@ MIGRATIONS: list[Migration] = [
     _migration_7_conversations,
     _migration_8_ingestion,
     _migration_9_import_errors,
+    _migration_10_document_history,
 ]
 
 
