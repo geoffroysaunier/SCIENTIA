@@ -1,12 +1,14 @@
 # Projet SCIENTIA
 
 > Encyclopédie scientifique locale, open source, portable et auditable.
+>
+> **Principe directeur** : L'IA propose, l'humain valide. Aucune écriture automatique dans la base validée.
 
-**Date de mise à jour :** 2026-12-01  
+**Date de mise à jour :** 2026-12-14  
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours  
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git  
 **Chemin :** `~/PROJECTS/SCIENTIA`  
-**Tests actuels :** 188 passed  
+**Tests actuels :** 276 passed  
 
 **Légende :**  
 - `[ ]` à faire  
@@ -15,8 +17,6 @@
 - `[!]` bloqué  
 
 ---
-
-> **Principe directeur** : L'IA propose, l'humain valide. Aucune écriture automatique dans la base validée.
 
 ## Règle anti-duplication
 
