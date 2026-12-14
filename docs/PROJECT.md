@@ -281,7 +281,8 @@ SCIENTIA/
 - [x] `block_socket` intégrée au point d'entrée `scientia.cli.entrypoint:run` (script `scientia` et `python -m scientia`) ; `main()` reste sans blocage pour les tests
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
-- [ ] `guard_network` n'est appelée nulle part : l'utiliser avant tout futur accès réseau (recherche web contrôlée)
+- [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
+- [ ] Recherche web contrôlée : appeler `guard_network` avant toute connexion réseau
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence

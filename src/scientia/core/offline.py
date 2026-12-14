@@ -22,6 +22,11 @@ def guard_network(
     policy: OfflinePolicy | None = None,
     config: AppConfig | None = None,
 ) -> None:
+    """Lève NetworkDisabledError tant que le mode hors ligne est imposé.
+
+    À appeler avant tout accès réseau : refus si la politique ou la configuration
+    est en mode hors ligne.
+    """
     policy = policy or OfflinePolicy()
     config = config or default_config()
 
