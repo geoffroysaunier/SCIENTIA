@@ -98,11 +98,25 @@ def _migration_4_audit_events(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_5_local_models(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS local_models (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            model_path TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
     _migration_3_projects,
     _migration_4_audit_events,
+    _migration_5_local_models,
 ]
 
 

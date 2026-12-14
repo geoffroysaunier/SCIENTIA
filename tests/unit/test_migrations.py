@@ -91,3 +91,17 @@ def test_audit_events_table_is_created_by_migration(tmp_path):
         assert "audit_events" in tables
     finally:
         connection.close()
+
+
+def test_local_models_table_is_created_by_migration(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+        assert "local_models" in tables
+    finally:
+        connection.close()

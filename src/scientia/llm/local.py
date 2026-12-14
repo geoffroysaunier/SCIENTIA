@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,22 +9,6 @@ from scientia.core.permissions import Permissions, check_permission
 class LocalModel:
     name: str
     model_path: Path
-
-
-def ensure_local_models_table(
-    connection: sqlite3.Connection,
-) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS local_models (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            model_path TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    connection.commit()
 
 
 def register_local_model(
@@ -49,8 +32,6 @@ def register_local_model(
     connection = connect(config)
 
     try:
-        ensure_local_models_table(connection)
-
         connection.execute(
             """
             INSERT INTO local_models (name, model_path)
@@ -86,8 +67,6 @@ def list_local_models(
     connection = connect(config)
 
     try:
-        ensure_local_models_table(connection)
-
         rows = connection.execute(
             """
             SELECT name, model_path
