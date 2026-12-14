@@ -230,6 +230,17 @@ def _migration_11_indexing_status(connection: sqlite3.Connection) -> None:
         )
 
 
+def _migration_12_domains_created_at(connection: sqlite3.Connection) -> None:
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(domains)").fetchall()
+    }
+
+    if "created_at" not in columns:
+        connection.execute(
+            "ALTER TABLE domains ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"
+        )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -242,6 +253,7 @@ MIGRATIONS: list[Migration] = [
     _migration_9_import_errors,
     _migration_10_document_history,
     _migration_11_indexing_status,
+    _migration_12_domains_created_at,
 ]
 
 

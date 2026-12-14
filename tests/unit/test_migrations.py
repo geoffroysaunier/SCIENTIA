@@ -211,3 +211,32 @@ def test_indexing_status_column_is_added_to_legacy_documents(tmp_path):
         assert row == ("non indexé",)
     finally:
         connection.close()
+
+
+def test_domains_created_at_column_exists_on_new_database(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(domains)")]
+        assert columns.count("created_at") == 1
+    finally:
+        connection.close()
+
+
+def test_domains_created_at_column_is_added_to_legacy_domains(tmp_path):
+    legacy = sqlite3.connect(tmp_path / "scientia.db")
+    legacy.execute(
+        "CREATE TABLE domains ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+        "name TEXT NOT NULL UNIQUE, "
+        "parent_id INTEGER)"
+    )
+    legacy.execute("INSERT INTO domains (name) VALUES ('Physique')")
+    legacy.commit()
+    legacy.close()
+
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        row = connection.execute("SELECT name, created_at FROM domains").fetchone()
+        assert row == ("Physique", "")
+    finally:
+        connection.close()

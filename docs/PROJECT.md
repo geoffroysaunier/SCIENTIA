@@ -139,7 +139,7 @@ SCIENTIA/
 - [x] Mode hors ligne strict
 - [x] Conversations et messages
 - [x] Brique 1 validée fonctionnellement
-- [~] Migrations versionnées : `PRAGMA user_version` en place (migration 1 = schéma de base) ; tables créées à la demande par les modules à migrer
+- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
 - [ ] Statuts de validation
 - [ ] Export complet de la base
 
@@ -261,7 +261,7 @@ SCIENTIA/
 
 ### À faire
 
-- [~] Migrations versionnées : `PRAGMA user_version` en place (migration 1 = schéma de base) ; tables créées à la demande par les modules à migrer
+- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
 - [ ] Restauration de sauvegarde
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
@@ -286,7 +286,8 @@ SCIENTIA/
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence
-- [ ] Migrer les tables créées à la demande (restent : doublons `domains` ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`, `import_errors`, `document_versions`, `document_history`, colonne `indexing_status`) vers des migrations versionnées
+- [ ] Reconstruire `domains` pour que `created_at` ait un défaut `CURRENT_TIMESTAMP` (défaut actuel : chaîne vide)
+- [x] Migrer les tables créées à la demande (terminé ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`, `import_errors`, `document_versions`, `document_history`, colonne `indexing_status`) vers des migrations versionnées
 
 ---
 

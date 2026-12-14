@@ -3,11 +3,7 @@ from dataclasses import dataclass
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.library.documents import record_document_event
-from scientia.taxonomy.domains import (
-    Domain,
-    ensure_document_domains_table,
-    ensure_domains_table,
-)
+from scientia.taxonomy.domains import Domain
 
 
 @dataclass(frozen=True)
@@ -76,9 +72,6 @@ def correct_document_classification(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-        ensure_document_domains_table(connection)
-
         for domain_id in domain_ids:
             domain = connection.execute(
                 "SELECT id FROM domains WHERE id = ?",

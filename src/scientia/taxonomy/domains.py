@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -12,31 +11,6 @@ class Domain:
     parent_id: int | None
     created_at: str
 
-
-def ensure_domains_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS domains (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            parent_id INTEGER,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (parent_id) REFERENCES domains(id)
-        )
-        """
-    )
-
-    columns = {
-        row[1]
-        for row in connection.execute("PRAGMA table_info(domains)").fetchall()
-    }
-
-    if "created_at" not in columns:
-        connection.execute(
-            "ALTER TABLE domains ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"
-        )
-
-    connection.commit()
 
 def create_domain(
     name: str,
@@ -55,8 +29,6 @@ def create_domain(
         connection = connect(config)
 
         try:
-            ensure_domains_table(connection)
-
             parent = connection.execute(
                 "SELECT id FROM domains WHERE id = ?",
                 (parent_id,),
@@ -70,8 +42,6 @@ def create_domain(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-
         existing = connection.execute(
             "SELECT id FROM domains WHERE name = ?",
             (name,),
@@ -112,8 +82,6 @@ def list_domains(config=None) -> list[Domain]:
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, name, parent_id, created_at
@@ -140,21 +108,6 @@ class DocumentDomain:
     domain_id: int
 
 
-def ensure_document_domains_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS document_domains (
-            document_id INTEGER NOT NULL,
-            domain_id INTEGER NOT NULL,
-            PRIMARY KEY (document_id, domain_id),
-            FOREIGN KEY (document_id) REFERENCES documents(id),
-            FOREIGN KEY (domain_id) REFERENCES domains(id)
-        )
-        """
-    )
-    connection.commit()
-
-
 def assign_document_to_domains(
     document_id: int,
     domain_ids: list[int],
@@ -166,9 +119,6 @@ def assign_document_to_domains(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-        ensure_document_domains_table(connection)
-
         for domain_id in domain_ids:
             domain = connection.execute(
                 "SELECT id FROM domains WHERE id = ?",
@@ -222,9 +172,6 @@ def list_document_domains(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-        ensure_document_domains_table(connection)
-
         rows = connection.execute(
             """
             SELECT document_id, domain_id
@@ -261,8 +208,6 @@ def rename_domain(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-
         existing = connection.execute(
             "SELECT id FROM domains WHERE name = ? AND id != ?",
             (new_name, domain_id),
@@ -309,9 +254,6 @@ def delete_domain(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-        ensure_document_domains_table(connection)
-
         children = connection.execute(
             "SELECT id FROM domains WHERE parent_id = ?",
             (domain_id,),
@@ -359,9 +301,6 @@ def merge_domains(
     connection = connect(config)
 
     try:
-        ensure_domains_table(connection)
-        ensure_document_domains_table(connection)
-
         source = connection.execute(
             "SELECT id FROM domains WHERE id = ?",
             (source_id,),
