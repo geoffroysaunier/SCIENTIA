@@ -255,6 +255,7 @@ SCIENTIA/
 - [x] ruff
 - [x] mypy
 - [x] Restauration de sauvegarde : contrôle d'intégrité et copie de sécurité `scientia-pre-restore-*.db` avant écrasement
+- [x] Installation depuis un wheel vérifiée le 14 décembre 2026 : 57 modules, commande `scientia` et `python -m scientia` fonctionnelles dans un environnement vierge
 
 ### En cours
 
