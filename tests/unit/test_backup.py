@@ -116,3 +116,52 @@ def test_restore_backup_requires_permission(config, tmp_path):
 
     with pytest.raises(PermissionDenied):
         restore_backup(backup_path, config=config)
+
+
+def _use_default_config(monkeypatch, config):
+    from scientia.backup import backup as backup_module
+
+    monkeypatch.setattr(backup_module, "default_config", lambda: config)
+    return backup_module
+
+
+def test_create_backup_uses_default_config_when_none(monkeypatch, config, tmp_path):
+    backup_module = _use_default_config(monkeypatch, config)
+    (tmp_path / "scientia.db").write_bytes(b"contenu")
+
+    backup_path = backup_module.create_backup(
+        permissions=create_permissions("backup:create"),
+    )
+
+    assert backup_path.parent == tmp_path / "backups"
+    assert backup_path.read_bytes() == b"contenu"
+
+
+def test_list_backups_uses_default_config_when_none(monkeypatch, config, tmp_path):
+    backup_module = _use_default_config(monkeypatch, config)
+    (tmp_path / "scientia.db").write_bytes(b"contenu")
+    backup_path = backup_module.create_backup(
+        permissions=create_permissions("backup:create"),
+    )
+
+    backups = list_backups(permissions=create_permissions("backup:read"))
+
+    assert backups == [backup_path]
+
+
+def test_restore_backup_uses_default_config_when_none(monkeypatch, config, tmp_path):
+    backup_module = _use_default_config(monkeypatch, config)
+    database = tmp_path / "scientia.db"
+    database.write_bytes(b"contenu initial")
+    backup_path = backup_module.create_backup(
+        permissions=create_permissions("backup:create"),
+    )
+    database.write_bytes(b"contenu modifie")
+
+    restored_path = backup_module.restore_backup(
+        backup_path,
+        permissions=create_permissions("backup:restore"),
+    )
+
+    assert restored_path == database
+    assert database.read_bytes() == b"contenu initial"

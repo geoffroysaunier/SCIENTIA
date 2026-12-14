@@ -265,7 +265,7 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Restauration de sauvegarde
+- [ ] Restauration de sauvegarde : copie de sécurité avant écrasement et contrôle d'intégrité (`PRAGMA integrity_check`) à ajouter
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
 

@@ -2,14 +2,18 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from scientia.core.config import AppConfig, default_config
 from scientia.core.permissions import PermissionDenied, Permissions, check_permission
 
 
 def create_backup(
-    config=None,
+    config: AppConfig | None = None,
     permissions: Permissions | None = None,
 ) -> Path:
     check_permission(permissions or Permissions(), "backup:create")
+
+    if config is None:
+        config = default_config()
 
     database_path = Path(config.data_dir) / "scientia.db"
 
@@ -30,10 +34,13 @@ def create_backup(
 
 
 def list_backups(
-    config=None,
+    config: AppConfig | None = None,
     permissions: Permissions | None = None,
 ) -> list[Path]:
     check_permission(permissions or Permissions(), "backup:read")
+
+    if config is None:
+        config = default_config()
 
     backup_dir = Path(config.data_dir) / "backups"
 
@@ -51,10 +58,13 @@ def list_backups(
 
 def restore_backup(
     backup_path: Path,
-    config=None,
+    config: AppConfig | None = None,
     permissions: Permissions | None = None,
 ) -> Path:
     check_permission(permissions or Permissions(), "backup:restore")
+
+    if config is None:
+        config = default_config()
 
     backup_path = Path(backup_path)
     database_path = Path(config.data_dir) / "scientia.db"
