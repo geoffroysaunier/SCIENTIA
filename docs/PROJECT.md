@@ -277,7 +277,7 @@ SCIENTIA/
 - [x] Vérifier que les tests CLI n'utilisent jamais `config=None` (base par défaut) : toujours passer par `--data-dir tmp_path`
 - [x] Fixture `isolated_home` : HOME redirigé vers un dossier temporaire pour tous les tests
 - [x] `block_socket` intégrée au point d'entrée `scientia.cli.entrypoint:run` (script `scientia` et `python -m scientia`) ; `main()` reste sans blocage pour les tests
-- [ ] Vérifier le premier run GitHub Actions — bloqué : verrou de facturation du compte (ticket support ouvert)
+- [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [ ] `guard_network` n'est appelée nulle part : l'utiliser avant tout futur accès réseau (recherche web contrôlée)
 - [ ] `pyproject.toml` : `readme = "README.md"` pointe vers un fichier absent (créer README.md)
