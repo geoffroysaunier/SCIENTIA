@@ -250,6 +250,10 @@ SCIENTIA/
 - [x] Ajout d'une version de document depuis la CLI
 - [x] Import d'un répertoire depuis la CLI
 - [x] Liste des erreurs d'import depuis la CLI
+- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
+- [x] CI GitHub Actions
+- [x] ruff
+- [x] mypy
 
 ### En cours
 
@@ -261,13 +265,9 @@ SCIENTIA/
 
 ### À faire
 
-- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
 - [ ] Restauration de sauvegarde
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
-- [x] CI GitHub Actions
-- [x] ruff
-- [x] mypy
 
 ### Dette technique
 
