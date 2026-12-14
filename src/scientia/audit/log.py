@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -11,20 +10,6 @@ class AuditEvent:
     action: str
     subject: str
     created_at: str
-
-
-def ensure_audit_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS audit_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            action TEXT NOT NULL,
-            subject TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    connection.commit()
 
 
 def record_audit_event(
@@ -47,8 +32,6 @@ def record_audit_event(
     connection = connect(config)
 
     try:
-        ensure_audit_table(connection)
-
         cursor = connection.execute(
             "INSERT INTO audit_events (action, subject) VALUES (?, ?)",
             (action, subject),
@@ -78,8 +61,6 @@ def list_audit_events(config=None) -> list[AuditEvent]:
     connection = connect(config)
 
     try:
-        ensure_audit_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, action, subject, created_at

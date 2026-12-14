@@ -85,10 +85,24 @@ def _migration_3_projects(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_4_audit_events(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS audit_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
     _migration_3_projects,
+    _migration_4_audit_events,
 ]
 
 
