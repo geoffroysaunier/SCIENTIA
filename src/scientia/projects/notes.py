@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -21,32 +20,6 @@ class Note:
     created_at: str
 
 
-def ensure_project_tables(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS projects (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS project_notes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            project_id INTEGER NOT NULL,
-            title TEXT NOT NULL,
-            content TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (project_id) REFERENCES projects(id)
-        )
-        """
-    )
-    connection.commit()
-
-
 def create_project(
     name: str,
     config=None,
@@ -62,8 +35,6 @@ def create_project(
     connection = connect(config)
 
     try:
-        ensure_project_tables(connection)
-
         cursor = connection.execute(
             "INSERT INTO projects (name) VALUES (?)",
             (name,),
@@ -105,8 +76,6 @@ def add_note(
     connection = connect(config)
 
     try:
-        ensure_project_tables(connection)
-
         project = connection.execute(
             "SELECT id FROM projects WHERE id = ?",
             (project_id,),
@@ -152,8 +121,6 @@ def list_notes(
     connection = connect(config)
 
     try:
-        ensure_project_tables(connection)
-
         rows = connection.execute(
             """
             SELECT id, project_id, title, content, created_at
