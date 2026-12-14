@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -21,32 +20,6 @@ class ChatMessage:
     created_at: str
 
 
-def ensure_chat_tables(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS conversations (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS chat_messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            conversation_id INTEGER NOT NULL,
-            role TEXT NOT NULL,
-            content TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (conversation_id) REFERENCES conversations(id)
-        )
-        """
-    )
-    connection.commit()
-
-
 def create_conversation(
     title: str,
     config=None,
@@ -62,8 +35,6 @@ def create_conversation(
     connection = connect(config)
 
     try:
-        ensure_chat_tables(connection)
-
         cursor = connection.execute(
             "INSERT INTO conversations (title) VALUES (?)",
             (title,),
@@ -104,8 +75,6 @@ def add_chat_message(
     connection = connect(config)
 
     try:
-        ensure_chat_tables(connection)
-
         conversation = connection.execute(
             "SELECT id FROM conversations WHERE id = ?",
             (conversation_id,),
@@ -153,8 +122,6 @@ def list_chat_messages(
     connection = connect(config)
 
     try:
-        ensure_chat_tables(connection)
-
         rows = connection.execute(
             """
             SELECT id, conversation_id, role, content, created_at
@@ -187,8 +154,6 @@ def list_conversations(
     connection = connect(config)
 
     try:
-        ensure_chat_tables(connection)
-
         rows = connection.execute(
             """
             SELECT id, title, created_at
@@ -218,8 +183,6 @@ def delete_conversation(
     connection = connect(config)
 
     try:
-        ensure_chat_tables(connection)
-
         conversation = connection.execute(
             "SELECT id FROM conversations WHERE id = ?",
             (conversation_id,),
