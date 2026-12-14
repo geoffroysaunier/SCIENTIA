@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -12,22 +11,6 @@ class Claim:
     claim: str
     status: str
     created_at: str
-
-
-def ensure_claims_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS scientific_claims (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            document_id INTEGER NOT NULL,
-            claim TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'non_verifie',
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (document_id) REFERENCES documents(id)
-        )
-        """
-    )
-    connection.commit()
 
 
 def flag_unverified_claim(
@@ -46,8 +29,6 @@ def flag_unverified_claim(
     connection = connect(config)
 
     try:
-        ensure_claims_table(connection)
-
         document = connection.execute(
             "SELECT id FROM documents WHERE id = ?",
             (document_id,),
@@ -93,8 +74,6 @@ def list_claims(
     connection = connect(config)
 
     try:
-        ensure_claims_table(connection)
-
         if status is None:
             rows = connection.execute(
                 """
@@ -141,8 +120,6 @@ def review_claim(
     connection = connect(config)
 
     try:
-        ensure_claims_table(connection)
-
         cursor = connection.execute(
             """
             UPDATE scientific_claims

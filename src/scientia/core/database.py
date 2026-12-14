@@ -111,12 +111,28 @@ def _migration_5_local_models(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_6_scientific_claims(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS scientific_claims (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            claim TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'non_verifie',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (document_id) REFERENCES documents(id)
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
     _migration_3_projects,
     _migration_4_audit_events,
     _migration_5_local_models,
+    _migration_6_scientific_claims,
 ]
 
 
