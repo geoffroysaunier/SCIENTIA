@@ -1,4 +1,5 @@
 import shutil
+import sqlite3
 from datetime import datetime
 from pathlib import Path
 
@@ -56,6 +57,20 @@ def list_backups(
         key=lambda path: path.name,
     )
 
+def _check_backup_integrity(backup_path: Path) -> None:
+    connection = sqlite3.connect(f"{backup_path.resolve().as_uri()}?mode=ro", uri=True)
+
+    try:
+        result = connection.execute("PRAGMA integrity_check").fetchall()
+    except sqlite3.DatabaseError as error:
+        raise ValueError(f"Sauvegarde invalide : {backup_path}") from error
+    finally:
+        connection.close()
+
+    if result != [("ok",)]:
+        raise ValueError(f"Sauvegarde corrompue : {backup_path}")
+
+
 def restore_backup(
     backup_path: Path,
     config: AppConfig | None = None,
@@ -81,6 +96,15 @@ def restore_backup(
         raise PermissionDenied(
             "La sauvegarde doit appartenir au dossier de sauvegardes"
         ) from error
+
+    _check_backup_integrity(backup_path)
+
+    if database_path.is_file():
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        shutil.copy2(
+            database_path,
+            backup_dir / f"scientia-pre-restore-{stamp}.db",
+        )
 
     shutil.copy2(backup_path, database_path)
 

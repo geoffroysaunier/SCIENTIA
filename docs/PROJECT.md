@@ -254,6 +254,7 @@ SCIENTIA/
 - [x] CI GitHub Actions
 - [x] ruff
 - [x] mypy
+- [x] Restauration de sauvegarde : contrôle d'intégrité et copie de sécurité `scientia-pre-restore-*.db` avant écrasement
 
 ### En cours
 
@@ -265,7 +266,6 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Restauration de sauvegarde : copie de sécurité avant écrasement et contrôle d'intégrité (`PRAGMA integrity_check`) à ajouter
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
 

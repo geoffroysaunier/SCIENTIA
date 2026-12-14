@@ -151,14 +151,14 @@ def test_cli_lists_backups(tmp_path, capsys):
 def test_cli_restores_backup(tmp_path, capsys):
     config = AppConfig(data_dir=tmp_path)
     database = tmp_path / "scientia.db"
-    database.write_bytes(b"contenu initial")
+    _write_database(database, "contenu initial")
 
     backup_path = create_backup(
         config,
         permissions=create_permissions("backup:create"),
     )
 
-    database.write_bytes(b"contenu modifie")
+    _write_database(database, "contenu modifie")
 
     result = main(
         [
@@ -175,7 +175,7 @@ def test_cli_restores_backup(tmp_path, capsys):
 
     assert result == 0
     assert "Base restaurée" in output
-    assert database.read_bytes() == b"contenu initial"
+    assert _read_value(database) == "contenu initial"
 
 from scientia.ingest.indexing import index_document_text
 from scientia.library.documents import import_document
@@ -1800,3 +1800,26 @@ def test_cli_lists_no_import_errors(tmp_path, capsys):
 
     assert result == 0
     assert "Aucune erreur d'import" in output
+
+
+def _write_database(path, value):
+    import sqlite3
+
+    connection = sqlite3.connect(path)
+    try:
+        connection.execute("DROP TABLE IF EXISTS notes")
+        connection.execute("CREATE TABLE notes (value TEXT)")
+        connection.execute("INSERT INTO notes VALUES (?)", (value,))
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def _read_value(path):
+    import sqlite3
+
+    connection = sqlite3.connect(path)
+    try:
+        return connection.execute("SELECT value FROM notes").fetchone()[0]
+    finally:
+        connection.close()
