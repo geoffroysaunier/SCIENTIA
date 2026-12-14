@@ -49,3 +49,17 @@ def test_newer_database_is_refused():
     with pytest.raises(MigrationError):
         apply_migrations(connection, [lambda c: None])
     connection.close()
+
+
+def test_tags_table_is_created_by_migration(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+        assert "tags" in tables
+    finally:
+        connection.close()

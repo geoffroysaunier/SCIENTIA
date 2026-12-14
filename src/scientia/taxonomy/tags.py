@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -10,19 +9,6 @@ class Tag:
     id: int
     name: str
     created_at: str
-
-
-def ensure_tags_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS tags (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    connection.commit()
 
 
 def create_tag(
@@ -40,8 +26,6 @@ def create_tag(
     connection = connect(config)
 
     try:
-        ensure_tags_table(connection)
-
         existing = connection.execute(
             "SELECT id FROM tags WHERE name = ?",
             (name,),
@@ -78,8 +62,6 @@ def list_tags(config=None) -> list[Tag]:
     connection = connect(config)
 
     try:
-        ensure_tags_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, name, created_at

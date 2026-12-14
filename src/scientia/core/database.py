@@ -49,7 +49,19 @@ def _migration_1_baseline(connection: sqlite3.Connection) -> None:
     connection.executescript(SCHEMA)
 
 
-MIGRATIONS: list[Migration] = [_migration_1_baseline]
+def _migration_2_tags(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS tags (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
+MIGRATIONS: list[Migration] = [_migration_1_baseline, _migration_2_tags]
 
 
 def connect(config: AppConfig | None = None) -> sqlite3.Connection:
