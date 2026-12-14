@@ -177,6 +177,20 @@ def _migration_8_ingestion(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_9_import_errors(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS import_errors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_path TEXT NOT NULL,
+            error_type TEXT NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -186,6 +200,7 @@ MIGRATIONS: list[Migration] = [
     _migration_6_scientific_claims,
     _migration_7_conversations,
     _migration_8_ingestion,
+    _migration_9_import_errors,
 ]
 
 
