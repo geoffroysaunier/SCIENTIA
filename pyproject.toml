@@ -23,7 +23,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-  "pypdf",
+  "pypdf>=7.2,<8",
 ]
 
 [project.urls]
