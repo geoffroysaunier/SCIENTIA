@@ -287,7 +287,8 @@ SCIENTIA/
 - [ ] Recherche web contrôlée : appeler `guard_network` avant toute connexion réseau
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
-- [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence
+- [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
+- [ ] Double licence : impossible sur le code externe sous DCO sans l'accord de chaque contributeur ; à trancher (CLA) avant d'accepter la première contribution si elle reste envisagée
 - [ ] Reconstruire `domains` pour que `created_at` ait un défaut `CURRENT_TIMESTAMP` (défaut actuel : chaîne vide)
 - [x] Migrer les tables créées à la demande (terminé ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`, `import_errors`, `document_versions`, `document_history`, colonne `indexing_status`) vers des migrations versionnées
 
