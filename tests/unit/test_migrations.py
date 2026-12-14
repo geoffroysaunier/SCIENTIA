@@ -1,0 +1,51 @@
+import sqlite3
+
+import pytest
+
+from scientia.core.config import AppConfig
+from scientia.core.database import MIGRATIONS, connect
+from scientia.core.migrations import MigrationError, apply_migrations, current_version
+
+
+def test_connect_sets_schema_version(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        assert current_version(connection) == len(MIGRATIONS)
+    finally:
+        connection.close()
+
+
+def test_existing_unversioned_database_is_upgraded(tmp_path):
+    config = AppConfig(data_dir=tmp_path)
+    first = connect(config)
+    first.execute("PRAGMA user_version = 0")
+    first.execute("INSERT INTO domains (name) VALUES ('Physique')")
+    first.commit()
+    first.close()
+
+    second = connect(config)
+    try:
+        assert current_version(second) == len(MIGRATIONS)
+        assert second.execute("SELECT name FROM domains").fetchall() == [("Physique",)]
+    finally:
+        second.close()
+
+
+def test_migrations_run_once_in_order():
+    connection = sqlite3.connect(":memory:")
+    calls = []
+    migrations = [lambda c: calls.append(1), lambda c: calls.append(2)]
+
+    assert apply_migrations(connection, migrations) == 2
+    assert apply_migrations(connection, migrations) == 2
+    assert calls == [1, 2]
+    connection.close()
+
+
+def test_newer_database_is_refused():
+    connection = sqlite3.connect(":memory:")
+    connection.execute("PRAGMA user_version = 5")
+
+    with pytest.raises(MigrationError):
+        apply_migrations(connection, [lambda c: None])
+    connection.close()

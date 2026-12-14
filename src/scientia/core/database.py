@@ -1,6 +1,7 @@
 import sqlite3
 
 from scientia.core.config import AppConfig, default_config
+from scientia.core.migrations import Migration, apply_migrations
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -44,12 +45,18 @@ CREATE TABLE IF NOT EXISTS citations (
 """
 
 
+def _migration_1_baseline(connection: sqlite3.Connection) -> None:
+    connection.executescript(SCHEMA)
+
+
+MIGRATIONS: list[Migration] = [_migration_1_baseline]
+
+
 def connect(config: AppConfig | None = None) -> sqlite3.Connection:
     config = config or default_config()
     config.data_dir.mkdir(parents=True, exist_ok=True)
 
     connection = sqlite3.connect(config.data_dir / "scientia.db")
     connection.execute("PRAGMA foreign_keys = ON")
-    connection.executescript(SCHEMA)
-    connection.commit()
+    apply_migrations(connection, MIGRATIONS)
     return connection

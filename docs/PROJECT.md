@@ -139,7 +139,7 @@ SCIENTIA/
 - [x] Mode hors ligne strict
 - [x] Conversations et messages
 - [x] Brique 1 validée fonctionnellement
-- [ ] Migrations versionnées
+- [~] Migrations versionnées : `PRAGMA user_version` en place (migration 1 = schéma de base) ; tables créées à la demande par les modules à migrer
 - [ ] Statuts de validation
 - [ ] Export complet de la base
 
@@ -261,7 +261,7 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Migrations versionnées
+- [~] Migrations versionnées : `PRAGMA user_version` en place (migration 1 = schéma de base) ; tables créées à la demande par les modules à migrer
 - [ ] Restauration de sauvegarde
 - [ ] Plugins
 - [ ] Qualité, portabilité et diffusion
@@ -286,6 +286,7 @@ SCIENTIA/
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence
+- [ ] Migrer les tables créées à la demande (conversations, projects, tags, audit_events, etc.) vers des migrations versionnées
 
 ---
 
