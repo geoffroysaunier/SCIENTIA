@@ -283,7 +283,8 @@ SCIENTIA/
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [ ] `guard_network` n'est appelée nulle part : l'utiliser avant tout futur accès réseau (recherche web contrôlée)
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
-- [ ] `pyproject.toml` : `project.license` en table déprécié, passer à une expression SPDX avant février 2027 (et ajouter LICENSE)
+- [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
+- [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence
 
 ---
 

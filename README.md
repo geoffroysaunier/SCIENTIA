@@ -37,3 +37,9 @@ pytest -q
 ```
 
 Le fichier [docs/PROJECT.md](docs/PROJECT.md) est la source de vérité du projet.
+
+## Licence
+
+SCIENTIA est distribué sous licence GNU AGPL-3.0-only : voir le fichier [LICENSE](LICENSE).
+
+Copyright © 2026 Geoffroy Saunier.
