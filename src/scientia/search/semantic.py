@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.embeddings import embed_text
-from scientia.ingest.indexing import ensure_chunks_table
 
 
 @dataclass(frozen=True)
@@ -57,8 +56,6 @@ def search_chunks(
     connection = connect(config)
 
     try:
-        ensure_chunks_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, document_id, chunk_index, text, embedding

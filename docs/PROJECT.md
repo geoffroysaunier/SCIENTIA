@@ -286,7 +286,7 @@ SCIENTIA/
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [ ] Accord de contribution (cession de droits ou CLA) à définir avant d'accepter du code externe : prérequis d'une éventuelle double licence
-- [ ] Migrer les tables créées à la demande (restent : ingestion, library et doublons `domains` ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`) vers des migrations versionnées
+- [ ] Migrer les tables créées à la demande (restent : `import_errors`, `document_versions`, `document_history`, colonne `indexing_status` et doublons `domains` ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`) vers des migrations versionnées
 
 ---
 

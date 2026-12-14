@@ -4,7 +4,6 @@ from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.extract import extract_pdf_text
 from scientia.ingest.indexing import index_document_text
-from scientia.ingest.queue import ensure_queue_table
 
 
 def process_queue_item(
@@ -17,8 +16,6 @@ def process_queue_item(
     connection = connect(config)
 
     try:
-        ensure_queue_table(connection)
-
         queue_row = connection.execute(
             """
             SELECT id, document_id, status, created_at

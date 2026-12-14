@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -14,21 +13,6 @@ class QueueItem:
     created_at: str
 
 
-def ensure_queue_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS ingestion_queue (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            document_id INTEGER NOT NULL UNIQUE,
-            status TEXT NOT NULL DEFAULT 'en_attente',
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (document_id) REFERENCES documents(id)
-        )
-        """
-    )
-    connection.commit()
-
-
 def add_document_to_queue(
     document_id: int,
     config=None,
@@ -39,8 +23,6 @@ def add_document_to_queue(
     connection = connect(config)
 
     try:
-        ensure_queue_table(connection)
-
         document = connection.execute(
             "SELECT id FROM documents WHERE id = ?",
             (document_id,),
@@ -91,8 +73,6 @@ def list_queue(
     connection = connect(config)
 
     try:
-        ensure_queue_table(connection)
-
         if status is None:
             rows = connection.execute(
                 """
@@ -139,8 +119,6 @@ def validate_queue_item(
     connection = connect(config)
 
     try:
-        ensure_queue_table(connection)
-
         cursor = connection.execute(
             """
             UPDATE ingestion_queue
@@ -189,8 +167,6 @@ def remove_queue_item(
     connection = connect(config)
 
     try:
-        ensure_queue_table(connection)
-
         row = connection.execute(
             """
             SELECT id, document_id, status, created_at

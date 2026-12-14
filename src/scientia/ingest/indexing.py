@@ -1,5 +1,4 @@
 import json
-import sqlite3
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -17,23 +16,6 @@ class IndexedChunk:
     embedding: list[float]
 
 
-def ensure_chunks_table(connection: sqlite3.Connection) -> None:
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS document_chunks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            document_id INTEGER NOT NULL,
-            chunk_index INTEGER NOT NULL,
-            text TEXT NOT NULL,
-            embedding TEXT NOT NULL,
-            UNIQUE (document_id, chunk_index),
-            FOREIGN KEY (document_id) REFERENCES documents(id)
-        )
-        """
-    )
-    connection.commit()
-
-
 def index_document_text(
     document_id: int,
     text: str,
@@ -45,8 +27,6 @@ def index_document_text(
     connection = connect(config)
 
     try:
-        ensure_chunks_table(connection)
-
         document = connection.execute(
             "SELECT id FROM documents WHERE id = ?",
             (document_id,),
@@ -111,8 +91,6 @@ def list_document_chunks(
     connection = connect(config)
 
     try:
-        ensure_chunks_table(connection)
-
         rows = connection.execute(
             """
             SELECT id, document_id, chunk_index, text, embedding

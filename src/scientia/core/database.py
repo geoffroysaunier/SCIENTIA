@@ -150,6 +150,33 @@ def _migration_7_conversations(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_8_ingestion(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ingestion_queue (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL UNIQUE,
+            status TEXT NOT NULL DEFAULT 'en_attente',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (document_id) REFERENCES documents(id)
+        )
+        """
+    )
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS document_chunks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            chunk_index INTEGER NOT NULL,
+            text TEXT NOT NULL,
+            embedding TEXT NOT NULL,
+            UNIQUE (document_id, chunk_index),
+            FOREIGN KEY (document_id) REFERENCES documents(id)
+        )
+        """
+    )
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -158,6 +185,7 @@ MIGRATIONS: list[Migration] = [
     _migration_5_local_models,
     _migration_6_scientific_claims,
     _migration_7_conversations,
+    _migration_8_ingestion,
 ]
 
 

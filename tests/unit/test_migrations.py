@@ -133,3 +133,17 @@ def test_chat_tables_are_created_by_migration(tmp_path):
         assert {"conversations", "chat_messages"} <= tables
     finally:
         connection.close()
+
+
+def test_ingestion_tables_are_created_by_migration(tmp_path):
+    connection = connect(AppConfig(data_dir=tmp_path))
+    try:
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+        assert {"ingestion_queue", "document_chunks"} <= tables
+    finally:
+        connection.close()
