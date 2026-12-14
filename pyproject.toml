@@ -10,9 +10,25 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
 authors = [{ name = "Geoffroy Saunier" }]
+keywords = ["encyclopédie", "science", "local-first", "hors ligne", "citations", "RAG"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Natural Language :: French",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering",
+]
 dependencies = [
   "pypdf",
 ]
+
+[project.urls]
+Repository = "https://github.com/geoffroysaunier/SCIENTIA"
+Issues = "https://github.com/geoffroysaunier/SCIENTIA/issues"
 
 [project.optional-dependencies]
 dev = [

@@ -256,6 +256,7 @@ SCIENTIA/
 - [x] mypy
 - [x] Restauration de sauvegarde : contrôle d'intégrité et copie de sécurité `scientia-pre-restore-*.db` avant écrasement
 - [x] Installation depuis un wheel vérifiée le 14 décembre 2026 : 57 modules, commande `scientia` et `python -m scientia` fonctionnelles dans un environnement vierge
+- [x] Métadonnées du paquet : mots-clés, classifiers (sans classifier de licence, déprécié par la PEP 639) et URLs du dépôt et du suivi des problèmes
 
 ### En cours
 
