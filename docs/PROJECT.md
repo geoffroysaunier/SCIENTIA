@@ -16,6 +16,8 @@
 
 ---
 
+> **Principe directeur** : L'IA propose, l'humain valide. Aucune écriture automatique dans la base validée.
+
 ## Règle anti-duplication
 
 Avant toute nouvelle micro-tâche :
@@ -280,7 +282,7 @@ SCIENTIA/
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [ ] `guard_network` n'est appelée nulle part : l'utiliser avant tout futur accès réseau (recherche web contrôlée)
-- [ ] `pyproject.toml` : `readme = "README.md"` pointe vers un fichier absent (créer README.md)
+- [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [ ] `pyproject.toml` : `project.license` en table déprécié, passer à une expression SPDX avant février 2027 (et ajouter LICENSE)
 
 ---
