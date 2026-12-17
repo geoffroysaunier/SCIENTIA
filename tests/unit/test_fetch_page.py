@@ -1,0 +1,160 @@
+import io
+import urllib.request
+from email.message import Message
+from http.client import HTTPMessage
+
+import pytest
+
+from scientia.core.config import AppConfig
+from scientia.core.offline import NetworkDisabledError, OfflinePolicy
+from scientia.core.permissions import PermissionDenied, create_permissions
+from scientia.web.fetch import AllowedRedirectHandler, FetchRefusedError, fetch_page
+
+ALLOWED = ["who.int"]
+PERMS = create_permissions("web:fetch")
+URL = "https://www.who.int/page"
+
+
+class FakeResponse:
+    def __init__(
+        self,
+        body=b"<html>ok</html>",
+        content_type="text/html; charset=utf-8",
+        url=URL,
+    ):
+        self._body = io.BytesIO(body)
+        self._url = url
+        self.headers = Message()
+        self.headers["Content-Type"] = content_type
+
+    def geturl(self):
+        return self._url
+
+    def read(self, amt=-1):
+        return self._body.read(amt)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return None
+
+
+class FakeOpener:
+    def __init__(self, response=None):
+        self.response = response or FakeResponse()
+        self.calls = []
+
+    def open(self, fullurl, data=None, timeout=None):
+        self.calls.append((fullurl.full_url, timeout))
+        return self.response
+
+
+@pytest.fixture
+def online(tmp_path):
+    return (
+        OfflinePolicy(offline_only=False),
+        AppConfig(data_dir=tmp_path, offline_only=False),
+    )
+
+
+def test_fetch_page_returns_text(online):
+    policy, config = online
+    opener = FakeOpener()
+
+    page = fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+    assert page.text == "<html>ok</html>"
+    assert page.url == URL
+    assert page.final_url == URL
+    assert page.content_type == "text/html"
+    assert opener.calls == [(URL, 10.0)]
+
+
+def test_fetch_page_decodes_declared_charset(online):
+    policy, config = online
+    opener = FakeOpener(
+        FakeResponse("é".encode("latin-1"), "text/plain; charset=latin-1")
+    )
+
+    page = fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+    assert page.text == "é"
+
+
+def test_fetch_page_never_connects_in_offline_mode(tmp_path):
+    opener = FakeOpener()
+
+    with pytest.raises(NetworkDisabledError):
+        fetch_page(
+            URL,
+            ALLOWED,
+            PERMS,
+            OfflinePolicy(offline_only=True),
+            AppConfig(data_dir=tmp_path, offline_only=True),
+            opener=opener,
+        )
+
+    assert opener.calls == []
+
+
+def test_fetch_page_never_connects_without_permission(online):
+    policy, config = online
+    opener = FakeOpener()
+
+    with pytest.raises(PermissionDenied):
+        fetch_page(URL, ALLOWED, None, policy, config, opener=opener)
+
+    assert opener.calls == []
+
+
+def test_fetch_page_refuses_non_text_content(online):
+    policy, config = online
+    opener = FakeOpener(FakeResponse(b"%PDF", "application/pdf"))
+
+    with pytest.raises(FetchRefusedError):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_refuses_oversized_page(online):
+    policy, config = online
+    opener = FakeOpener(FakeResponse(b"x" * 20))
+
+    with pytest.raises(FetchRefusedError):
+        fetch_page(
+            URL, ALLOWED, PERMS, policy, config, opener=opener, max_bytes=10
+        )
+
+
+def test_fetch_page_refuses_final_url_outside_allowlist(online):
+    policy, config = online
+    opener = FakeOpener(FakeResponse(url="https://exemple.org/page"))
+
+    with pytest.raises(FetchRefusedError):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_redirect_handler_follows_allowed_domain():
+    handler = AllowedRedirectHandler(ALLOWED)
+    request = urllib.request.Request("https://who.int/a")
+
+    new_request = handler.redirect_request(
+        request, io.BytesIO(), 302, "Found", HTTPMessage(), "https://www.who.int/b"
+    )
+
+    assert new_request is not None
+    assert new_request.full_url == "https://www.who.int/b"
+
+
+@pytest.mark.parametrize(
+    "newurl",
+    ["https://exemple.org/b", "http://who.int/b"],
+)
+def test_redirect_handler_refuses_unsafe_target(newurl):
+    handler = AllowedRedirectHandler(ALLOWED)
+    request = urllib.request.Request("https://who.int/a")
+
+    with pytest.raises(FetchRefusedError):
+        handler.redirect_request(
+            request, io.BytesIO(), 302, "Found", HTTPMessage(), newurl
+        )
