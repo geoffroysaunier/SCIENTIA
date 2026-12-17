@@ -310,7 +310,7 @@ SCIENTIA/
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
-- [ ] Recherche web : `controlled_search.py` ne fait que construire l'URL (aucun accès réseau, non branché à la CLI) ; la future fonction qui ouvrira la connexion devra appeler `guard_network` avant, avec un test hors ligne
+- [ ] Recherche web : `controlled_search.py` ne fait que construire l'URL (aucun accès réseau, non branché à la CLI). La future fonction qui ouvrira la connexion devra, avant toute connexion, appeler `guard_network` et vérifier chaque URL avec `is_domain_allowed` (la liste blanche n'agit aujourd'hui que dans la requête DuckDuckGo via `site:`), avec des tests hors ligne
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
