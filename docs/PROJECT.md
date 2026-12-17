@@ -4,17 +4,17 @@
 >
 > **Principe directeur** : L'IA propose, l'humain valide. Aucune écriture automatique dans la base validée.
 
-**Date de mise à jour :** 2026-12-14  
-**Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours  
-**Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git  
-**Chemin :** `~/PROJECTS/SCIENTIA`  
-**Tests actuels :** 276 passed  
+**Date de mise à jour :** 2026-12-17
+**Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
+**Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
+**Chemin :** `~/PROJECTS/SCIENTIA`
+**Tests actuels :** 303 passed
 
-**Légende :**  
-- `[ ]` à faire  
-- `[~]` partiellement implémenté  
-- `[x]` implémenté et couvert par des tests  
-- `[!]` bloqué  
+**Légende :**
+- `[ ]` à faire
+- `[~]` partiellement implémenté
+- `[x]` implémenté et couvert par des tests
+- `[!]` bloqué
 
 ---
 
@@ -28,7 +28,7 @@ Avant toute nouvelle micro-tâche :
 4. Ne créer une fonction, une table ou un test que s’ils n’existent pas.
 5. Compléter ou corriger l’existant plutôt que recréer un module parallèle.
 
-`docs/PROJECT.md` est la source de vérité pour la feuille de route.  
+`docs/PROJECT.md` est la source de vérité pour la feuille de route.
 Le code et les tests sont la source de vérité pour les fonctionnalités réellement disponibles.
 
 ---
@@ -58,13 +58,32 @@ Le code et les tests sont la source de vérité pour les fonctionnalités réell
 - [x] `.gitignore`
 - [x] ruff
 - [x] mypy
-- [x] CI GitHub Actions
+- [x] CI GitHub Actions (Linux, Windows, macOS)
 
 ```bash
 cd ~/PROJECTS/SCIENTIA
 source .venv/bin/activate
 pytest -q
 ```
+
+---
+
+## Intégration continue (CI)
+
+La CI s'exécute avec GitHub Actions (`.github/workflows/ci.yml`). Chaque job lance Ruff, Mypy et Pytest.
+
+### Sans tag (usage courant)
+
+Un `git push` sur `master` ou une pull request lance seulement les tests Linux : Ubuntu avec Python 3.11 et 3.14. Cela garde un CI rapide et limite la consommation de minutes.
+
+### Avec tag (validation complète)
+
+Un tag de version `v*` lance la matrice complète : Ubuntu (3.11 et 3.14), Windows (3.14) et macOS (3.14). À faire à la fin d'un lot de travail ou avant une release, quand `master` est propre et poussé :
+
+    git tag v0.1.0
+    git push origin v0.1.0
+
+Le numéro de version est un exemple. Windows et macOS sont plus lents et consomment plus de minutes que Linux, ce qui explique cette limitation aux tags.
 
 ---
 
@@ -98,6 +117,8 @@ pytest -q
 
 ```text
 SCIENTIA/
+├── .github/workflows/
+│   └── ci.yml
 ├── docs/
 │   └── PROJECT.md
 ├── plugins/
@@ -122,6 +143,8 @@ SCIENTIA/
 │   ├── validation/
 │   └── web/
 ├── tests/unit/
+├── CONTRIBUTING.md
+├── LICENSE
 ├── pyproject.toml
 ├── README.md
 └── .gitignore
@@ -257,6 +280,9 @@ SCIENTIA/
 - [x] Restauration de sauvegarde : contrôle d'intégrité et copie de sécurité `scientia-pre-restore-*.db` avant écrasement
 - [x] Installation depuis un wheel vérifiée le 14 décembre 2026 : 57 modules, commande `scientia` et `python -m scientia` fonctionnelles dans un environnement vierge
 - [x] Métadonnées du paquet : mots-clés, classifiers (sans classifier de licence, déprécié par la PEP 639) et URLs du dépôt et du suivi des problèmes
+- [x] Répertoire de données par système : Linux `~/.local/share/scientia`, macOS `~/Library/Application Support/scientia`, Windows `%LOCALAPPDATA%\scientia`
+- [x] Tests isolés du profil réel : `HOME`, `USERPROFILE` et `LOCALAPPDATA` redirigés dans `tests/conftest.py`
+- [x] CI multiplateforme validée le 17 décembre 2026 : Ubuntu (3.11 et 3.14), Windows (3.14) et macOS (3.14), la matrice complète étant limitée aux tags `v*`
 
 ### En cours
 
@@ -269,7 +295,7 @@ SCIENTIA/
 ### À faire
 
 - [ ] Plugins
-- [ ] Qualité, portabilité et diffusion
+- [~] Qualité, portabilité et diffusion : portabilité Linux, Windows et macOS validée en CI ; diffusion (release, publication du paquet) à faire
 
 ### Dette technique
 
@@ -291,6 +317,8 @@ SCIENTIA/
 - [ ] Double licence : impossible sur le code externe sous DCO sans l'accord de chaque contributeur ; à trancher (CLA) avant d'accepter la première contribution si elle reste envisagée
 - [ ] Reconstruire `domains` pour que `created_at` ait un défaut `CURRENT_TIMESTAMP` (défaut actuel : chaîne vide)
 - [x] Migrer les tables créées à la demande (terminé ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`, `import_errors`, `document_versions`, `document_history`, colonne `indexing_status`) vers des migrations versionnées
+- [x] Portabilité Windows/macOS : répertoire de données par système, test d'isolation du profil corrigé (`test_default_config_never_uses_real_home` vérifie désormais `Path.home()` isolé), CI verte sur les 3 systèmes
+- [ ] Durée des jobs Windows : pytest et mypy prennent environ 2 minutes chacun, cause à investiguer
 
 ---
 
@@ -418,3 +446,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
+À définir. Pistes ouvertes : appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
