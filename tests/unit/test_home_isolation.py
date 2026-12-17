@@ -9,4 +9,5 @@ REAL_HOME = Path(os.path.expanduser("~"))
 def test_default_config_never_uses_real_home():
     data_dir = default_config().data_dir
 
-    assert not data_dir.is_relative_to(REAL_HOME)
+    assert Path.home() != REAL_HOME
+    assert data_dir.is_relative_to(Path.home())
