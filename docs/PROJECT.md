@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 315 passed
+**Tests actuels :** 324 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -108,7 +108,7 @@ Le numéro de version est un exemple. Windows et macOS sont plus lents et consom
 | `security` | `paths.py` | Validation de chemins et prévention de traversée | `[x]` |
 | `taxonomy` | `classification.py`, `domains.py`, `tags.py`, `tree.py` | Domaines, tags, classification, historique, arborescence | `[x]` |
 | `validation` | `claims.py` | Affirmations et fiabilité scientifique | `[~]` |
-| `web` | `controlled_search.py` | Construction d'une URL de recherche limitée aux domaines autorisés, avec contrôle de permission ; pas d'accès réseau | `[~]` |
+| `web` | `controlled_search.py`, `fetch.py` | Construction d'une URL de recherche limitée aux domaines autorisés ; validation d'une requête de récupération (permission `web:fetch`, https, domaine autorisé, mode hors ligne) ; pas d'accès réseau | `[~]` |
 | `plugins` | — | Extensions | `[ ]` |
 
 ---
@@ -283,6 +283,7 @@ SCIENTIA/
 - [x] Répertoire de données par système : Linux `~/.local/share/scientia`, macOS `~/Library/Application Support/scientia`, Windows `%LOCALAPPDATA%\scientia`
 - [x] Tests isolés du profil réel : `HOME`, `USERPROFILE` et `LOCALAPPDATA` redirigés dans `tests/conftest.py`
 - [x] CI multiplateforme validée le 17 décembre 2026 : Ubuntu (3.11 et 3.14), Windows (3.14) et macOS (3.14), la matrice complète étant limitée aux tags `v*`
+- [x] Validation d'une requête de récupération web : permission `web:fetch`, https uniquement, identifiants refusés, domaine autorisé, mode hors ligne
 
 ### En cours
 
@@ -310,7 +311,7 @@ SCIENTIA/
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
-- [ ] Recherche web : `controlled_search.py` ne fait que construire l'URL (aucun accès réseau, non branché à la CLI). La future fonction qui ouvrira la connexion devra, avant toute connexion, appeler `guard_network` et vérifier chaque URL avec `is_domain_allowed` (la liste blanche n'agit aujourd'hui que dans la requête DuckDuckGo via `site:`), avec des tests hors ligne
+- [ ] Récupération de pages web : la validation est faite (`web/fetch.py`, `validate_fetch_request`) ; reste la connexion elle-même, avec revérification du domaine à chaque redirection, limites de taille et de délai, types de contenu texte uniquement, tests hors réseau
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
@@ -318,7 +319,7 @@ SCIENTIA/
 - [ ] Reconstruire `domains` pour que `created_at` ait un défaut `CURRENT_TIMESTAMP` (défaut actuel : chaîne vide)
 - [x] Migrer les tables créées à la demande (terminé ; faits : `tags`, `projects`, `audit_events`, `local_models`, `scientific_claims`, `conversations`, `ingestion_queue`, `document_chunks`, `import_errors`, `document_versions`, `document_history`, colonne `indexing_status`) vers des migrations versionnées
 - [x] Portabilité Windows/macOS : répertoire de données par système, test d'isolation du profil corrigé (`test_default_config_never_uses_real_home` vérifie désormais `Path.home()` isolé), CI verte sur les 3 systèmes
-- [ ] Durée des jobs Windows : pytest et mypy prennent environ 2 minutes chacun, cause à investiguer
+- [ ] Durée de pytest sous Windows : 104 s pour 303 tests (Linux : environ 3 s) ; mypy et l'installation sont normaux. Mesurer avec `--durations=15` ; piste : dossier temporaire sur `C:` ou fsync SQLite
 
 ---
 
