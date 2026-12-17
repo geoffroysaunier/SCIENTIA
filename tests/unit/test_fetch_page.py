@@ -1,14 +1,19 @@
 import io
 import urllib.request
 from email.message import Message
-from http.client import HTTPMessage
+from http.client import HTTPMessage, IncompleteRead
 
 import pytest
 
 from scientia.core.config import AppConfig
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.web.fetch import AllowedRedirectHandler, FetchRefusedError, fetch_page
+from scientia.web.fetch import (
+    AllowedRedirectHandler,
+    FetchFailedError,
+    FetchRefusedError,
+    fetch_page,
+)
 
 ALLOWED = ["who.int"]
 PERMS = create_permissions("web:fetch")
@@ -158,3 +163,66 @@ def test_redirect_handler_refuses_unsafe_target(newurl):
         handler.redirect_request(
             request, io.BytesIO(), 302, "Found", HTTPMessage(), newurl
         )
+
+class FailingOpener:
+    def __init__(self, error):
+        self.error = error
+
+    def open(self, fullurl, data=None, timeout=None):
+        raise self.error
+
+
+def _http_error(code):
+    return urllib.error.HTTPError(URL, code, "erreur", Message(), None)
+
+
+@pytest.mark.parametrize("code", [404, 500])
+def test_fetch_page_wraps_http_error(online, code):
+    policy, config = online
+    opener = FailingOpener(_http_error(code))
+
+    with pytest.raises(FetchFailedError, match=str(code)):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_wraps_timeout(online):
+    policy, config = online
+    opener = FailingOpener(TimeoutError("timed out"))
+
+    with pytest.raises(FetchFailedError, match="Délai dépassé"):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_wraps_network_error(online):
+    policy, config = online
+    opener = FailingOpener(urllib.error.URLError("hôte introuvable"))
+
+    with pytest.raises(FetchFailedError, match="Échec de la connexion"):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_wraps_interrupted_read(online):
+    policy, config = online
+    opener = FailingOpener(IncompleteRead(b"abc"))
+
+    with pytest.raises(FetchFailedError):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_keeps_original_cause(online):
+    policy, config = online
+    original = TimeoutError("timed out")
+    opener = FailingOpener(original)
+
+    with pytest.raises(FetchFailedError) as excinfo:
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+    assert excinfo.value.__cause__ is original
+
+
+def test_fetch_page_refusals_are_not_wrapped(online):
+    policy, config = online
+    opener = FakeOpener(FakeResponse(content_type="application/pdf"))
+
+    with pytest.raises(FetchRefusedError):
+        fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)

@@ -1,6 +1,7 @@
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from http.client import HTTPMessage
+from http.client import HTTPException, HTTPMessage
 from typing import IO, Any, Protocol
 from urllib.parse import urlparse
 
@@ -20,6 +21,8 @@ USER_AGENT = "SCIENTIA (outil de recherche local)"
 class FetchRefusedError(ValueError):
     pass
 
+class FetchFailedError(RuntimeError):
+    """La connexion a échoué : erreur HTTP, réseau ou délai dépassé."""
 
 @dataclass(frozen=True)
 class FetchRequest:
@@ -114,21 +117,30 @@ def fetch_page(
         },
     )
 
-    with opener.open(http_request, timeout=timeout) as response:
-        final_url = response.geturl()
-        _check_url(final_url, allowed_domains)
+    try:
+        with opener.open(http_request, timeout=timeout) as response:
+            final_url = response.geturl()
+            _check_url(final_url, allowed_domains)
 
-        content_type = response.headers.get_content_type()
-        if content_type not in ALLOWED_CONTENT_TYPES:
-            raise FetchRefusedError(
-                f"Type de contenu refusé : {content_type}"
-            )
+            content_type = response.headers.get_content_type()
+            if content_type not in ALLOWED_CONTENT_TYPES:
+                raise FetchRefusedError(
+                    f"Type de contenu refusé : {content_type}"
+                )
 
-        raw = response.read(max_bytes + 1)
-        if len(raw) > max_bytes:
-            raise FetchRefusedError("Page trop volumineuse")
+            raw = response.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                raise FetchRefusedError("Page trop volumineuse")
 
-        charset = response.headers.get_content_charset() or "utf-8"
+            charset = response.headers.get_content_charset() or "utf-8"
+    except urllib.error.HTTPError as exc:
+        raise FetchFailedError(
+            f"Le serveur a répondu avec le code {exc.code}"
+        ) from exc
+    except TimeoutError as exc:
+        raise FetchFailedError("Délai dépassé") from exc
+    except (OSError, HTTPException) as exc:
+        raise FetchFailedError(f"Échec de la connexion : {exc}") from exc
 
     try:
         text = raw.decode(charset, errors="replace")
