@@ -108,7 +108,7 @@ Le numéro de version est un exemple. Windows et macOS sont plus lents et consom
 | `security` | `paths.py` | Validation de chemins et prévention de traversée | `[x]` |
 | `taxonomy` | `classification.py`, `domains.py`, `tags.py`, `tree.py` | Domaines, tags, classification, historique, arborescence | `[x]` |
 | `validation` | `claims.py` | Affirmations et fiabilité scientifique | `[~]` |
-| `web` | `controlled_search.py` | Recherche web contrôlée par domaines autorisés | `[x]` |
+| `web` | `controlled_search.py` | Construction d'une URL de recherche limitée aux domaines autorisés, avec contrôle de permission ; pas d'accès réseau | `[~]` |
 | `plugins` | — | Extensions | `[ ]` |
 
 ---
@@ -310,7 +310,7 @@ SCIENTIA/
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
-- [ ] Recherche web contrôlée : appeler `guard_network` avant toute connexion réseau
+- [ ] Recherche web : `controlled_search.py` ne fait que construire l'URL (aucun accès réseau, non branché à la CLI) ; la future fonction qui ouvrira la connexion devra appeler `guard_network` avant, avec un test hors ligne
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
