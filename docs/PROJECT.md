@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 334 passed
+**Tests actuels :** 341 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -108,7 +108,7 @@ Le numéro de version est un exemple. Windows et macOS sont plus lents et consom
 | `security` | `paths.py` | Validation de chemins et prévention de traversée | `[x]` |
 | `taxonomy` | `classification.py`, `domains.py`, `tags.py`, `tree.py` | Domaines, tags, classification, historique, arborescence | `[x]` |
 | `validation` | `claims.py` | Affirmations et fiabilité scientifique | `[~]` |
-| `web` | `controlled_search.py`, `fetch.py` | Construction d'une URL de recherche limitée aux domaines autorisés ; récupération de pages (`fetch_page`) : permission `web:fetch`, https uniquement, domaine revérifié à chaque redirection, mode hors ligne, limites de taille et de délai, texte uniquement ; non branchée à la CLI | `[~]` |
+| `web` | `controlled_search.py`, `fetch.py` | Construction d'une URL de recherche limitée aux domaines autorisés ; récupération de pages (`fetch_page`) : permission `web:fetch`, https uniquement, domaine revérifié à chaque redirection, mode hors ligne, limites de taille et de délai, texte uniquement, échecs HTTP, réseau et délai regroupés dans `FetchFailedError` ; non branchée à la CLI | `[~]` |
 | `plugins` | — | Extensions | `[ ]` |
 
 ---
@@ -312,7 +312,7 @@ SCIENTIA/
 - [x] Vérifier le premier run GitHub Actions — compte déverrouillé par le support GitHub (coupon expiré) ; CI verte sur 3.11 et 3.14 le 14 décembre 2026 avec `checkout@v7` et `setup-python@v7` (Node 24)
 - [x] Script local de contrôle `scripts/check.sh` (ruff, mypy, pytest)
 - [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
-- [ ] Récupération de pages web : `fetch_page` est implémentée et testée hors réseau (ouvreur injectable) ; reste à gérer les erreurs HTTP et réseau (404, délai dépassé) avec une exception dédiée, puis à ajouter la commande CLI. La connexion réelle via `build_opener` n'est pas couverte par les tests automatiques
+- [ ] Récupération de pages web : reste à ajouter la commande CLI ; la connexion réelle via `build_opener` n'est pas couverte par les tests automatiques
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
