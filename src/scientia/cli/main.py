@@ -1,4 +1,5 @@
 import argparse
+import sys
 from pathlib import Path
 
 from scientia.backup.backup import (
@@ -23,8 +24,9 @@ from scientia.citations.citations import (
     list_citations,
     update_citation,
 )
-from scientia.core.config import AppConfig
-from scientia.core.permissions import create_permissions
+from scientia.core.config import AppConfig, default_data_dir
+from scientia.core.offline import NetworkDisabledError, OfflinePolicy
+from scientia.core.permissions import PermissionDenied, create_permissions
 from scientia.library.documents import (
     add_document_version,
     archive_document,
@@ -49,6 +51,13 @@ from scientia.taxonomy.domains import (
 from scientia.taxonomy.tree import (
     build_domain_tree,
     flatten_domain_tree,
+)
+from scientia.web.fetch import (
+    DEFAULT_MAX_BYTES,
+    DEFAULT_TIMEOUT,
+    FetchFailedError,
+    FetchRefusedError,
+    fetch_page,
 )
 
 SCIENTIA_VERSION = "0.1.0"
@@ -550,8 +559,79 @@ def build_parser() -> argparse.ArgumentParser:
         help="Identifiant du domaine cible",
     )
 
+    web_parser = subparsers.add_parser(
+        "web",
+        help="Accès web contrôlé",
+    )
+    web_subparsers = web_parser.add_subparsers(dest="web_command")
+
+    fetch_parser = web_subparsers.add_parser(
+        "fetch",
+        help="Récupérer le texte d'une page web autorisée",
+    )
+    fetch_parser.add_argument("url", help="URL https de la page")
+    fetch_parser.add_argument(
+        "--allow-domain",
+        dest="allow_domains",
+        action="append",
+        required=True,
+        metavar="DOMAINE",
+        help="Domaine autorisé (option répétable, obligatoire)",
+    )
+    fetch_parser.add_argument(
+        "--online",
+        action="store_true",
+        help="Autoriser l'accès réseau pour cet appel",
+    )
+    fetch_parser.add_argument(
+        "--max-bytes",
+        type=int,
+        default=DEFAULT_MAX_BYTES,
+        help="Taille maximale de la page en octets",
+    )
+    fetch_parser.add_argument(
+        "--timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT,
+        help="Délai maximal en secondes",
+    )
+
     return parser
 
+def requests_online(argv: list[str] | None = None) -> bool:
+    args = build_parser().parse_args(argv)
+    return args.command == "web" and bool(getattr(args, "online", False))
+
+
+def _run_web_fetch(args: argparse.Namespace) -> int:
+    online = args.online
+    data_dir = args.data_dir or default_data_dir()
+    try:
+        page = fetch_page(
+            args.url,
+            args.allow_domains,
+            create_permissions("web:fetch"),
+            OfflinePolicy(offline_only=not online),
+            AppConfig(data_dir=data_dir, offline_only=not online),
+            max_bytes=args.max_bytes,
+            timeout=args.timeout,
+        )
+    except (
+        PermissionDenied,
+        NetworkDisabledError,
+        FetchRefusedError,
+        FetchFailedError,
+    ) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        f"URL finale : {page.final_url} | type : {page.content_type} "
+        f"| {len(page.text)} caractères",
+        file=sys.stderr,
+    )
+    print(page.text)
+    return 0
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
@@ -562,6 +642,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.data_dir is not None
         else None
     )
+
+    if args.command == "web":
+        if args.web_command == "fetch":
+            return _run_web_fetch(args)
+        parser.parse_args(["web", "--help"])
 
     if args.command == "chat":
         if args.chat_command == "create":
