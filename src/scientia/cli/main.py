@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 from scientia.acquisition.candidates import (
+    STATUSES,
+    list_candidates,
     mark_library_matches,
     save_candidates,
 )
@@ -574,6 +576,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     web_subparsers = web_parser.add_subparsers(dest="web_command")
 
+    acquire_parser = subparsers.add_parser(
+        "acquire",
+        help="Gérer la liste de suggestions d'acquisition",
+    )
+    acquire_subparsers = acquire_parser.add_subparsers(dest="acquire_command")
+
+    acquire_list_parser = acquire_subparsers.add_parser(
+        "list",
+        help="Lister les suggestions enregistrées",
+    )
+    acquire_list_parser.add_argument(
+        "--status",
+        choices=STATUSES,
+        default=None,
+        help="Filtrer par statut",
+    )
+
     fetch_parser = web_subparsers.add_parser(
         "fetch",
         help="Récupérer le texte d'une page web autorisée",
@@ -757,6 +776,32 @@ def _run_web_find(args: argparse.Namespace) -> int:
             print(f"{matched} déjà en bibliothèque")
     return 0
 
+def _run_acquire_list(args: argparse.Namespace) -> int:
+    data_dir = args.data_dir or default_data_dir()
+    items = list_candidates(args.status, AppConfig(data_dir=data_dir))
+
+    if not items:
+        print("Aucune suggestion", file=sys.stderr)
+        return 0
+
+    for item in items:
+        print(
+            f"{item.id}. [{item.status}] {item.title} "
+            f"({item.year or 's.d.'}) - {item.authors or 'auteurs inconnus'}"
+        )
+        print(
+            f"   {item.work_type} | {item.citations} citations"
+            f" | accès : {item.oa_status or 'inconnu'}"
+            f" | licence : {item.license or 'non précisée'}"
+            f" | version : {item.version or 'inconnue'}"
+        )
+        print(f"   DOI : {item.doi or '-'}")
+        if item.pdf_url:
+            print(f"   PDF : {item.pdf_url}")
+        else:
+            print(f"   Page : {item.landing_url or 'aucun lien'} (pas de PDF direct)")
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -766,6 +811,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.data_dir is not None
         else None
     )
+
+    if args.command == "acquire":
+        if args.acquire_command == "list":
+            return _run_acquire_list(args)
+        parser.parse_args(["acquire", "--help"])
 
     if args.command == "web":
         if args.web_command == "fetch":
