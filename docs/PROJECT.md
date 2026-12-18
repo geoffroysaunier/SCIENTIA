@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 376 passed
+**Tests actuels :** 384 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -162,7 +162,7 @@ SCIENTIA/
 - [x] Mode hors ligne strict
 - [x] Conversations et messages
 - [x] Brique 1 validée fonctionnellement
-- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
+- [x] Migrations versionnées : `PRAGMA user_version`, 13 migrations dans `core/database.py`
 - [ ] Statuts de validation
 - [ ] Export complet de la base
 
@@ -273,7 +273,7 @@ SCIENTIA/
 - [x] Ajout d'une version de document depuis la CLI
 - [x] Import d'un répertoire depuis la CLI
 - [x] Liste des erreurs d'import depuis la CLI
-- [x] Migrations versionnées : `PRAGMA user_version`, 12 migrations dans `core/database.py`
+- [x] Migrations versionnées : `PRAGMA user_version`, 13 migrations dans `core/database.py`
 - [x] CI GitHub Actions
 - [x] ruff
 - [x] mypy
@@ -289,6 +289,7 @@ SCIENTIA/
 - [x] Acquisition 1 : client OpenAlex (`web/openalex.py`) : recherche par titre, résumé et mots-clés (`search.title_abstract_keywords`), tri par citations, filtre accès ouvert, clé facultative `OPENALEX_API_KEY` en en-tête Bearer ; `fetch_page` généralisée (types de contenu, en-têtes) ; test réel validé le 18 décembre 2026 sur « coral reef bleaching »
 - [x] Acquisition 3a : `scientia web find SUJET [--type article|book] [--limit N] [--include-closed] --online` (lecture seule) : titre, auteurs, citations, statut d'accès, licence, version, DOI, lien PDF ; champ `version` et propriété `pdf_host` ; test réel validé le 18 décembre 2026
 - [x] Acquisition 3b : `web find` affiche la page d'atterrissage quand le PDF manque, accepte `--sort citations|relevance` et signale les auteurs tronqués (`et al.`) ; test réel validé le 18 décembre 2026
+- [x] Acquisition 2a : migration 13 et module `acquisition/candidates.py` (table `acquisition_candidates`) : normalisation des titres et des DOI, enregistrement sans doublons (identifiant OpenAlex, DOI, titre normalisé et année), liste filtrable par statut ; permission `acquisition:suggest`
 
 ### En cours
 
@@ -300,7 +301,7 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Acquisition 2 : migration et module `acquisition_candidates` (suggestions, statuts, détection des doublons avec la bibliothèque)
+- [ ] Acquisition 2b : option `--save` de `web find`, commande de liste des suggestions et détection des manquants dans la bibliothèque (par titre normalisé)
 - [ ] Acquisition 3 : commande `scientia acquire suggest SUJET --online` (liste classée : déjà présent, ouvert disponible, à acquérir)
 - [ ] Acquisition 4 : commande `scientia acquire list` et `scientia acquire missing` (consultation hors ligne de la liste)
 - [ ] Acquisition 5 : téléchargement binaire sécurisé (liste de domaines, redirections revérifiées, limites de taille, signature `%PDF`, SHA-256, origine et licence enregistrées)
@@ -329,6 +330,7 @@ SCIENTIA/
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [ ] Acquisition : les liens PDF pointent vers des hôtes très variés (dépôts universitaires, éditeurs) ; chaque téléchargement doit approuver explicitement son hôte (`--allow-domain`)
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
+- [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : un lien PDF « green » n'est pas toujours le texte intégral (simple table des matières pour un livre Cambridge lors du test) ; au téléchargement, enregistrer taille et nombre de pages et signaler les PDF trop courts
 - [ ] `web find` : certains liens PDF sont en `http://` et seront refusés par la règle HTTPS ; les signaler à l'affichage
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -491,4 +493,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition 2 : table des suggestions et détection des manquants dans la bibliothèque.
+Acquisition 2b : enregistrer les résultats de `web find` et détecter les manquants dans la bibliothèque.
