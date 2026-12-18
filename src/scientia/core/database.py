@@ -240,6 +240,40 @@ def _migration_12_domains_created_at(connection: sqlite3.Connection) -> None:
             "ALTER TABLE domains ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"
         )
 
+def _migration_13_acquisition_candidates(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS acquisition_candidates (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            openalex_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            title_normalized TEXT NOT NULL,
+            authors TEXT NOT NULL DEFAULT '',
+            year INTEGER,
+            work_type TEXT NOT NULL,
+            doi TEXT,
+            source TEXT NOT NULL DEFAULT 'openalex',
+            citations INTEGER NOT NULL DEFAULT 0,
+            oa_status TEXT,
+            license TEXT,
+            version TEXT,
+            pdf_url TEXT,
+            landing_url TEXT,
+            domain TEXT,
+            status TEXT NOT NULL DEFAULT 'suggéré',
+            note TEXT NOT NULL DEFAULT '',
+            suggested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_acquisition_candidates_doi "
+        "ON acquisition_candidates(doi)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_acquisition_candidates_title "
+        "ON acquisition_candidates(title_normalized, year)"
+    )
 
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
@@ -254,6 +288,7 @@ MIGRATIONS: list[Migration] = [
     _migration_10_document_history,
     _migration_11_indexing_status,
     _migration_12_domains_created_at,
+    _migration_13_acquisition_candidates,
 ]
 
 
