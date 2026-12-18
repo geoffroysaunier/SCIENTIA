@@ -715,7 +715,10 @@ def _run_web_find(args: argparse.Namespace) -> int:
             f" | version : {item.version or 'inconnue'}"
         )
         print(f"   DOI : {item.doi or '-'}")
-        print(f"   PDF : {item.pdf_url or 'aucun lien direct'}")
+        if item.pdf_url:
+            print(f"   PDF : {item.pdf_url}")
+        else:
+            print(f"   Page : {item.landing_url or 'aucun lien'} (pas de PDF direct)")
     return 0
 
 def main(argv: list[str] | None = None) -> int:

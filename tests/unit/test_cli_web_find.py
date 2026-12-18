@@ -32,7 +32,7 @@ def test_web_find_prints_candidates(tmp_path, monkeypatch, capsys):
     assert "Engineering a Safer World (2012) - Nancy Leveson" in out
     assert "3024 citations" in out
     assert "cc-by-nc-nd" in out
-    assert "aucun lien direct" in out
+    assert "Page : https://doi.org/10.1/x (pas de PDF direct)" in out
 
 
 def test_web_find_passes_options(tmp_path, monkeypatch):
@@ -90,3 +90,22 @@ def test_web_find_is_offline_by_default(tmp_path, capsys):
 def test_requests_online_for_web_find():
     assert requests_online(["web", "find", "x", "--online"]) is True
     assert requests_online(["web", "find", "x"]) is False
+
+def test_web_find_prints_pdf_link_when_available(tmp_path, monkeypatch, capsys):
+    candidate = _candidate(pdf_url="https://example.org/a.pdf")
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [candidate])
+
+    main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
+
+    out = capsys.readouterr().out
+    assert "PDF : https://example.org/a.pdf" in out
+    assert "Page :" not in out
+
+
+def test_web_find_reports_missing_links(tmp_path, monkeypatch, capsys):
+    candidate = _candidate(landing_url=None)
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [candidate])
+
+    main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
+
+    assert "Page : aucun lien (pas de PDF direct)" in capsys.readouterr().out
