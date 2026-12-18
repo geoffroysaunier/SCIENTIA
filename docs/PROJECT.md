@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 394 passed
+**Tests actuels :** 401 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -291,6 +291,7 @@ SCIENTIA/
 - [x] Acquisition 3b : `web find` affiche la page d'atterrissage quand le PDF manque, accepte `--sort citations|relevance` et signale les auteurs tronqués (`et al.`) ; test réel validé le 18 décembre 2026
 - [x] Acquisition 2a : migration 13 et module `acquisition/candidates.py` (table `acquisition_candidates`) : normalisation des titres et des DOI, enregistrement sans doublons (identifiant OpenAlex, DOI, titre normalisé et année), liste filtrable par statut ; permission `acquisition:suggest`
 - [x] Acquisition 2b : `web find --save` (enregistrement sans doublons et détection des titres déjà en bibliothèque), `scientia acquire list [--status STATUT]` ; test réel validé le 18 décembre 2026
+- [x] Acquisition 3 et 4 : `web find --save` remplace `acquire suggest` ; classement automatique à l'enregistrement (`ouvert disponible` si lien PDF HTTPS, sinon `à acquérir` ; un lien présent ne garantit pas le texte intégral) ; `scientia acquire missing` (consultation hors ligne) ; test réel validé le 18 décembre 2026
 
 ### En cours
 
@@ -302,8 +303,6 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Acquisition 3 : commande `scientia acquire suggest SUJET --online` (liste classée : déjà présent, ouvert disponible, à acquérir)
-- [ ] Acquisition 4 : commande `scientia acquire list` et `scientia acquire missing` (consultation hors ligne de la liste)
 - [ ] Acquisition 5 : téléchargement binaire sécurisé (liste de domaines, redirections revérifiées, limites de taille, signature `%PDF`, SHA-256, origine et licence enregistrées)
 - [ ] Acquisition 6 : ajout automatique à la salle d'attente (`queue.py`) avec traçabilité de la source
 - [ ] Acquisition 7 : extraction de texte EPUB (l'extracteur actuel ne gère que les PDF)
@@ -493,4 +492,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition 4 : télécharger un candidat vers la salle d'attente (hôte approuvé, contrôle de taille et de pages).
+Acquisition 5 : téléchargement binaire sécurisé d'un candidat (hôte approuvé, taille, signature `%PDF`, SHA-256).
