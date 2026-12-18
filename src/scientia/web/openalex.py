@@ -1,7 +1,7 @@
 import json
 import os
 from dataclasses import dataclass
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from scientia.core.config import AppConfig
 from scientia.core.offline import OfflinePolicy
@@ -35,9 +35,13 @@ class Candidate:
     citations: int
     oa_status: str | None
     license: str | None
+    version: str | None
     pdf_url: str | None
     landing_url: str | None
 
+    @property
+    def pdf_host(self) -> str | None:
+        return urlparse(self.pdf_url).hostname if self.pdf_url else None
 
 def _text(value: object) -> str | None:
     return value if isinstance(value, str) and value else None
@@ -92,6 +96,7 @@ def parse_work(raw: dict) -> Candidate:
         citations=citations if isinstance(citations, int) else 0,
         oa_status=_text(access.get("oa_status")),
         license=_text(location.get("license")),
+        version=_text(location.get("version")),
         pdf_url=_text(location.get("pdf_url")),
         landing_url=_text(location.get("landing_page_url"))
         or _text(access.get("oa_url")),

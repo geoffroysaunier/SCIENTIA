@@ -179,3 +179,18 @@ def test_search_works_never_connects_in_offline_mode(tmp_path):
         )
 
     assert opener.requests == []
+
+def test_parse_work_exposes_version_and_pdf_host():
+    raw = {
+        **BOOK,
+        "best_oa_location": {
+            "pdf_url": "https://eprints.lancs.ac.uk/a.pdf",
+            "version": "acceptedVersion",
+        },
+    }
+
+    candidate = parse_work(raw)
+
+    assert candidate.version == "acceptedVersion"
+    assert candidate.pdf_host == "eprints.lancs.ac.uk"
+    assert parse_work(BOOK).pdf_host is None

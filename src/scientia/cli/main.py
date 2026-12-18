@@ -60,6 +60,10 @@ from scientia.web.fetch import (
     FetchRefusedError,
     fetch_page,
 )
+from scientia.web.openalex import (
+    OpenAlexError,
+    search_works,
+)
 
 SCIENTIA_VERSION = "0.1.0"
 
@@ -597,6 +601,34 @@ def build_parser() -> argparse.ArgumentParser:
         help="Délai maximal en secondes",
     )
 
+    find_parser = web_subparsers.add_parser(
+        "find",
+        help="Chercher les ouvrages et articles de référence sur un sujet",
+    )
+    find_parser.add_argument("query", help="Sujet de la recherche")
+    find_parser.add_argument(
+        "--type",
+        choices=["article", "book"],
+        default=None,
+        help="Limiter à un type de document",
+    )
+    find_parser.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+        help="Nombre de résultats (1 à 25)",
+    )
+    find_parser.add_argument(
+        "--include-closed",
+        action="store_true",
+        help="Inclure les documents sans version en libre accès",
+    )
+    find_parser.add_argument(
+        "--online",
+        action="store_true",
+        help="Autoriser l'accès réseau pour cet appel",
+    )
+
     return parser
 
 def requests_online(argv: list[str] | None = None) -> bool:
@@ -646,6 +678,46 @@ def _run_web_fetch(args: argparse.Namespace) -> int:
         _silence_stdout()
     return 0
 
+def _run_web_find(args: argparse.Namespace) -> int:
+    online = args.online
+    data_dir = args.data_dir or default_data_dir()
+    try:
+        found = search_works(
+            args.query,
+            create_permissions("web:fetch"),
+            OfflinePolicy(offline_only=not online),
+            AppConfig(data_dir=data_dir, offline_only=not online),
+            work_type=args.type,
+            open_access_only=not args.include_closed,
+            limit=args.limit,
+        )
+    except (
+        PermissionDenied,
+        NetworkDisabledError,
+        FetchRefusedError,
+        FetchFailedError,
+        OpenAlexError,
+    ) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    if not found:
+        print("Aucun résultat", file=sys.stderr)
+        return 0
+
+    for index, item in enumerate(found, start=1):
+        authors = ", ".join(item.authors) or "auteurs inconnus"
+        print(f"{index}. {item.title} ({item.year or 's.d.'}) - {authors}")
+        print(
+            f"   {item.work_type} | {item.citations} citations"
+            f" | accès : {item.oa_status or 'inconnu'}"
+            f" | licence : {item.license or 'non précisée'}"
+            f" | version : {item.version or 'inconnue'}"
+        )
+        print(f"   DOI : {item.doi or '-'}")
+        print(f"   PDF : {item.pdf_url or 'aucun lien direct'}")
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -659,6 +731,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "web":
         if args.web_command == "fetch":
             return _run_web_fetch(args)
+        if args.web_command == "find":
+            return _run_web_find(args)
         parser.parse_args(["web", "--help"])
 
     if args.command == "chat":

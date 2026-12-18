@@ -1,0 +1,92 @@
+from scientia.cli import main as cli
+from scientia.cli.main import main, requests_online
+from scientia.web.openalex import Candidate, OpenAlexError
+
+
+def _candidate(**overrides):
+    values = {
+        "openalex_id": "https://openalex.org/W1",
+        "title": "Engineering a Safer World",
+        "authors": ("Nancy Leveson",),
+        "year": 2012,
+        "work_type": "book",
+        "doi": "https://doi.org/10.1/x",
+        "citations": 3024,
+        "oa_status": "hybrid",
+        "license": "cc-by-nc-nd",
+        "version": "publishedVersion",
+        "pdf_url": None,
+        "landing_url": "https://doi.org/10.1/x",
+    }
+    values.update(overrides)
+    return Candidate(**values)
+
+
+def test_web_find_prints_candidates(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [_candidate()])
+
+    code = main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
+
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "Engineering a Safer World (2012) - Nancy Leveson" in out
+    assert "3024 citations" in out
+    assert "cc-by-nc-nd" in out
+    assert "aucun lien direct" in out
+
+
+def test_web_find_passes_options(tmp_path, monkeypatch):
+    seen = {}
+
+    def fake(query, *args, **kwargs):
+        seen["query"] = query
+        seen.update(kwargs)
+        return []
+
+    monkeypatch.setattr(cli, "search_works", fake)
+
+    main(
+        [
+            "--data-dir", str(tmp_path),
+            "web", "find", "safety", "--online",
+            "--type", "book", "--limit", "3", "--include-closed",
+        ]
+    )
+
+    assert seen["query"] == "safety"
+    assert seen["work_type"] == "book"
+    assert seen["limit"] == 3
+    assert seen["open_access_only"] is False
+
+
+def test_web_find_reports_no_result(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [])
+
+    code = main(["--data-dir", str(tmp_path), "web", "find", "x", "--online"])
+
+    assert code == 0
+    assert "Aucun résultat" in capsys.readouterr().err
+
+
+def test_web_find_reports_errors(tmp_path, monkeypatch, capsys):
+    def failing(*args, **kwargs):
+        raise OpenAlexError("Réponse OpenAlex illisible")
+
+    monkeypatch.setattr(cli, "search_works", failing)
+
+    code = main(["--data-dir", str(tmp_path), "web", "find", "x", "--online"])
+
+    assert code == 1
+    assert "illisible" in capsys.readouterr().err
+
+
+def test_web_find_is_offline_by_default(tmp_path, capsys):
+    code = main(["--data-dir", str(tmp_path), "web", "find", "x"])
+
+    assert code == 1
+    assert capsys.readouterr().err.startswith("Erreur")
+
+
+def test_requests_online_for_web_find():
+    assert requests_online(["web", "find", "x", "--online"]) is True
+    assert requests_online(["web", "find", "x"]) is False
