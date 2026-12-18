@@ -231,3 +231,15 @@ def list_missing(config=None) -> list[StoredCandidate]:
         connection.close()
 
     return [StoredCandidate(*row) for row in rows]
+
+def get_candidate(candidate_id: int, config=None) -> StoredCandidate | None:
+    connection = connect(config)
+
+    try:
+        row = connection.execute(
+            _SELECT + " WHERE id = ?", (candidate_id,)
+        ).fetchone()
+    finally:
+        connection.close()
+
+    return StoredCandidate(*row) if row else None

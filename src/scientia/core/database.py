@@ -275,6 +275,26 @@ def _migration_13_acquisition_candidates(connection: sqlite3.Connection) -> None
         "ON acquisition_candidates(title_normalized, year)"
     )
 
+def _migration_14_acquisition_downloads(connection: sqlite3.Connection) -> None:
+    columns = {
+        row[1]
+        for row in connection.execute(
+            "PRAGMA table_info(acquisition_candidates)"
+        ).fetchall()
+    }
+
+    for name, definition in (
+        ("local_path", "TEXT"),
+        ("sha256", "TEXT"),
+        ("size_bytes", "INTEGER"),
+        ("page_count", "INTEGER"),
+        ("downloaded_at", "TEXT"),
+    ):
+        if name not in columns:
+            connection.execute(
+                f"ALTER TABLE acquisition_candidates ADD COLUMN {name} {definition}"
+            )
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -289,6 +309,7 @@ MIGRATIONS: list[Migration] = [
     _migration_11_indexing_status,
     _migration_12_domains_created_at,
     _migration_13_acquisition_candidates,
+    _migration_14_acquisition_downloads
 ]
 
 

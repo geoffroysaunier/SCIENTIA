@@ -36,7 +36,7 @@ class FetchedPage:
     final_url: str
     content_type: str
     text: str
-
+    content: bytes = b""
 
 class Opener(Protocol):
     def open(self, fullurl: Any, data: Any = None, timeout: float = ...) -> Any: ...
@@ -156,4 +156,5 @@ def fetch_page(
         final_url=final_url,
         content_type=content_type,
         text=text,
+        content=raw,
     )
