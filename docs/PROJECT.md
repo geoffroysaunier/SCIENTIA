@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 369 passed
+**Tests actuels :** 376 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -288,6 +288,7 @@ SCIENTIA/
 - [x] Commande `scientia web fetch URL --allow-domain DOMAINE [--online]` : hors ligne par défaut, réseau seulement avec `--online`, domaines explicites obligatoires, erreurs en message court avec code de sortie 1 ; connexion réelle validée à la main sur who.int le 18 décembre 2026
 - [x] Acquisition 1 : client OpenAlex (`web/openalex.py`) : recherche par titre, résumé et mots-clés (`search.title_abstract_keywords`), tri par citations, filtre accès ouvert, clé facultative `OPENALEX_API_KEY` en en-tête Bearer ; `fetch_page` généralisée (types de contenu, en-têtes) ; test réel validé le 18 décembre 2026 sur « coral reef bleaching »
 - [x] Acquisition 3a : `scientia web find SUJET [--type article|book] [--limit N] [--include-closed] --online` (lecture seule) : titre, auteurs, citations, statut d'accès, licence, version, DOI, lien PDF ; champ `version` et propriété `pdf_host` ; test réel validé le 18 décembre 2026
+- [x] Acquisition 3b : `web find` affiche la page d'atterrissage quand le PDF manque, accepte `--sort citations|relevance` et signale les auteurs tronqués (`et al.`) ; test réel validé le 18 décembre 2026
 
 ### En cours
 
@@ -328,8 +329,9 @@ SCIENTIA/
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [ ] Acquisition : les liens PDF pointent vers des hôtes très variés (dépôts universitaires, éditeurs) ; chaque téléchargement doit approuver explicitement son hôte (`--allow-domain`)
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
-- [ ] `web find` : pour les livres, le lien PDF direct manque souvent (3 livres sur 3 lors du test « thermodynamics ») ; afficher la page d'atterrissage et examiner les autres emplacements ouverts (`locations`)
-- [ ] `web find` : le tri par citations favorise des ouvrages peu centrés sur le sujet ; ajouter `--sort relevance`, et signaler la troncature de la liste d'auteurs
+- [ ] `web find` : un lien PDF « green » n'est pas toujours le texte intégral (simple table des matières pour un livre Cambridge lors du test) ; au téléchargement, enregistrer taille et nombre de pages et signaler les PDF trop courts
+- [ ] `web find` : certains liens PDF sont en `http://` et seront refusés par la règle HTTPS ; les signaler à l'affichage
+- [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
@@ -489,4 +491,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition : affichage de la page d'atterrissage, `--sort relevance` et signalement des auteurs tronqués pour `web find`, puis table des suggestions (Acquisition 2). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+Acquisition 2 : table des suggestions et détection des manquants dans la bibliothèque.
