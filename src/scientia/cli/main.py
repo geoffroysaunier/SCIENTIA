@@ -5,8 +5,11 @@ from pathlib import Path
 
 from scientia.acquisition.candidates import (
     STATUSES,
+    StoredCandidate,
     list_candidates,
+    list_missing,
     mark_library_matches,
+    refresh_availability,
     save_candidates,
 )
 from scientia.backup.backup import (
@@ -586,6 +589,10 @@ def build_parser() -> argparse.ArgumentParser:
         "list",
         help="Lister les suggestions enregistrées",
     )
+    acquire_subparsers.add_parser(
+        "missing",
+        help="Lister les suggestions absentes de la bibliothèque",
+    )
     acquire_list_parser.add_argument(
         "--status",
         choices=STATUSES,
@@ -765,6 +772,7 @@ def _run_web_find(args: argparse.Namespace) -> int:
         try:
             result = save_candidates(found, config, permissions)
             matched = mark_library_matches(config, permissions)
+            refresh_availability(config, permissions)
         except PermissionDenied as exc:
             print(f"Erreur : {exc}", file=sys.stderr)
             return 1
@@ -776,14 +784,7 @@ def _run_web_find(args: argparse.Namespace) -> int:
             print(f"{matched} déjà en bibliothèque")
     return 0
 
-def _run_acquire_list(args: argparse.Namespace) -> int:
-    data_dir = args.data_dir or default_data_dir()
-    items = list_candidates(args.status, AppConfig(data_dir=data_dir))
-
-    if not items:
-        print("Aucune suggestion", file=sys.stderr)
-        return 0
-
+def _print_stored_candidates(items: list[StoredCandidate]) -> None:
     for item in items:
         print(
             f"{item.id}. [{item.status}] {item.title} "
@@ -800,6 +801,29 @@ def _run_acquire_list(args: argparse.Namespace) -> int:
             print(f"   PDF : {item.pdf_url}")
         else:
             print(f"   Page : {item.landing_url or 'aucun lien'} (pas de PDF direct)")
+
+
+def _run_acquire_list(args: argparse.Namespace) -> int:
+    data_dir = args.data_dir or default_data_dir()
+    items = list_candidates(args.status, AppConfig(data_dir=data_dir))
+
+    if not items:
+        print("Aucune suggestion", file=sys.stderr)
+        return 0
+
+    _print_stored_candidates(items)
+    return 0
+
+
+def _run_acquire_missing(args: argparse.Namespace) -> int:
+    data_dir = args.data_dir or default_data_dir()
+    items = list_missing(AppConfig(data_dir=data_dir))
+
+    if not items:
+        print("Rien à acquérir", file=sys.stderr)
+        return 0
+
+    _print_stored_candidates(items)
     return 0
 
 def main(argv: list[str] | None = None) -> int:
@@ -815,6 +839,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "acquire":
         if args.acquire_command == "list":
             return _run_acquire_list(args)
+        if args.acquire_command == "missing":
+            return _run_acquire_missing(args)
         parser.parse_args(["acquire", "--help"])
 
     if args.command == "web":

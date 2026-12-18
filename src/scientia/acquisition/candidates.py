@@ -180,7 +180,7 @@ def mark_library_matches(
         titles.discard("")
         rows = connection.execute(
             "SELECT id, title_normalized FROM acquisition_candidates "
-            "WHERE status = 'suggéré'"
+            "WHERE status IN ('suggéré', 'ouvert disponible', 'à acquérir')"
         ).fetchall()
         matched = [(row[0],) for row in rows if row[1] in titles]
         connection.executemany(
@@ -193,3 +193,41 @@ def mark_library_matches(
         connection.close()
 
     return len(matched)
+
+MISSING_STATUSES = ("suggéré", "ouvert disponible", "à acquérir")
+
+
+def refresh_availability(
+    config=None,
+    permissions: Permissions | None = None,
+) -> int:
+    check_permission(permissions or Permissions(), "acquisition:suggest")
+
+    connection = connect(config)
+
+    try:
+        cursor = connection.execute(
+            "UPDATE acquisition_candidates SET status = CASE "
+            "WHEN pdf_url LIKE 'https://%' THEN 'ouvert disponible' "
+            "ELSE 'à acquérir' END WHERE status = 'suggéré'"
+        )
+        connection.commit()
+        changed = cursor.rowcount
+    finally:
+        connection.close()
+
+    return changed
+
+
+def list_missing(config=None) -> list[StoredCandidate]:
+    connection = connect(config)
+
+    try:
+        rows = connection.execute(
+            _SELECT + " WHERE status IN (?, ?, ?) ORDER BY id",
+            MISSING_STATUSES,
+        ).fetchall()
+    finally:
+        connection.close()
+
+    return [StoredCandidate(*row) for row in rows]

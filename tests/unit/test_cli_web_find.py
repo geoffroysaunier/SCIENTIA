@@ -150,3 +150,12 @@ def test_web_find_without_save_stores_nothing(tmp_path, monkeypatch):
     main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
 
     assert list_candidates(config=AppConfig(data_dir=tmp_path)) == []
+
+def test_web_find_save_classifies_open_candidates(tmp_path, monkeypatch):
+    candidate = _candidate(pdf_url="https://example.org/a.pdf")
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [candidate])
+
+    main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online", "--save"])
+
+    stored = list_candidates(config=AppConfig(data_dir=tmp_path))
+    assert [item.status for item in stored] == ["ouvert disponible"]

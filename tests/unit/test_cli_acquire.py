@@ -73,3 +73,18 @@ def test_acquire_list_rejects_unknown_status(tmp_path):
 def test_acquire_without_subcommand_shows_help(tmp_path):
     with pytest.raises(SystemExit):
         main(["--data-dir", str(tmp_path), "acquire"])
+
+def test_acquire_missing_lists_suggestions(tmp_path, capsys):
+    _save(tmp_path)
+
+    code = main(["--data-dir", str(tmp_path), "acquire", "missing"])
+
+    assert code == 0
+    assert "Engineering a Safer World" in capsys.readouterr().out
+
+
+def test_acquire_missing_reports_empty_list(tmp_path, capsys):
+    code = main(["--data-dir", str(tmp_path), "acquire", "missing"])
+
+    assert code == 0
+    assert "Rien à acquérir" in capsys.readouterr().err

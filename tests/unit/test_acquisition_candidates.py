@@ -3,9 +3,11 @@ import pytest
 from scientia.acquisition.candidates import (
     SaveResult,
     list_candidates,
+    list_missing,
     mark_library_matches,
     normalize_doi,
     normalize_title,
+    refresh_availability,
     save_candidates,
 )
 from scientia.core.config import AppConfig
@@ -152,3 +154,69 @@ def test_mark_library_matches_flags_known_titles(tmp_path):
 def test_mark_library_matches_requires_permission(tmp_path):
     with pytest.raises(PermissionDenied):
         mark_library_matches(_config(tmp_path), Permissions())
+
+def _add_document(config, title, file_hash):
+    connection = connect(config)
+    connection.execute(
+        "INSERT INTO documents (title, file_path, file_hash, file_type) "
+        "VALUES (?, ?, ?, ?)",
+        (title, f"/tmp/{file_hash}.pdf", file_hash, "pdf"),
+    )
+    connection.commit()
+    connection.close()
+
+
+def test_refresh_availability_classifies_by_pdf_link(tmp_path):
+    config = _config(tmp_path)
+    found = [
+        _candidate(
+            openalex_id="W1",
+            title="Open One",
+            doi=None,
+            pdf_url="https://example.org/a.pdf",
+        ),
+        _candidate(
+            openalex_id="W2",
+            title="Insecure Two",
+            doi=None,
+            pdf_url="http://example.org/b.pdf",
+        ),
+        _candidate(openalex_id="W3", title="No Link Three", doi=None, pdf_url=None),
+    ]
+    save_candidates(found, config, ALLOWED)
+
+    assert refresh_availability(config, ALLOWED) == 3
+
+    statuses = {item.title: item.status for item in list_candidates(config=config)}
+    assert statuses == {
+        "Open One": "ouvert disponible",
+        "Insecure Two": "à acquérir",
+        "No Link Three": "à acquérir",
+    }
+    assert refresh_availability(config, ALLOWED) == 0
+
+
+def test_refresh_availability_requires_permission(tmp_path):
+    with pytest.raises(PermissionDenied):
+        refresh_availability(_config(tmp_path), Permissions())
+
+
+def test_mark_library_matches_covers_classified_candidates(tmp_path):
+    config = _config(tmp_path)
+    save_candidates([_candidate()], config, ALLOWED)
+    refresh_availability(config, ALLOWED)
+    _add_document(config, "Engineering a Safer World", "hash2")
+
+    assert mark_library_matches(config, ALLOWED) == 1
+
+
+def test_list_missing_excludes_library_titles(tmp_path):
+    config = _config(tmp_path)
+    other = _candidate(
+        openalex_id="W2", title="Other Book", doi=None, year=2000
+    )
+    save_candidates([_candidate(), other], config, ALLOWED)
+    _add_document(config, "Engineering a Safer World", "hash3")
+    mark_library_matches(config, ALLOWED)
+
+    assert [item.title for item in list_missing(config)] == ["Other Book"]
