@@ -1,5 +1,7 @@
+from scientia.acquisition.candidates import list_candidates
 from scientia.cli import main as cli
 from scientia.cli.main import main, requests_online
+from scientia.core.config import AppConfig
 from scientia.web.openalex import Candidate, OpenAlexError
 
 
@@ -117,3 +119,34 @@ def test_web_find_marks_truncated_authors(tmp_path, monkeypatch, capsys):
     main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
 
     assert "Nancy Leveson et al." in capsys.readouterr().out
+
+def test_web_find_save_stores_candidates(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [_candidate()])
+
+    code = main(
+        ["--data-dir", str(tmp_path), "web", "find", "safety", "--online", "--save"]
+    )
+
+    stored = list_candidates(config=AppConfig(data_dir=tmp_path))
+    assert code == 0
+    assert "1 ajoutée(s), 0 déjà connue(s)" in capsys.readouterr().out
+    assert [item.title for item in stored] == ["Engineering a Safer World"]
+
+
+def test_web_find_save_twice_reports_known(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [_candidate()])
+    args = ["--data-dir", str(tmp_path), "web", "find", "safety", "--online", "--save"]
+    main(args)
+    capsys.readouterr()
+
+    main(args)
+
+    assert "0 ajoutée(s), 1 déjà connue(s)" in capsys.readouterr().out
+
+
+def test_web_find_without_save_stores_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [_candidate()])
+
+    main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
+
+    assert list_candidates(config=AppConfig(data_dir=tmp_path)) == []

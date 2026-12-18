@@ -3,6 +3,10 @@ import os
 import sys
 from pathlib import Path
 
+from scientia.acquisition.candidates import (
+    mark_library_matches,
+    save_candidates,
+)
 from scientia.backup.backup import (
     create_backup,
     list_backups,
@@ -636,6 +640,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Trier par citations (défaut) ou par pertinence",
     )
 
+    find_parser.add_argument(
+        "--save",
+        action="store_true",
+        help="Enregistrer les résultats dans la liste de suggestions",
+    )
+
     return parser
 
 def requests_online(argv: list[str] | None = None) -> bool:
@@ -688,12 +698,13 @@ def _run_web_fetch(args: argparse.Namespace) -> int:
 def _run_web_find(args: argparse.Namespace) -> int:
     online = args.online
     data_dir = args.data_dir or default_data_dir()
+    config = AppConfig(data_dir=data_dir, offline_only=not online)
     try:
         found = search_works(
             args.query,
             create_permissions("web:fetch"),
             OfflinePolicy(offline_only=not online),
-            AppConfig(data_dir=data_dir, offline_only=not online),
+            config,
             work_type=args.type,
             open_access_only=not args.include_closed,
             limit=args.limit,
@@ -729,6 +740,21 @@ def _run_web_find(args: argparse.Namespace) -> int:
             print(f"   PDF : {item.pdf_url}")
         else:
             print(f"   Page : {item.landing_url or 'aucun lien'} (pas de PDF direct)")
+
+    if args.save:
+        permissions = create_permissions("acquisition:suggest")
+        try:
+            result = save_candidates(found, config, permissions)
+            matched = mark_library_matches(config, permissions)
+        except PermissionDenied as exc:
+            print(f"Erreur : {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"Suggestions : {result.added} ajoutée(s), "
+            f"{result.skipped} déjà connue(s)"
+        )
+        if matched:
+            print(f"{matched} déjà en bibliothèque")
     return 0
 
 def main(argv: list[str] | None = None) -> int:

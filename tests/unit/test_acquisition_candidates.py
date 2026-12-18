@@ -3,11 +3,13 @@ import pytest
 from scientia.acquisition.candidates import (
     SaveResult,
     list_candidates,
+    mark_library_matches,
     normalize_doi,
     normalize_title,
     save_candidates,
 )
 from scientia.core.config import AppConfig
+from scientia.core.database import connect
 from scientia.core.permissions import (
     PermissionDenied,
     Permissions,
@@ -121,3 +123,32 @@ def test_list_filters_by_status(tmp_path):
     assert list_candidates("refusé", config) == []
     with pytest.raises(ValueError):
         list_candidates("inconnu", config)
+
+def test_mark_library_matches_flags_known_titles(tmp_path):
+    config = _config(tmp_path)
+    other = _candidate(
+        openalex_id="https://openalex.org/W2",
+        title="Other Book",
+        doi=None,
+        year=2000,
+    )
+    save_candidates([_candidate(), other], config, ALLOWED)
+    connection = connect(config)
+    connection.execute(
+        "INSERT INTO documents (title, file_path, file_hash, file_type) "
+        "VALUES (?, ?, ?, ?)",
+        ("engineering a safer world", "/tmp/a.pdf", "hash1", "pdf"),
+    )
+    connection.commit()
+    connection.close()
+
+    assert mark_library_matches(config, ALLOWED) == 1
+    known = list_candidates("déjà en bibliothèque", config)
+    assert [item.title for item in known] == ["Engineering a Safer World"]
+    assert [item.title for item in list_candidates("suggéré", config)] == ["Other Book"]
+    assert mark_library_matches(config, ALLOWED) == 0
+
+
+def test_mark_library_matches_requires_permission(tmp_path):
+    with pytest.raises(PermissionDenied):
+        mark_library_matches(_config(tmp_path), Permissions())

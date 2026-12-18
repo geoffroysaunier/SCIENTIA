@@ -161,3 +161,35 @@ def list_candidates(
         connection.close()
 
     return [StoredCandidate(*row) for row in rows]
+
+def mark_library_matches(
+    config=None,
+    permissions: Permissions | None = None,
+) -> int:
+    check_permission(permissions or Permissions(), "acquisition:suggest")
+
+    connection = connect(config)
+
+    try:
+        titles = {
+            normalize_title(row[0])
+            for row in connection.execute(
+                "SELECT title FROM documents WHERE title IS NOT NULL"
+            ).fetchall()
+        }
+        titles.discard("")
+        rows = connection.execute(
+            "SELECT id, title_normalized FROM acquisition_candidates "
+            "WHERE status = 'suggéré'"
+        ).fetchall()
+        matched = [(row[0],) for row in rows if row[1] in titles]
+        connection.executemany(
+            "UPDATE acquisition_candidates "
+            "SET status = 'déjà en bibliothèque' WHERE id = ?",
+            matched,
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    return len(matched)
