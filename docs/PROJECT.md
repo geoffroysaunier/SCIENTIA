@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 362 passed
+**Tests actuels :** 369 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -287,6 +287,7 @@ SCIENTIA/
 - [x] Récupération contrôlée de pages web (`fetch_page`) : redirections revérifiées, limites de taille et de type de contenu, ouvreur injectable pour des tests hors réseau
 - [x] Commande `scientia web fetch URL --allow-domain DOMAINE [--online]` : hors ligne par défaut, réseau seulement avec `--online`, domaines explicites obligatoires, erreurs en message court avec code de sortie 1 ; connexion réelle validée à la main sur who.int le 18 décembre 2026
 - [x] Acquisition 1 : client OpenAlex (`web/openalex.py`) : recherche par titre, résumé et mots-clés (`search.title_abstract_keywords`), tri par citations, filtre accès ouvert, clé facultative `OPENALEX_API_KEY` en en-tête Bearer ; `fetch_page` généralisée (types de contenu, en-têtes) ; test réel validé le 18 décembre 2026 sur « coral reef bleaching »
+- [x] Acquisition 3a : `scientia web find SUJET [--type article|book] [--limit N] [--include-closed] --online` (lecture seule) : titre, auteurs, citations, statut d'accès, licence, version, DOI, lien PDF ; champ `version` et propriété `pdf_host` ; test réel validé le 18 décembre 2026
 
 ### En cours
 
@@ -325,9 +326,10 @@ SCIENTIA/
 - [ ] Récupération de pages web : la connexion réelle (`build_opener`) a été validée à la main mais n'est pas couverte par les tests automatiques
 - [ ] `web fetch` renvoie le HTML brut (scripts et styles compris) : extraire le texte visible avant toute intégration à la recherche ou aux citations
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
-- [ ] Acquisition : ajouter le champ `version` (publiée, acceptée, soumise) aux candidats ; une copie « green » peut être un manuscrit d'auteur et non la version publiée
 - [ ] Acquisition : les liens PDF pointent vers des hôtes très variés (dépôts universitaires, éditeurs) ; chaque téléchargement doit approuver explicitement son hôte (`--allow-domain`)
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
+- [ ] `web find` : pour les livres, le lien PDF direct manque souvent (3 livres sur 3 lors du test « thermodynamics ») ; afficher la page d'atterrissage et examiner les autres emplacements ouverts (`locations`)
+- [ ] `web find` : le tri par citations favorise des ouvrages peu centrés sur le sujet ; ajouter `--sort relevance`, et signaler la troncature de la liste d'auteurs
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
@@ -487,4 +489,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition : champ `version` des candidats et commande `scientia web find` (lecture seule, sans base de données). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+Acquisition : affichage de la page d'atterrissage, `--sort relevance` et signalement des auteurs tronqués pour `web find`, puis table des suggestions (Acquisition 2). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
