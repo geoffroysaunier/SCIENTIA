@@ -424,6 +424,7 @@ Le module `src/scientia/library/` est l’implémentation unique de la gestion d
 | `scientia document delete` | Supprime un document | `test_cli.py` |
 | `scientia document versions` | Affiche les versions d'un document | `test_cli.py` |
 | `scientia document add-version` | Ajoute une version à un document | `test_cli.py` |
+| `scientia web fetch` | Récupère le texte d'une page web autorisée (hors ligne par défaut, `--online` requis) | `test_cli_web_fetch.py` |
 | `scientia document import-dir` | Importe un répertoire et signale les fichiers ignorés | `test_cli.py` |
 | `scientia document import-errors` | Liste les erreurs d'import enregistrées | `test_cli.py` |
 
@@ -452,4 +453,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À définir. Pistes ouvertes : appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+Corriger le `BrokenPipeError` de `scientia web fetch`. Pistes ouvertes ensuite : extraire le texte visible des pages, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
