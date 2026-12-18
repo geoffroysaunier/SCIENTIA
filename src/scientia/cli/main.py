@@ -1,4 +1,5 @@
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -602,6 +603,14 @@ def requests_online(argv: list[str] | None = None) -> bool:
     args = build_parser().parse_args(argv)
     return args.command == "web" and bool(getattr(args, "online", False))
 
+def _silence_stdout() -> None:
+    try:
+        fd = sys.stdout.fileno()
+    except (AttributeError, OSError, ValueError):
+        return
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(devnull, fd)
+    os.close(devnull)
 
 def _run_web_fetch(args: argparse.Namespace) -> int:
     online = args.online
@@ -630,7 +639,11 @@ def _run_web_fetch(args: argparse.Namespace) -> int:
         f"| {len(page.text)} caractères",
         file=sys.stderr,
     )
-    print(page.text)
+    try:
+        print(page.text)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        _silence_stdout()
     return 0
 
 def main(argv: list[str] | None = None) -> int:

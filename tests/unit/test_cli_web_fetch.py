@@ -1,3 +1,6 @@
+import os
+import sys
+
 import pytest
 
 from scientia.cli import main as cli
@@ -65,3 +68,42 @@ def test_requests_online_only_for_web_with_flag():
     assert requests_online([*BASE, "--online"]) is True
     assert requests_online(BASE) is False
     assert requests_online(["chat", "list"]) is False
+
+class BrokenStdout:
+    def write(self, text):
+        raise BrokenPipeError
+
+    def flush(self):
+        raise BrokenPipeError
+
+
+def test_web_fetch_ignores_closed_output_pipe(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "fetch_page", lambda *a, **k: _page())
+    monkeypatch.setattr(sys, "stdout", BrokenStdout())
+
+    code = main(["--data-dir", str(tmp_path), *BASE, "--online"])
+
+    assert code == 0
+
+def test_silence_stdout_redirects_descriptor_to_devnull(tmp_path):
+    target = tmp_path / "out.txt"
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT)
+    saved = os.dup(fd)
+
+    class FakeStdout:
+        def fileno(self):
+            return fd
+
+    original = sys.stdout
+    sys.stdout = FakeStdout()
+    try:
+        cli._silence_stdout()
+    finally:
+        sys.stdout = original
+
+    os.write(fd, b"perdu")
+    os.dup2(saved, fd)
+    os.close(saved)
+    os.close(fd)
+
+    assert target.read_text() == ""
