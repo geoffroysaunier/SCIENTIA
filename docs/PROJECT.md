@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 348 passed
+**Tests actuels :** 362 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -286,6 +286,7 @@ SCIENTIA/
 - [x] Validation d'une requête de récupération web : permission `web:fetch`, https uniquement, identifiants refusés, domaine autorisé, mode hors ligne
 - [x] Récupération contrôlée de pages web (`fetch_page`) : redirections revérifiées, limites de taille et de type de contenu, ouvreur injectable pour des tests hors réseau
 - [x] Commande `scientia web fetch URL --allow-domain DOMAINE [--online]` : hors ligne par défaut, réseau seulement avec `--online`, domaines explicites obligatoires, erreurs en message court avec code de sortie 1 ; connexion réelle validée à la main sur who.int le 18 décembre 2026
+- [x] Acquisition 1 : client OpenAlex (`web/openalex.py`) : recherche par titre, résumé et mots-clés (`search.title_abstract_keywords`), tri par citations, filtre accès ouvert, clé facultative `OPENALEX_API_KEY` en en-tête Bearer ; `fetch_page` généralisée (types de contenu, en-têtes) ; test réel validé le 18 décembre 2026 sur « coral reef bleaching »
 
 ### En cours
 
@@ -297,7 +298,6 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Acquisition 1 : client OpenAlex (recherche par sujet, tri par citations, filtre accès ouvert, extraction de `best_oa_location`), ouvreur injectable, tests hors réseau
 - [ ] Acquisition 2 : migration et module `acquisition_candidates` (suggestions, statuts, détection des doublons avec la bibliothèque)
 - [ ] Acquisition 3 : commande `scientia acquire suggest SUJET --online` (liste classée : déjà présent, ouvert disponible, à acquérir)
 - [ ] Acquisition 4 : commande `scientia acquire list` et `scientia acquire missing` (consultation hors ligne de la liste)
@@ -325,6 +325,9 @@ SCIENTIA/
 - [ ] Récupération de pages web : la connexion réelle (`build_opener`) a été validée à la main mais n'est pas couverte par les tests automatiques
 - [ ] `web fetch` renvoie le HTML brut (scripts et styles compris) : extraire le texte visible avant toute intégration à la recherche ou aux citations
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
+- [ ] Acquisition : ajouter le champ `version` (publiée, acceptée, soumise) aux candidats ; une copie « green » peut être un manuscrit d'auteur et non la version publiée
+- [ ] Acquisition : les liens PDF pointent vers des hôtes très variés (dépôts universitaires, éditeurs) ; chaque téléchargement doit approuver explicitement son hôte (`--allow-domain`)
+- [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
 - [x] Accord de contribution : DCO (`Signed-off-by`, voir `CONTRIBUTING.md`), décidé le 14 décembre 2026 ; le code externe reste sous AGPL-3.0-only et son auteur garde son copyright
@@ -484,4 +487,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition 1 : client OpenAlex (voir la section Acquisition de documents). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+Acquisition : champ `version` des candidats et commande `scientia web find` (lecture seule, sans base de données). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
