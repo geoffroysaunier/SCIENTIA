@@ -297,6 +297,15 @@ SCIENTIA/
 
 ### À faire
 
+- [ ] Acquisition 1 : client OpenAlex (recherche par sujet, tri par citations, filtre accès ouvert, extraction de `best_oa_location`), ouvreur injectable, tests hors réseau
+- [ ] Acquisition 2 : migration et module `acquisition_candidates` (suggestions, statuts, détection des doublons avec la bibliothèque)
+- [ ] Acquisition 3 : commande `scientia acquire suggest SUJET --online` (liste classée : déjà présent, ouvert disponible, à acquérir)
+- [ ] Acquisition 4 : commande `scientia acquire list` et `scientia acquire missing` (consultation hors ligne de la liste)
+- [ ] Acquisition 5 : téléchargement binaire sécurisé (liste de domaines, redirections revérifiées, limites de taille, signature `%PDF`, SHA-256, origine et licence enregistrées)
+- [ ] Acquisition 6 : ajout automatique à la salle d'attente (`queue.py`) avec traçabilité de la source
+- [ ] Acquisition 7 : extraction de texte EPUB (l'extracteur actuel ne gère que les PDF)
+- [ ] Acquisition 8 : sources de livres complets en accès ouvert, après validation de chacune
+
 - [ ] Plugins
 - [~] Qualité, portabilité et diffusion : portabilité Linux, Windows et macOS validée en CI ; diffusion (release, publication du paquet) à faire
 
@@ -450,6 +459,29 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ---
 
+## Acquisition de documents (conçu, non implémenté)
+
+**But :** à partir d'un sujet, proposer les ouvrages et articles de référence, indiquer lesquels sont déjà dans la bibliothèque, lesquels manquent et lesquels peuvent être récupérés légalement, puis conseiller la recherche et l'ajout.
+
+**Règles :**
+- Sources légales uniquement : accès ouvert (OpenAlex et ses liens d'accès ouvert), domaine public, dépôts institutionnels. Aucun téléchargement depuis des bibliothèques fantômes (par exemple Anna's Archive).
+- Aucun accès réseau sans `--online`, sans permission `web:fetch` et sans domaine explicitement autorisé.
+- Aucun document n'entre en bibliothèque sans passer par la salle d'attente.
+- Un ouvrage sous droit d'auteur sans version ouverte reste dans la liste « à acquérir » (achat, prêt en bibliothèque), sans lien de téléchargement.
+
+**Liste de suggestions (table `acquisition_candidates`, migration à créer) :** titre, auteurs, année, type (article, livre), DOI, source, nombre de citations, licence, URL ouverte éventuelle, domaine de taxonomie, statut, note, date de suggestion.
+
+**Statuts :** `suggéré`, `déjà en bibliothèque`, `ouvert disponible`, `à acquérir`, `téléchargé`, `en attente`, `refusé`.
+
+**Détection des doublons :** DOI d'abord, puis titre normalisé et année, puis SHA-256 après téléchargement.
+
+**Décisions ouvertes :**
+- Sources de livres complets à valider une par une avant de les autoriser (Project Gutenberg, Internet Archive, DOAB, OAPEN).
+- Clé API OpenAlex facultative : à prévoir dans la configuration.
+- Dépendance éventuelle pour lire les EPUB, ou analyse avec la bibliothèque standard.
+
+---
+
 ## Prochaine micro-tâche
 
-À définir. Pistes ouvertes : extraire le texte visible des pages, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+Acquisition 1 : client OpenAlex (voir la section Acquisition de documents). Autres pistes ouvertes : extraire le texte visible des pages web, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
