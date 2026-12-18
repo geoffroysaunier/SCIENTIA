@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 401 passed
+**Tests actuels :** 417 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -162,7 +162,7 @@ SCIENTIA/
 - [x] Mode hors ligne strict
 - [x] Conversations et messages
 - [x] Brique 1 validée fonctionnellement
-- [x] Migrations versionnées : `PRAGMA user_version`, 13 migrations dans `core/database.py`
+- [x] Migrations versionnées : `PRAGMA user_version`, 14 migrations dans `core/database.py`
 - [ ] Statuts de validation
 - [ ] Export complet de la base
 
@@ -273,7 +273,7 @@ SCIENTIA/
 - [x] Ajout d'une version de document depuis la CLI
 - [x] Import d'un répertoire depuis la CLI
 - [x] Liste des erreurs d'import depuis la CLI
-- [x] Migrations versionnées : `PRAGMA user_version`, 13 migrations dans `core/database.py`
+- [x] Migrations versionnées : `PRAGMA user_version`, 14 migrations dans `core/database.py`
 - [x] CI GitHub Actions
 - [x] ruff
 - [x] mypy
@@ -292,6 +292,7 @@ SCIENTIA/
 - [x] Acquisition 2a : migration 13 et module `acquisition/candidates.py` (table `acquisition_candidates`) : normalisation des titres et des DOI, enregistrement sans doublons (identifiant OpenAlex, DOI, titre normalisé et année), liste filtrable par statut ; permission `acquisition:suggest`
 - [x] Acquisition 2b : `web find --save` (enregistrement sans doublons et détection des titres déjà en bibliothèque), `scientia acquire list [--status STATUT]` ; test réel validé le 18 décembre 2026
 - [x] Acquisition 3 et 4 : `web find --save` remplace `acquire suggest` ; classement automatique à l'enregistrement (`ouvert disponible` si lien PDF HTTPS, sinon `à acquérir` ; un lien présent ne garantit pas le texte intégral) ; `scientia acquire missing` (consultation hors ligne) ; test réel validé le 18 décembre 2026
+- [x] Acquisition 5 : `scientia acquire download ID --allow-domain HOTE --online` (migration 14) : HTTPS, hôte approuvé à chaque appel, redirections revérifiées, taille maximale de 100 Mo, signature `%PDF`, lecture du PDF, nombre de pages, SHA-256, refus des doublons de la bibliothèque, enregistrement sous `acquisition_downloads`, alerte pour les PDF de 4 pages ou moins ; test réel validé le 18 décembre 2026 sur arXiv (115 pages)
 
 ### En cours
 
@@ -303,7 +304,6 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Acquisition 5 : téléchargement binaire sécurisé (liste de domaines, redirections revérifiées, limites de taille, signature `%PDF`, SHA-256, origine et licence enregistrées)
 - [ ] Acquisition 6 : ajout automatique à la salle d'attente (`queue.py`) avec traçabilité de la source
 - [ ] Acquisition 7 : extraction de texte EPUB (l'extracteur actuel ne gère que les PDF)
 - [ ] Acquisition 8 : sources de livres complets en accès ouvert, après validation de chacune
@@ -327,11 +327,9 @@ SCIENTIA/
 - [ ] Récupération de pages web : la connexion réelle (`build_opener`) a été validée à la main mais n'est pas couverte par les tests automatiques
 - [ ] `web fetch` renvoie le HTML brut (scripts et styles compris) : extraire le texte visible avant toute intégration à la recherche ou aux citations
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
-- [ ] Acquisition : les liens PDF pointent vers des hôtes très variés (dépôts universitaires, éditeurs) ; chaque téléchargement doit approuver explicitement son hôte (`--allow-domain`)
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
+- [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
-- [ ] `web find` : un lien PDF « green » n'est pas toujours le texte intégral (simple table des matières pour un livre Cambridge lors du test) ; au téléchargement, enregistrer taille et nombre de pages et signaler les PDF trop courts
-- [ ] `web find` : certains liens PDF sont en `http://` et seront refusés par la règle HTTPS ; les signaler à l'affichage
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
@@ -492,4 +490,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition 5 : téléchargement binaire sécurisé d'un candidat (hôte approuvé, taille, signature `%PDF`, SHA-256).
+Acquisition 6 : ajout d'un candidat téléchargé à la salle d'attente, avec traçabilité de la source.
