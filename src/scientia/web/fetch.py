@@ -99,6 +99,9 @@ def fetch_page(
     opener: Opener | None = None,
     max_bytes: int = DEFAULT_MAX_BYTES,
     timeout: float = DEFAULT_TIMEOUT,
+    content_types: frozenset[str] = ALLOWED_CONTENT_TYPES,
+    accept: str = "text/html, text/plain",
+    extra_headers: dict[str, str] | None = None,
 ) -> FetchedPage:
     request = validate_fetch_request(
         url, allowed_domains, permissions, policy, config
@@ -113,7 +116,8 @@ def fetch_page(
         request.url,
         headers={
             "User-Agent": USER_AGENT,
-            "Accept": "text/html, text/plain",
+            "Accept": accept,
+            **(extra_headers or {}),
         },
     )
 
@@ -123,7 +127,7 @@ def fetch_page(
             _check_url(final_url, allowed_domains)
 
             content_type = response.headers.get_content_type()
-            if content_type not in ALLOWED_CONTENT_TYPES:
+            if content_type not in content_types:
                 raise FetchRefusedError(
                     f"Type de contenu refusé : {content_type}"
                 )

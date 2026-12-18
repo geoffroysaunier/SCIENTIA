@@ -226,3 +226,31 @@ def test_fetch_page_refusals_are_not_wrapped(online):
 
     with pytest.raises(FetchRefusedError):
         fetch_page(URL, ALLOWED, PERMS, policy, config, opener=opener)
+
+
+def test_fetch_page_accepts_custom_content_types_and_headers(online):
+    policy, config = online
+    seen = []
+
+    class Capturing(FakeOpener):
+        def open(self, fullurl, data=None, timeout=None):
+            seen.append(fullurl)
+            return super().open(fullurl, data, timeout)
+
+    opener = Capturing(FakeResponse(b"{}", "application/json"))
+
+    page = fetch_page(
+        URL,
+        ALLOWED,
+        PERMS,
+        policy,
+        config,
+        opener=opener,
+        content_types=frozenset({"application/json"}),
+        accept="application/json",
+        extra_headers={"Authorization": "Bearer k"},
+    )
+
+    assert page.text == "{}"
+    assert seen[0].get_header("Authorization") == "Bearer k"
+    assert seen[0].get_header("Accept") == "application/json"
