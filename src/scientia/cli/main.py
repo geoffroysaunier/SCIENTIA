@@ -12,6 +12,7 @@ from scientia.acquisition.candidates import (
     refresh_availability,
     save_candidates,
 )
+from scientia.acquisition.download import DownloadRefusedError, download_candidate
 from scientia.backup.backup import (
     create_backup,
     list_backups,
@@ -593,6 +594,22 @@ def build_parser() -> argparse.ArgumentParser:
         "missing",
         help="Lister les suggestions absentes de la bibliothèque",
     )
+    acquire_download_parser = acquire_subparsers.add_parser(
+        "download",
+        help="Télécharger le PDF d'une suggestion (hôte approuvé à chaque appel)",
+    )
+    acquire_download_parser.add_argument("id", type=int, help="Numéro de la suggestion")
+    acquire_download_parser.add_argument(
+        "--allow-domain",
+        action="append",
+        required=True,
+        help="Domaine autorisé pour ce téléchargement (répétable)",
+    )
+    acquire_download_parser.add_argument(
+        "--online",
+        action="store_true",
+        help="Autoriser l'accès réseau pour cet appel",
+    )
     acquire_list_parser.add_argument(
         "--status",
         choices=STATUSES,
@@ -676,7 +693,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def requests_online(argv: list[str] | None = None) -> bool:
     args = build_parser().parse_args(argv)
-    return args.command == "web" and bool(getattr(args, "online", False))
+    online = bool(getattr(args, "online", False))
+    if args.command == "web":
+        return online
+    if args.command == "acquire":
+        return online and getattr(args, "acquire_command", None) == "download"
+    return False
 
 def _silence_stdout() -> None:
     try:
@@ -826,6 +848,41 @@ def _run_acquire_missing(args: argparse.Namespace) -> int:
     _print_stored_candidates(items)
     return 0
 
+SHORT_PDF_PAGES = 4
+
+
+def _run_acquire_download(args: argparse.Namespace) -> int:
+    online = args.online
+    data_dir = args.data_dir or default_data_dir()
+    config = AppConfig(data_dir=data_dir, offline_only=not online)
+    try:
+        result = download_candidate(
+            args.id,
+            args.allow_domain,
+            create_permissions("web:fetch", "acquisition:download"),
+            OfflinePolicy(offline_only=not online),
+            config,
+        )
+    except (
+        PermissionDenied,
+        NetworkDisabledError,
+        FetchRefusedError,
+        FetchFailedError,
+        DownloadRefusedError,
+    ) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Téléchargé : {result.path}")
+    print(
+        f"   {result.page_count} pages | {result.size_bytes} octets"
+        f" | SHA-256 {result.sha256}"
+    )
+    if result.page_count <= SHORT_PDF_PAGES:
+        print("   Attention : document très court (extrait ou table des matières ?)")
+    print("   Le fichier reste hors de la bibliothèque (salle d'attente à venir)")
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -841,6 +898,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_acquire_list(args)
         if args.acquire_command == "missing":
             return _run_acquire_missing(args)
+        if args.acquire_command == "download":
+            return _run_acquire_download(args)
         parser.parse_args(["acquire", "--help"])
 
     if args.command == "web":
