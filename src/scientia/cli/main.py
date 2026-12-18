@@ -629,6 +629,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Autoriser l'accès réseau pour cet appel",
     )
 
+    find_parser.add_argument(
+        "--sort",
+        choices=["citations", "relevance"],
+        default="citations",
+        help="Trier par citations (défaut) ou par pertinence",
+    )
+
     return parser
 
 def requests_online(argv: list[str] | None = None) -> bool:
@@ -690,6 +697,7 @@ def _run_web_find(args: argparse.Namespace) -> int:
             work_type=args.type,
             open_access_only=not args.include_closed,
             limit=args.limit,
+            sort=args.sort,
         )
     except (
         PermissionDenied,
@@ -707,6 +715,8 @@ def _run_web_find(args: argparse.Namespace) -> int:
 
     for index, item in enumerate(found, start=1):
         authors = ", ".join(item.authors) or "auteurs inconnus"
+        if item.author_count > len(item.authors):
+            authors += " et al."
         print(f"{index}. {item.title} ({item.year or 's.d.'}) - {authors}")
         print(
             f"   {item.work_type} | {item.citations} citations"

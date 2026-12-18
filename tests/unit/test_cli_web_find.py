@@ -49,7 +49,7 @@ def test_web_find_passes_options(tmp_path, monkeypatch):
         [
             "--data-dir", str(tmp_path),
             "web", "find", "safety", "--online",
-            "--type", "book", "--limit", "3", "--include-closed",
+            "--type", "book", "--limit", "3", "--include-closed","--sort", "relevance",
         ]
     )
 
@@ -57,7 +57,7 @@ def test_web_find_passes_options(tmp_path, monkeypatch):
     assert seen["work_type"] == "book"
     assert seen["limit"] == 3
     assert seen["open_access_only"] is False
-
+    assert seen["sort"] == "relevance"
 
 def test_web_find_reports_no_result(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "search_works", lambda *a, **k: [])
@@ -109,3 +109,11 @@ def test_web_find_reports_missing_links(tmp_path, monkeypatch, capsys):
     main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
 
     assert "Page : aucun lien (pas de PDF direct)" in capsys.readouterr().out
+
+def test_web_find_marks_truncated_authors(tmp_path, monkeypatch, capsys):
+    candidate = _candidate(author_count=9)
+    monkeypatch.setattr(cli, "search_works", lambda *a, **k: [candidate])
+
+    main(["--data-dir", str(tmp_path), "web", "find", "safety", "--online"])
+
+    assert "Nancy Leveson et al." in capsys.readouterr().out

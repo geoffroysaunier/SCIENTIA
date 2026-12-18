@@ -9,6 +9,7 @@ from scientia.core.config import AppConfig
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import create_permissions
 from scientia.web.openalex import (
+    MAX_AUTHORS,
     OpenAlexError,
     build_search_url,
     parse_work,
@@ -194,3 +195,29 @@ def test_parse_work_exposes_version_and_pdf_host():
     assert candidate.version == "acceptedVersion"
     assert candidate.pdf_host == "eprints.lancs.ac.uk"
     assert parse_work(BOOK).pdf_host is None
+
+def test_build_search_url_sorts_by_citations_by_default():
+    assert "sort=cited_by_count%3Adesc" in build_search_url("coral")
+
+
+def test_build_search_url_can_sort_by_relevance():
+    assert "sort=relevance_score%3Adesc" in build_search_url("coral", sort="relevance")
+
+
+def test_build_search_url_rejects_unknown_sort():
+    with pytest.raises(OpenAlexError):
+        build_search_url("coral", sort="date")
+
+
+def test_parse_work_keeps_total_author_count():
+    raw = {
+        **BOOK,
+        "authorships": [
+            {"author": {"display_name": f"Auteur {i}"}} for i in range(8)
+        ],
+    }
+
+    candidate = parse_work(raw)
+
+    assert len(candidate.authors) == MAX_AUTHORS
+    assert candidate.author_count == 8

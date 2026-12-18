@@ -12,6 +12,10 @@ API_HOST = "api.openalex.org"
 API_URL = f"https://{API_HOST}/works"
 API_KEY_ENV = "OPENALEX_API_KEY"
 MAX_RESULTS = 25
+SORTS = {
+    "citations": "cited_by_count:desc",
+    "relevance": "relevance_score:desc",
+}
 MAX_AUTHORS = 5
 MAX_RESPONSE_BYTES = 5_000_000
 SELECT = (
@@ -38,6 +42,7 @@ class Candidate:
     version: str | None
     pdf_url: str | None
     landing_url: str | None
+    author_count: int = 0
 
     @property
     def pdf_host(self) -> str | None:
@@ -53,11 +58,14 @@ def build_search_url(
     work_type: str | None = None,
     open_access_only: bool = True,
     limit: int = 10,
+    sort: str = "citations",
 ) -> str:
     if not query.strip():
         raise OpenAlexError("La recherche ne peut pas être vide")
     if not 1 <= limit <= MAX_RESULTS:
         raise OpenAlexError(f"La limite doit être comprise entre 1 et {MAX_RESULTS}")
+    if sort not in SORTS:
+        raise OpenAlexError(f"Tri inconnu : {sort}")
 
     filters = []
     if open_access_only:
@@ -67,7 +75,7 @@ def build_search_url(
 
     params = {
         "search.title_abstract_keywords": query.strip(),
-        "sort": "cited_by_count:desc",
+        "sort": SORTS[sort],
         "per_page": limit,
         "select": SELECT,
     }
@@ -100,6 +108,7 @@ def parse_work(raw: dict) -> Candidate:
         pdf_url=_text(location.get("pdf_url")),
         landing_url=_text(location.get("landing_page_url"))
         or _text(access.get("oa_url")),
+        author_count=len(names),
     )
 
 
@@ -112,6 +121,7 @@ def search_works(
     work_type: str | None = None,
     open_access_only: bool = True,
     limit: int = 10,
+    sort: str = "citations",
     api_key: str | None = None,
     opener: Opener | None = None,
 ) -> list[Candidate]:
@@ -120,6 +130,7 @@ def search_works(
         work_type=work_type,
         open_access_only=open_access_only,
         limit=limit,
+        sort=sort,
     )
     key = api_key or os.environ.get(API_KEY_ENV)
     headers = {"Authorization": f"Bearer {key}"} if key else None
