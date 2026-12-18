@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 346 passed
+**Tests actuels :** 348 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -315,7 +315,6 @@ SCIENTIA/
 - [x] `guard_network` documentée et testée (`tests/unit/test_offline.py`) ; aucun accès réseau n'existe dans `src` (vérifié le 2026-12-14)
 - [ ] Récupération de pages web : la connexion réelle (`build_opener`) a été validée à la main mais n'est pas couverte par les tests automatiques
 - [ ] `web fetch` renvoie le HTML brut (scripts et styles compris) : extraire le texte visible avant toute intégration à la recherche ou aux citations
-- [ ] `web fetch` affiche une trace `BrokenPipeError` quand la sortie est coupée (par exemple `| head`) : capturer l'erreur et retourner 0
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
 - [x] Licence AGPL-3.0-only : fichier `LICENSE` ajouté, `project.license` en SPDX, `setuptools>=77`
@@ -453,4 +452,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Corriger le `BrokenPipeError` de `scientia web fetch`. Pistes ouvertes ensuite : extraire le texte visible des pages, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
+À définir. Pistes ouvertes : extraire le texte visible des pages, appeler `guard_network` dans la recherche web contrôlée, ou investiguer la durée des jobs Windows.
