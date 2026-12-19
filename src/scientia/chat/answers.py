@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from scientia.chat.conversations import add_chat_message
+from scientia.chat.excerpt import format_excerpt
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.search import search_chunks
 
@@ -67,7 +68,7 @@ def answer_question(
         question=question,
         text=(
             f"Réponse provisoire fondée sur un passage indexé : "
-            f"{best.text}"
+            f"{format_excerpt(best.text)}"
         ),
         citations=citations,
     )
