@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from scientia.chat.context import build_passage
 from scientia.chat.conversations import add_chat_message
 from scientia.chat.excerpt import format_excerpt
 from scientia.core.permissions import Permissions, check_permission
@@ -64,11 +65,13 @@ def answer_question(
         for result in results
     ]
 
+    passage = build_passage(best, config=config)
+
     return Answer(
         question=question,
         text=(
             f"Réponse provisoire fondée sur un passage indexé : "
-            f"{format_excerpt(best.text)}"
+            f"{format_excerpt(passage)}"
         ),
         citations=citations,
     )
