@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from scientia.core.config import AppConfig, default_config
+from scientia.core.offline import OfflinePolicy, guard_network
 from scientia.core.permissions import Permissions, check_permission
 
 BACKEND_ENV = "SCIENTIA_EMBEDDING_BACKEND"
@@ -76,6 +77,28 @@ def _fastembed_backend(cache_dir: Path) -> FastEmbedBackend:
     return FastEmbedBackend(cache_dir)
 
 
+def model_cache_dir(config: AppConfig | None = None) -> Path:
+    return (config or default_config()).data_dir / "models" / "fastembed"
+
+
+def fetch_embedding_model(
+    config: AppConfig,
+    permissions: Permissions | None = None,
+    policy: OfflinePolicy | None = None,
+) -> Path:
+    check_permission(permissions or Permissions(), "models:download")
+    guard_network(policy, config)
+
+    cache_dir = model_cache_dir(config)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    from fastembed import TextEmbedding
+
+    TextEmbedding(FASTEMBED_MODEL_NAME, cache_dir=str(cache_dir))
+
+    return cache_dir
+
+
 def get_backend(config: AppConfig | None = None) -> EmbeddingBackend:
     choice = os.environ.get(BACKEND_ENV, "fastembed")
 
@@ -83,8 +106,7 @@ def get_backend(config: AppConfig | None = None) -> EmbeddingBackend:
         return HashBackend()
 
     if choice == "fastembed":
-        data_dir = (config or default_config()).data_dir
-        return _fastembed_backend(data_dir / "models" / "fastembed")
+        return _fastembed_backend(model_cache_dir(config))
 
     raise ValueError(f"Backend d'embeddings inconnu : {choice}")
 

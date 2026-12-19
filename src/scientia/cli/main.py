@@ -39,6 +39,7 @@ from scientia.citations.citations import (
 from scientia.core.config import AppConfig, default_data_dir
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import PermissionDenied, create_permissions
+from scientia.ingest.embeddings import fetch_embedding_model
 from scientia.ingest.pipeline import process_queue_item, reindex_queue_item
 from scientia.ingest.queue import list_queue, validate_queue_item
 from scientia.library.documents import (
@@ -588,6 +589,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Gérer la liste de suggestions d'acquisition",
     )
     acquire_subparsers = acquire_parser.add_subparsers(dest="acquire_command")
+    models_parser = subparsers.add_parser(
+        "models", help="Gérer le modèle d'embeddings local"
+    )
+    models_subparsers = models_parser.add_subparsers(dest="models_command")
+    models_fetch_parser = models_subparsers.add_parser(
+        "fetch", help="Télécharger le modèle d'embeddings (réseau requis)"
+    )
+    models_fetch_parser.add_argument(
+        "--online",
+        action="store_true",
+        help="Autoriser l'accès réseau pour cet appel",
+    )
     ingest_parser = subparsers.add_parser(
         "ingest",
         help="Gérer la salle d'attente et l'indexation des documents",
@@ -730,6 +743,8 @@ def requests_online(argv: list[str] | None = None) -> bool:
         return online
     if args.command == "acquire":
         return online and getattr(args, "acquire_command", None) == "download"
+    if args.command == "models":
+        return online and getattr(args, "models_command", None) == "fetch"
     return False
 
 def _silence_stdout() -> None:
@@ -968,6 +983,24 @@ def _run_ingest_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_models_fetch(args: argparse.Namespace) -> int:
+    online = args.online
+    data_dir = args.data_dir or default_data_dir()
+
+    try:
+        path = fetch_embedding_model(
+            AppConfig(data_dir=data_dir, offline_only=not online),
+            create_permissions("models:download"),
+            OfflinePolicy(offline_only=not online),
+        )
+    except (PermissionDenied, NetworkDisabledError, OSError, ValueError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Modèle d'embeddings prêt : {path}")
+    return 0
+
+
 def _run_ingest_process(args: argparse.Namespace) -> int:
     config = AppConfig(data_dir=args.data_dir or default_data_dir())
     matches = [item for item in list_queue(config) if item.id == args.id]
@@ -1044,6 +1077,10 @@ def main(argv: list[str] | None = None) -> int:
             return _run_acquire_stage(args)
         parser.parse_args(["acquire", "--help"])
 
+    if args.command == "models":
+        if args.models_command == "fetch":
+            return _run_models_fetch(args)
+        parser.parse_args(["models", "--help"])
     if args.command == "ingest":
         if args.ingest_command == "list":
             return _run_ingest_list(args)
