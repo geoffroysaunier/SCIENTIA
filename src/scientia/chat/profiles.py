@@ -36,7 +36,7 @@ PROFILES: tuple[ModelProfile, ...] = (
         key="qwen2.5-3b",
         repo_id="Qwen/Qwen2.5-3B-Instruct-GGUF",
         filename="qwen2.5-3b-instruct-q4_k_m.gguf",
-        min_available_mib=4300,
+        min_available_mib=4000,
         context_tokens=4096,
     ),
 )
