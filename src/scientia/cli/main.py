@@ -31,6 +31,7 @@ from scientia.chat.conversations import (
     list_chat_messages,
     list_conversations,
 )
+from scientia.chat.generation import get_generation_backend
 from scientia.chat.generation_models import fetch_generation_model
 from scientia.chat.profiles import PROFILES, detect_hardware, recommend_profile
 from scientia.citations.citations import (
@@ -225,6 +226,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=3,
         help="Nombre maximum de passages utilisés",
+    )
+    ask_parser.add_argument(
+        "--extract",
+        action="store_true",
+        help="Afficher l'extrait brut sans génération",
     )
 
     document_parser = subparsers.add_parser(
@@ -1296,11 +1302,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Base restaurée : {database_path}")
 
     elif args.command == "ask":
+        generation = None if args.extract else get_generation_backend(config)
         answer = answer_question(
             args.question,
             config=config,
+            generation=generation,
             permissions=create_permissions(
                 "chat:answer",
+                "chat:generate",
                 "ingest:search",
                 "ingest:embed",
                 "ingest:process",

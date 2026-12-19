@@ -340,8 +340,9 @@ SCIENTIA/
 - [x] Réponses `ask` : citations alignées sur le passage affiché (fragment principal avec son score, voisins marqués « contexte » sans score ; `AnswerCitation.score` optionnel)
 - [ ] Réponses `ask` : le texte reste un extrait brut du livre, sans formulation de réponse ; les équations extraites du PDF sont éclatées sur plusieurs lignes
 - [x] Génération locale, bases : détection du matériel et profils de modèles (`chat/profiles.py`, Qwen2.5 1,5B et 3B) ; `scientia models recommend` ; `scientia models fetch --online --profile` (`chat/generation_models.py`, cache `<data_dir>/models/generation`) ; téléchargement réel du fichier GGUF (environ 1,1 Go) non encore exécuté
-- [ ] Génération : interface de backend `generate(prompt)` avec repli « aucun » (extrait brut actuel) et moteur `llama-cpp-python` (roue CPU précompilée vérifiée pour Python 3.14 ; dépendance optionnelle non déclarée dans `pyproject.toml`)
-- [ ] Génération : prompt ancré sur le passage affiché, réponse en français, refus « Information non vérifiable » si le passage ne suffit pas ; option pour forcer l'extrait brut
+- [x] Génération : `chat/generation.py` (backend `llama-cpp-python`, repli « aucun » si moteur ou GGUF absent, profil forçable par `SCIENTIA_GENERATION_MODEL`) ; extra `generation` ; installation : `pip install --only-binary=:all: llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu` (roue 0.3.38 disponible pour Python 3.14) ; mesure : 13,8 s pour une réponse d'une phrase, chargement compris, 16 cœurs sans GPU
+- [x] `ask` ancré : prompt du passage seul, refus « Information non vérifiable », permission `chat:generate`, option `--extract`, repli sur l'extrait en cas d'échec
+- [ ] Génération : `answer_in_conversation` et les commandes de chat n'utilisent pas encore le moteur ; qualité du modèle 1,5B à évaluer sur des questions réelles ; pas d'affichage progressif ; la détection du refus repose sur le marqueur textuel ; passage tronqué selon `context_tokens` non implémenté
 - [ ] Génération : libérer le modèle d'embeddings avant de charger le modèle de langage (RAM limitée)
 - [ ] Génération : backend alternatif par serveur local compatible OpenAI (Ollama, serveur `llama.cpp`), qui exige d'autoriser `localhost` dans la garde réseau hors ligne
 - [ ] Profils : seuils de mémoire estimés (1,5B : 2300 Mio, 3B : 4300 Mio) à valider par mesure ; catalogue limité à deux modèles, à étendre après vérification des fichiers GGUF (certains sont fractionnés) ; pas de détection GPU ; pas de vérification d'intégrité des fichiers téléchargés ni de commande pour lister les modèles présents
@@ -511,4 +512,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : interface de génération et réponses ancrées de `ask`, ou téléchargement réel du modèle de génération.
+À choisir : génération dans les conversations de chat, ou évaluation de la qualité des réponses.
