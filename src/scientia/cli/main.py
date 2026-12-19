@@ -1187,10 +1187,13 @@ def main(argv: list[str] | None = None) -> int:
         print(answer.text)
 
         for answer_citation in answer.citations:
+            if answer_citation.score is None:
+                detail = "contexte"
+            else:
+                detail = f"score {answer_citation.score:.4f}"
             print(
                 f"Source : document {answer_citation.document_id}, "
-                f"fragment {answer_citation.chunk_id}, "
-                f"score {answer_citation.score:.4f}"
+                f"fragment {answer_citation.chunk_id}, {detail}"
             )
 
     elif args.command == "document":

@@ -1,8 +1,16 @@
+from dataclasses import dataclass
+
 from scientia.core.database import connect
 from scientia.search.semantic import ChunkSearchResult
 
 DEFAULT_WINDOW = 1
 MIN_OVERLAP = 20
+
+
+@dataclass(frozen=True)
+class Passage:
+    text: str
+    chunk_ids: list[int]
 
 
 def _join(first: str, second: str) -> str:
@@ -28,13 +36,13 @@ def build_passage(
     result: ChunkSearchResult,
     config=None,
     window: int = DEFAULT_WINDOW,
-) -> str:
+) -> Passage:
     connection = connect(config)
 
     try:
         rows = connection.execute(
             """
-            SELECT text
+            SELECT id, text
             FROM document_chunks
             WHERE document_id = ?
               AND chunk_index BETWEEN ? AND ?
@@ -50,6 +58,9 @@ def build_passage(
         connection.close()
 
     if not rows:
-        return result.text
+        return Passage(text=result.text, chunk_ids=[result.chunk_id])
 
-    return merge_overlapping([row[0] for row in rows])
+    return Passage(
+        text=merge_overlapping([row[1] for row in rows]),
+        chunk_ids=[row[0] for row in rows],
+    )

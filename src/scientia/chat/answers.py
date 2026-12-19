@@ -11,7 +11,7 @@ from scientia.ingest.search import search_chunks
 class AnswerCitation:
     document_id: int
     chunk_id: int
-    score: float
+    score: float | None = None
 
 
 @dataclass(frozen=True)
@@ -56,22 +56,22 @@ def answer_question(
 
     best = results[0]
 
+    passage = build_passage(best, config=config)
+
     citations = [
         AnswerCitation(
-            document_id=result.document_id,
-            chunk_id=result.chunk_id,
-            score=result.score,
+            document_id=best.document_id,
+            chunk_id=chunk_id,
+            score=best.score if chunk_id == best.chunk_id else None,
         )
-        for result in results
+        for chunk_id in passage.chunk_ids
     ]
-
-    passage = build_passage(best, config=config)
 
     return Answer(
         question=question,
         text=(
             f"Réponse provisoire fondée sur un passage indexé : "
-            f"{format_excerpt(passage)}"
+            f"{format_excerpt(passage.text)}"
         ),
         citations=citations,
     )

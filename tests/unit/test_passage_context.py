@@ -74,8 +74,8 @@ def test_passage_joins_previous_and_next_chunks(config, tmp_path):
 
     passage = build_passage(_result(rows[1], document.id), config=config)
 
-    assert passage.startswith(rows[0][2])
-    assert passage.endswith(rows[2][2])
+    assert passage.text.startswith(rows[0][2])
+    assert passage.text.endswith(rows[2][2])
 
 
 def test_passage_has_no_previous_chunk_at_document_start(config, tmp_path):
@@ -84,8 +84,8 @@ def test_passage_has_no_previous_chunk_at_document_start(config, tmp_path):
 
     passage = build_passage(_result(rows[0], document.id), config=config)
 
-    assert passage.startswith(rows[0][2])
-    assert passage.endswith(rows[1][2])
+    assert passage.text.startswith(rows[0][2])
+    assert passage.text.endswith(rows[1][2])
 
 
 def test_passage_window_zero_returns_only_the_chunk(config, tmp_path):
@@ -94,7 +94,7 @@ def test_passage_window_zero_returns_only_the_chunk(config, tmp_path):
 
     passage = build_passage(_result(rows[2], document.id), config=config, window=0)
 
-    assert passage == rows[2][2]
+    assert passage.text == rows[2][2]
 
 
 def test_passage_never_mixes_documents(config, tmp_path):
@@ -104,7 +104,7 @@ def test_passage_never_mixes_documents(config, tmp_path):
 
     passage = build_passage(_result(rows[1], first.id), config=config)
 
-    assert "Autre" not in passage
+    assert "Autre" not in passage.text
     assert second.id != first.id
 
 
@@ -127,3 +127,14 @@ def test_merge_without_overlap_joins_with_newline():
 def test_merge_handles_single_and_empty_lists():
     assert merge_overlapping(["Seul."]) == "Seul."
     assert merge_overlapping([]) == ""
+
+
+def test_passage_lists_the_ids_of_the_chunks_it_contains(config, tmp_path):
+    document = _index(config, tmp_path, "a.pdf", b"a", LONG_TEXT)
+    rows = _chunks(config, document.id)
+
+    middle = build_passage(_result(rows[1], document.id), config=config)
+    alone = build_passage(_result(rows[2], document.id), config=config, window=0)
+
+    assert middle.chunk_ids == [row[0] for row in rows[0:3]]
+    assert alone.chunk_ids == [rows[2][0]]
