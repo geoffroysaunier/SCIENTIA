@@ -13,6 +13,8 @@ BACKEND_ENV = "SCIENTIA_EMBEDDING_BACKEND"
 HASH_MODEL_NAME = "legacy-sha256-64"
 HASH_DIMENSION = 64
 FASTEMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+HASH_MAX_TOKENS = 128
+FASTEMBED_MAX_TOKENS = 128
 
 
 class EmbeddingModelUnavailable(ValueError):
@@ -21,6 +23,7 @@ class EmbeddingModelUnavailable(ValueError):
 
 class EmbeddingBackend(Protocol):
     name: str
+    max_tokens: int
 
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 
@@ -29,6 +32,7 @@ class HashBackend:
     """Vecteurs factices déterministes, réservés aux tests."""
 
     name = HASH_MODEL_NAME
+    max_tokens = HASH_MAX_TOKENS
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [_hash_vector(text) for text in texts]
@@ -36,6 +40,7 @@ class HashBackend:
 
 class FastEmbedBackend:
     name = FASTEMBED_MODEL_NAME
+    max_tokens = FASTEMBED_MAX_TOKENS
 
     def __init__(self, cache_dir: Path) -> None:
         self.cache_dir = cache_dir

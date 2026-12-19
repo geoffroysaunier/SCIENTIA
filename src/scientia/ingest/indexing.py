@@ -6,9 +6,20 @@ from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.chunking import chunk_text
 from scientia.ingest.embeddings import embed_texts, get_backend
 
-# Le modèle d'embeddings ne lit que 128 jetons (environ 400 caractères).
-EMBEDDING_CHUNK_SIZE = 350
-EMBEDDING_CHUNK_OVERLAP = 70
+# Estimation empirique : MiniLM lit 128 jetons pour environ 350 caractères.
+CHARS_PER_TOKEN = 2.75
+MAX_CHUNK_CHARS = 1500
+MIN_CHUNK_CHARS = 50
+
+
+def chunk_settings(max_tokens: int) -> tuple[int, int]:
+    if max_tokens <= 0:
+        raise ValueError("Le nombre maximal de jetons doit être strictement positif")
+
+    size = int(max_tokens * CHARS_PER_TOKEN) // 10 * 10
+    size = max(MIN_CHUNK_CHARS, min(size, MAX_CHUNK_CHARS))
+
+    return size, size // 5
 
 
 @dataclass(frozen=True)
@@ -39,11 +50,9 @@ def index_document_text(
         if document is None:
             raise ValueError(f"Document introuvable : {document_id}")
 
-        chunks = chunk_text(
-            text,
-            chunk_size=EMBEDDING_CHUNK_SIZE,
-            overlap=EMBEDDING_CHUNK_OVERLAP,
-        )
+        backend = get_backend(config)
+        chunk_size, overlap = chunk_settings(backend.max_tokens)
+        chunks = chunk_text(text, chunk_size=chunk_size, overlap=overlap)
         embeddings = (
             embed_texts(
                 [chunk.text for chunk in chunks],
@@ -53,7 +62,7 @@ def index_document_text(
             if chunks
             else []
         )
-        model_name = get_backend(config).name
+        model_name = backend.name
 
         connection.execute(
             "DELETE FROM document_chunks WHERE document_id = ?",

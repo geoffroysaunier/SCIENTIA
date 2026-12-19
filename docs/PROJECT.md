@@ -345,7 +345,8 @@ SCIENTIA/
 - [ ] Génération : libérer le modèle d'embeddings avant de charger le modèle de langage (RAM limitée)
 - [ ] Génération : backend alternatif par serveur local compatible OpenAI (Ollama, serveur `llama.cpp`), qui exige d'autoriser `localhost` dans la garde réseau hors ligne
 - [ ] Profils : seuils de mémoire estimés (1,5B : 2300 Mio, 3B : 4300 Mio) à valider par mesure ; catalogue limité à deux modèles, à étendre après vérification des fichiers GGUF (certains sont fractionnés) ; pas de détection GPU ; pas de vérification d'intégrité des fichiers téléchargés ni de commande pour lister les modèles présents
-- [ ] Découpage modulable : `EMBEDDING_CHUNK_SIZE = 350` figé dans `ingest/indexing.py` (défaut de `chunk_text` : 1000) ; dériver taille et recouvrement du nombre maximal de jetons du modèle d'embeddings (MiniLM : environ 128) ; réindexation à prévoir au changement de modèle
+- [x] Découpage modulable : chaque backend d'embeddings déclare `max_tokens` ; `chunk_settings` (`ingest/indexing.py`) en déduit taille (2,75 caractères par jeton, plafond 1500) et recouvrement (20 %) ; MiniLM reste à 350 et 70
+- [ ] Réindexation : après un changement de modèle d'embeddings, les anciens fragments deviennent invisibles (filtre `embedding_model` de `search/semantic.py`) sans avertissement ; ajouter une détection des documents périmés et une commande de réindexation ; un changement de `CHARS_PER_TOKEN` n'est pas détecté non plus ; `max_tokens` reste codé en dur par backend
 - [ ] Contexte des réponses : `DEFAULT_WINDOW = 1` figé dans `chat/context.py` ; dériver le nombre de fragments voisins de la fenêtre de contexte (`context_tokens`) du modèle de génération
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
@@ -509,4 +510,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : interface de génération et réponses ancrées de `ask`, ou découpage modulable selon le modèle d'embeddings.
+À choisir : interface de génération et réponses ancrées de `ask`, ou commande de réindexation.
