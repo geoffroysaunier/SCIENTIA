@@ -296,12 +296,15 @@ SCIENTIA/
 - [x] Acquisition 6 : `scientia acquire stage ID` importe le PDF téléchargé dans la bibliothèque (titre de la suggestion), l'ajoute à la salle d'attente, journalise l'événement `acquis` (DOI et URL d'origine) et passe la suggestion au statut `en salle d'attente` ; test réel validé le 19 décembre 2026
 - [x] Ingestion CLI : `scientia ingest list|validate|process` ; `process` refuse tout élément non `validé` ; test réel du 19 décembre 2026 : document 1 (115 pages) indexé en 359 fragments en 5 s
 - [x] Qualité d'ingestion : normalisation du texte extrait (ligatures, césures) et découpage aux limites de mots ; test réel du 19 décembre 2026 : document 1 réindexé en 363 fragments
+- [x] Banc d'évaluation de la génération : `eval/generation.json` (13 questions, groupes de termes obligatoires, termes interdits) et `scripts/eval_generation.py` (modèle et reclasseur chargés une fois, refus comptés à part, réponses écrites dans le répertoire temporaire) ; génération déterministe (`temperature=0.0`) ; mesure du 20 décembre 2026 : Qwen 2.5 3B 11/13, environ 22 s par question à chaud ; le contrôle par termes ne valide pas l'exactitude, il faut relire les échecs
+- [x] Contexte de génération : `GENERATION_WINDOW = 1` (fragments voisins), car la formule de la chaleur stochastique se trouvait dans le fragment précédent ; coût mesuré : 22 s par question contre 16 s ; le nombre de passages reclassés (2 à 4) n'a aucun effet mesurable ; une consigne de prompt contre les renvois à des numéros d'équation a dégradé la réponse sur Jarzynski et a été abandonnée
 
 ### En cours
 
 - [~] Modèles IA locaux : enregistrement, persistance, liste et disponibilité ; intégration chat à consolider
 - [~] Chat scientifique : conversations, messages et réponses RAG enregistrées ; intégration modèle local à consolider
 - [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider
+- [~] Qualité de génération : cas restants du banc (théorème de fluctuation-dissipation, théorème de fluctuation quantique) ; Qwen 2.5 1,5B mesuré à 7/13 avant la fenêtre de contexte, non remesuré
 - [~] Calculs : unités et conversions présentes ; moteur de calcul à consolider
 - [~] Interface graphique : aperçu PDF disponible ; interface complète à construire
 
@@ -518,4 +521,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : génération dans les conversations de chat, ou évaluation de la qualité des réponses.
+Analyser les cas 4 et 8 du banc de génération (lire les passages envoyés au modèle pour savoir si le défaut vient du contexte ou de la formulation), puis ajouter `chat repl`.
