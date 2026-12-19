@@ -329,6 +329,8 @@ SCIENTIA/
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
 - [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
+- [ ] Embeddings : `embed_text` dérive un vecteur de 64 valeurs du hachage SHA-256 du texte, sans aucun sens sémantique ; la recherche et `ask` ne retrouvent donc pas les passages par similarité de sens ; à remplacer par un vrai modèle d'embeddings local
+- [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
 - [x] `pyproject.toml` : `readme = "README.md"` : README.md créé
