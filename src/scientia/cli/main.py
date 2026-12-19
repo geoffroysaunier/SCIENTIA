@@ -27,6 +27,7 @@ from scientia.chat.conversations import (
     list_chat_messages,
     list_conversations,
 )
+from scientia.chat.profiles import PROFILES, detect_hardware, recommend_profile
 from scientia.citations.citations import (
     count_citations,
     create_citation,
@@ -590,7 +591,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     acquire_subparsers = acquire_parser.add_subparsers(dest="acquire_command")
     models_parser = subparsers.add_parser(
-        "models", help="Gérer le modèle d'embeddings local"
+        "models", help="Gérer les modèles locaux"
     )
     models_subparsers = models_parser.add_subparsers(dest="models_command")
     models_fetch_parser = models_subparsers.add_parser(
@@ -600,6 +601,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--online",
         action="store_true",
         help="Autoriser l'accès réseau pour cet appel",
+    )
+    models_subparsers.add_parser(
+        "recommend",
+        help="Afficher le matériel détecté et le modèle de génération conseillé",
     )
     ingest_parser = subparsers.add_parser(
         "ingest",
@@ -1001,6 +1006,32 @@ def _run_models_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_models_recommend(args: argparse.Namespace) -> int:
+    hardware = detect_hardware()
+    profile = recommend_profile(hardware)
+
+    print(f"Mémoire totale : {hardware.total_ram_mib} Mio")
+    print(f"Mémoire disponible : {hardware.available_ram_mib} Mio")
+    print(f"Cœurs : {hardware.cpu_count}")
+
+    for candidate in PROFILES:
+        fits = candidate.min_available_mib <= hardware.available_ram_mib
+        verdict = "adapté" if fits else "trop lourd"
+        print(f"- {candidate.key} : {candidate.min_available_mib} Mio requis ({verdict})")
+
+    if profile is None:
+        smallest = min(PROFILES, key=lambda item: item.min_available_mib)
+        missing = smallest.min_available_mib - hardware.available_ram_mib
+        print(
+            f"Aucun profil ne tient : il manque {missing} Mio pour {smallest.key}. "
+            "Les réponses restent des extraits."
+        )
+    else:
+        print(f"Profil conseillé : {profile.key}")
+
+    return 0
+
+
 def _run_ingest_process(args: argparse.Namespace) -> int:
     config = AppConfig(data_dir=args.data_dir or default_data_dir())
     matches = [item for item in list_queue(config) if item.id == args.id]
@@ -1080,6 +1111,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "models":
         if args.models_command == "fetch":
             return _run_models_fetch(args)
+        if args.models_command == "recommend":
+            return _run_models_recommend(args)
         parser.parse_args(["models", "--help"])
     if args.command == "ingest":
         if args.ingest_command == "list":
