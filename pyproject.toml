@@ -38,6 +38,9 @@ dev = [
   "ruff>=0.6",
   "mypy>=1.10",
 ]
+generation = [
+  "llama-cpp-python>=0.3,<0.4",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

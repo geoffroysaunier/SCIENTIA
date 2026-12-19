@@ -1,0 +1,97 @@
+import importlib
+import os
+from pathlib import Path
+from typing import Any, Protocol
+
+from scientia.chat.generation_models import generation_model_path
+from scientia.chat.profiles import (
+    PROFILES,
+    HardwareInfo,
+    ModelProfile,
+    detect_hardware,
+    recommend_profile,
+)
+from scientia.core.config import AppConfig
+
+GENERATION_ENV = "SCIENTIA_GENERATION_MODEL"
+DISABLED = "none"
+
+
+class GenerationBackend(Protocol):
+    name: str
+
+    def generate(self, system: str, user: str, max_tokens: int = 400) -> str: ...
+
+
+class LlamaCppBackend:
+    def __init__(self, profile: ModelProfile, model_path: Path, threads: int, module: Any) -> None:
+        self.name = profile.key
+        self._profile = profile
+        self._model_path = model_path
+        self._threads = threads
+        self._module = module
+        self._llm: Any = None
+
+    def _load(self) -> Any:
+        if self._llm is None:
+            self._llm = self._module.Llama(
+                model_path=str(self._model_path),
+                n_ctx=self._profile.context_tokens,
+                n_threads=self._threads,
+                verbose=False,
+            )
+
+        return self._llm
+
+    def generate(self, system: str, user: str, max_tokens: int = 400) -> str:
+        output = self._load().create_chat_completion(
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            max_tokens=max_tokens,
+            temperature=0.0,
+        )
+
+        return str(output["choices"][0]["message"]["content"]).strip()
+
+
+def select_profile(hardware: HardwareInfo | None = None) -> ModelProfile | None:
+    wanted = os.environ.get(GENERATION_ENV)
+
+    if wanted == DISABLED:
+        return None
+
+    if wanted:
+        for profile in PROFILES:
+            if profile.key == wanted:
+                return profile
+
+        known = ", ".join(profile.key for profile in PROFILES)
+        raise ValueError(f"Modèle de génération inconnu : {wanted} (connus : {known})")
+
+    return recommend_profile(hardware or detect_hardware())
+
+
+def get_generation_backend(
+    config: AppConfig | None = None,
+    hardware: HardwareInfo | None = None,
+) -> GenerationBackend | None:
+    profile = select_profile(hardware)
+
+    if profile is None:
+        return None
+
+    model_path = generation_model_path(profile, config)
+
+    if not model_path.is_file():
+        return None
+
+    try:
+        module = importlib.import_module("llama_cpp")
+    except ImportError:
+        return None
+
+    threads = (hardware or detect_hardware()).cpu_count
+
+    return LlamaCppBackend(profile, model_path, threads, module)
