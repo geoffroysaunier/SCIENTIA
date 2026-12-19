@@ -334,7 +334,8 @@ SCIENTIA/
 - [x] Embeddings : modèle local `paraphrase-multilingual-MiniLM-L12-v2` (FastEmbed, ONNX, CPU, 384 dimensions) ; fragments de 350 caractères pour rester sous sa limite de 128 jetons ; modèle enregistré par fragment (`embedding_model`) ; backend `hash` réservé aux tests
 - [x] Modèle d'embeddings : `scientia models fetch --online` le télécharge dans `<data_dir>/models/fastembed` (permission `models:download`, refusé hors ligne) ; le chargement ultérieur reste local (`local_files_only`)
 - [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
-- [ ] Extraction : en-têtes et pieds de page mêlés au texte des fragments ; avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés)
+- [x] Extraction : en-têtes courants et numéros de page retirés avant concaténation (`ingest/headers.py`, règles sur première/dernière ligne de page) ; validé sur le livre Deffner et Campbell (50 fragments à en-tête de chapitre et 46 à en-tête de section ramenés à 0, 1028 → 1012 fragments)
+- [ ] Extraction : avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés) ; légendes et pieds de page sans numéro non traités
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -497,4 +498,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : nettoyage des en-têtes de page dans les fragments, option `--timeout` de `acquire download`, ou troncature des extraits dans les réponses de `ask`.
+À choisir : option `--timeout` de `acquire download`, ou troncature des extraits dans les réponses de `ask`.
