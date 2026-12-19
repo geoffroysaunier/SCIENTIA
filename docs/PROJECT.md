@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 431 passed
+**Tests actuels :** 436 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -295,6 +295,7 @@ SCIENTIA/
 - [x] Acquisition 5 : `scientia acquire download ID --allow-domain HOTE --online` (migration 14) : HTTPS, hôte approuvé à chaque appel, redirections revérifiées, taille maximale de 100 Mo, signature `%PDF`, lecture du PDF, nombre de pages, SHA-256, refus des doublons de la bibliothèque, enregistrement sous `acquisition_downloads`, alerte pour les PDF de 4 pages ou moins ; test réel validé le 18 décembre 2026 sur arXiv (115 pages)
 - [x] Acquisition 6 : `scientia acquire stage ID` importe le PDF téléchargé dans la bibliothèque (titre de la suggestion), l'ajoute à la salle d'attente, journalise l'événement `acquis` (DOI et URL d'origine) et passe la suggestion au statut `en salle d'attente` ; test réel validé le 19 décembre 2026
 - [x] Ingestion CLI : `scientia ingest list|validate|process` ; `process` refuse tout élément non `validé` ; test réel du 19 décembre 2026 : document 1 (115 pages) indexé en 359 fragments en 5 s
+- [x] Qualité d'ingestion : normalisation du texte extrait (ligatures, césures) et découpage aux limites de mots ; test réel du 19 décembre 2026 : document 1 réindexé en 363 fragments
 
 ### En cours
 
@@ -331,6 +332,7 @@ SCIENTIA/
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
 - [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
 - [ ] Embeddings : `embed_text` dérive un vecteur de 64 valeurs du hachage SHA-256 du texte, sans aucun sens sémantique ; la recherche et `ask` ne retrouvent donc pas les passages par similarité de sens ; à remplacer par un vrai modèle d'embeddings local
+- [ ] Extraction : en-têtes et pieds de page mêlés au texte des fragments ; avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés)
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -493,4 +495,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Contrôler la qualité du texte extrait et des fragments du document 1 (formules, polices Mathematica, avertissements fontTools).
+Remplacer les embeddings factices par un modèle local réel (choix du modèle, dépendances, autorisation réseau pour le téléchargement).

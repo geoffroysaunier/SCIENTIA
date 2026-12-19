@@ -7,6 +7,13 @@ class TextChunk:
     text: str
 
 
+def _last_space(text: str, low: int, high: int) -> int:
+    for position in range(high - 1, low - 1, -1):
+        if text[position].isspace():
+            return position
+    return -1
+
+
 def chunk_text(
     text: str,
     chunk_size: int = 1000,
@@ -34,6 +41,12 @@ def chunk_text(
 
     while start < len(text):
         end = start + chunk_size
+
+        if end < len(text) and not text[end].isspace():
+            cut = _last_space(text, start + chunk_size // 2, end)
+            if cut > 0:
+                end = cut
+
         chunk = text[start:end].strip()
 
         if chunk:
@@ -48,6 +61,16 @@ def chunk_text(
         if end >= len(text):
             break
 
-        start = end - overlap
+        next_start = end - overlap
+        position = next_start
+        while position < end and not text[position].isspace():
+            position += 1
+        if position < end:
+            next_start = position
+
+        if next_start <= start:
+            next_start = end
+
+        start = next_start
 
     return chunks

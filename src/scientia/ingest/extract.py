@@ -4,6 +4,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 from scientia.core.permissions import Permissions, check_permission
+from scientia.ingest.normalize import normalize_text
 
 
 @dataclass(frozen=True)
@@ -31,9 +32,11 @@ def extract_pdf_text(
 
     reader = PdfReader(file_path)
 
-    text = "\n".join(
-        page.extract_text() or ""
-        for page in reader.pages
+    text = normalize_text(
+        "\n".join(
+            page.extract_text() or ""
+            for page in reader.pages
+        )
     )
 
     return PdfText(

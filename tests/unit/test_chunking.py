@@ -39,3 +39,17 @@ def test_chunk_text_rejects_invalid_parameters():
 
     with pytest.raises(ValueError):
         chunk_text("Texte", chunk_size=100, overlap=-1)
+
+
+def test_chunk_text_cuts_on_word_boundaries():
+    words = [f"mot{number:03d}" for number in range(100)]
+    chunks = chunk_text(" ".join(words), chunk_size=50, overlap=10)
+
+    seen = set()
+    for chunk in chunks:
+        assert len(chunk.text) <= 50
+        for word in chunk.text.split():
+            assert word in words
+            seen.add(word)
+
+    assert seen == set(words)
