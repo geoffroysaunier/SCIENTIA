@@ -1,0 +1,74 @@
+[
+  {
+    "question": "Qu'est-ce que l'égalité de Jarzynski ?",
+    "expected": [
+      "1.2.3 Jarzynski equality and Crooks theorem",
+      "we arrive at, ⟨exp(−βW )⟩"
+    ]
+  },
+  {
+    "question": "Que dit le théorème de fluctuation de Crooks ?",
+    "expected": ["Crooks fluctuation theorem"]
+  },
+  {
+    "question": "Qu'est-ce que l'équation de Langevin et d'où vient-elle ?",
+    "expected": [
+      "in 1908 paul langevin",
+      "the langevin equation is a newtonian equation of motion"
+    ]
+  },
+  {
+    "question": "Qu'est-ce que le théorème de fluctuation-dissipation ?",
+    "expected": [
+      "which is the fluctuation-dissipation theorem",
+      "deriving the fluctuation-dissipation theorem"
+    ]
+  },
+  {
+    "question": "Qu'est-ce que la condition de bilan détaillé local ?",
+    "expected": ["local detailed balance condition"]
+  },
+  {
+    "question": "Comment définit-on le travail stochastique le long d'une trajectoire ?",
+    "expected": [
+      "uniquely defines the stochastic work for a single trajectory",
+      "natural definition of stochastic work"
+    ]
+  },
+  {
+    "question": "Comment définit-on la chaleur stochastique pour une trajectoire ?",
+    "expected": ["is the stochastic heat for a single trajectory"]
+  },
+  {
+    "question": "Comment démontre-t-on le théorème de fluctuation intégral dans le cas quantique ?",
+    "expected": ["to derive the integral fluctuation theorem"]
+  },
+  {
+    "question": "Que donne l'inégalité de Jensen appliquée aux exponentielles du travail ?",
+    "expected": [
+      "using jensen",
+      "inequality for exponentials",
+      "inequality further implies"
+    ]
+  },
+  {
+    "question": "Qu'est-ce que le principe de Landauer et qui l'a établi ?",
+    "expected": [
+      "rolf landauer in his landmark 1961 paper",
+      "established an absolute minimum cost",
+      "among the many consequences of"
+    ]
+  },
+  {
+    "question": "Quel lien y a-t-il entre l'équation de Langevin et le traitement d'Einstein du mouvement brownien ?",
+    "expected": ["is equivalent to einstein"]
+  },
+  {
+    "question": "Qu'est-ce que l'équation de Klein-Kramers ?",
+    "expected": ["the klein-kramers equation is an equation"]
+  },
+  {
+    "question": "Quelle est la version quantique modifiée de l'égalité de Jarzynski ?",
+    "expected": ["modified quantum jarzynski"]
+  }
+]
