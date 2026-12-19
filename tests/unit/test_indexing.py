@@ -2,7 +2,7 @@ import pytest
 
 from scientia.core.config import AppConfig
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.ingest.embeddings import EMBEDDING_DIMENSION
+from scientia.ingest.embeddings import HASH_DIMENSION
 from scientia.ingest.indexing import index_document_text, list_document_chunks
 from scientia.library.documents import import_document
 
@@ -32,7 +32,7 @@ def test_index_document_text_stores_chunks_and_embeddings(config, tmp_path):
     assert len(chunks) == 1
     assert chunks[0].document_id == document.id
     assert chunks[0].chunk_index == 0
-    assert len(chunks[0].embedding) == EMBEDDING_DIMENSION
+    assert len(chunks[0].embedding) == HASH_DIMENSION
 
     stored = list_document_chunks(document.id, config=config)
 

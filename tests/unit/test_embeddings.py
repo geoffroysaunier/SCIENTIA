@@ -3,7 +3,7 @@ import math
 import pytest
 
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.ingest.embeddings import EMBEDDING_DIMENSION, embed_text
+from scientia.ingest.embeddings import HASH_DIMENSION, embed_text
 
 
 def test_embed_text_returns_normalized_vector():
@@ -12,7 +12,7 @@ def test_embed_text_returns_normalized_vector():
         permissions=create_permissions("ingest:embed"),
     )
 
-    assert len(embedding) == EMBEDDING_DIMENSION
+    assert len(embedding) == HASH_DIMENSION
 
     norm = math.sqrt(sum(value * value for value in embedding))
 
