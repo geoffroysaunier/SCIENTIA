@@ -336,7 +336,8 @@ SCIENTIA/
 - [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
 - [x] Extraction : en-têtes courants et numéros de page retirés avant concaténation (`ingest/headers.py`, règles sur première/dernière ligne de page) ; validé sur le livre Deffner et Campbell (50 fragments à en-tête de chapitre et 46 à en-tête de section ramenés à 0, 1028 → 1012 fragments)
 - [ ] Extraction : avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés) ; légendes et pieds de page sans numéro non traités
-- [ ] Réponses `ask` : l'extrait est un fragment de 350 caractères, coupé en milieu de phrase et marqué par « … » (`chat/excerpt.py`) ; joindre les fragments voisins du meilleur passage, ou formuler la réponse, pour un contexte complet
+- [x] Réponses `ask` : le meilleur fragment est étendu à ses voisins (précédent et suivant) fusionnés sur leur recouvrement (`chat/context.py`, fenêtre 1, recouvrement minimal 20 caractères), extrait marqué par « … » (`chat/excerpt.py`) ; validé sur le livre Deffner et Campbell
+- [ ] Réponses `ask` : les citations listent les trois meilleurs fragments, pas les voisins ajoutés au passage ; le texte reste un extrait brut, sans formulation de réponse
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -499,4 +500,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : option `--timeout` de `acquire download`, ou contexte des réponses de `ask` (fragments voisins du meilleur passage).
+À choisir : option `--timeout` de `acquire download`, ou citations alignées sur le passage affiché.
