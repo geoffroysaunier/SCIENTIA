@@ -34,6 +34,7 @@ from scientia.chat.conversations import (
 from scientia.chat.generation import get_generation_backend
 from scientia.chat.generation_models import fetch_generation_model
 from scientia.chat.profiles import PROFILES, detect_hardware, recommend_profile
+from scientia.chat.repl import run_repl
 from scientia.citations.citations import (
     count_citations,
     create_citation,
@@ -181,6 +182,32 @@ def build_parser() -> argparse.ArgumentParser:
         "--content",
         required=True,
         help="Contenu du message",
+    )
+
+    repl_parser = chat_subparsers.add_parser(
+        "repl",
+        help="Poser plusieurs questions dans une conversation",
+    )
+    repl_target = repl_parser.add_mutually_exclusive_group(required=True)
+    repl_target.add_argument(
+        "--id",
+        type=int,
+        help="Identifiant d’une conversation existante",
+    )
+    repl_target.add_argument(
+        "--title",
+        help="Titre d’une nouvelle conversation",
+    )
+    repl_parser.add_argument(
+        "--limit",
+        type=int,
+        default=3,
+        help="Nombre de passages cités",
+    )
+    repl_parser.add_argument(
+        "--extract",
+        action="store_true",
+        help="Répondre avec un extrait, sans génération",
     )
 
     backup_parser = subparsers.add_parser(
@@ -1290,6 +1317,35 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             print(f"Message ajouté : {message.id}")
+
+        elif args.chat_command == "repl":
+            conversation_id = args.id
+
+            if conversation_id is None:
+                conversation_id = create_conversation(
+                    args.title,
+                    config=config,
+                    permissions=create_permissions("chat:write"),
+                ).id
+                print(f"Conversation créée : {conversation_id}")
+
+            run_repl(
+                conversation_id,
+                config=config,
+                permissions=create_permissions(
+                    "chat:answer",
+                    "chat:write",
+                    "chat:generate",
+                    "ingest:search",
+                    "ingest:embed",
+                    "ingest:process",
+                    "ingest:extract",
+                    "ingest:index",
+                ),
+                generation=None if args.extract else get_generation_backend(config),
+                reranker=get_reranker(config),
+                limit=args.limit,
+            )
 
     elif args.command == "backup":
         if args.backup_command == "create":
