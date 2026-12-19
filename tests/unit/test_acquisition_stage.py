@@ -3,7 +3,11 @@ from io import BytesIO
 import pytest
 from pypdf import PdfWriter
 
-from scientia.acquisition.candidates import refresh_availability, save_candidates
+from scientia.acquisition.candidates import (
+    list_candidates,
+    refresh_availability,
+    save_candidates,
+)
 from scientia.acquisition.stage import (
     STAGED_STATUS,
     StageRefusedError,
@@ -144,3 +148,12 @@ def test_stage_refuses_document_already_in_library(tmp_path):
     assert _one(
         config, "SELECT status FROM acquisition_candidates WHERE id = 1"
     ) == ("téléchargé",)
+
+
+def test_staged_candidates_can_be_listed_by_status(tmp_path):
+    config, _ = _downloaded(tmp_path)
+    stage_candidate(1, config, PERMS)
+
+    staged = list_candidates(status=STAGED_STATUS, config=config)
+
+    assert [candidate.id for candidate in staged] == [1]

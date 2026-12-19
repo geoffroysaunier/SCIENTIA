@@ -13,6 +13,7 @@ STATUSES = (
     "ouvert disponible",
     "à acquérir",
     "téléchargé",
+    "en salle d'attente",
     "en attente",
     "refusé",
 )

@@ -8,7 +8,7 @@
 **Statut global :** Socle et bibliothèque fonctionnels — consolidation en cours
 **Environnement :** WSL Ubuntu 26.04 · Python 3.14 · `.venv` · pytest · Git (CI : Linux, Windows, macOS)
 **Chemin :** `~/PROJECTS/SCIENTIA`
-**Tests actuels :** 417 passed
+**Tests actuels :** 425 passed
 
 **Légende :**
 - `[ ]` à faire
@@ -293,6 +293,7 @@ SCIENTIA/
 - [x] Acquisition 2b : `web find --save` (enregistrement sans doublons et détection des titres déjà en bibliothèque), `scientia acquire list [--status STATUT]` ; test réel validé le 18 décembre 2026
 - [x] Acquisition 3 et 4 : `web find --save` remplace `acquire suggest` ; classement automatique à l'enregistrement (`ouvert disponible` si lien PDF HTTPS, sinon `à acquérir` ; un lien présent ne garantit pas le texte intégral) ; `scientia acquire missing` (consultation hors ligne) ; test réel validé le 18 décembre 2026
 - [x] Acquisition 5 : `scientia acquire download ID --allow-domain HOTE --online` (migration 14) : HTTPS, hôte approuvé à chaque appel, redirections revérifiées, taille maximale de 100 Mo, signature `%PDF`, lecture du PDF, nombre de pages, SHA-256, refus des doublons de la bibliothèque, enregistrement sous `acquisition_downloads`, alerte pour les PDF de 4 pages ou moins ; test réel validé le 18 décembre 2026 sur arXiv (115 pages)
+- [x] Acquisition 6 : `scientia acquire stage ID` importe le PDF téléchargé dans la bibliothèque (titre de la suggestion), l'ajoute à la salle d'attente, journalise l'événement `acquis` (DOI et URL d'origine) et passe la suggestion au statut `en salle d'attente` ; test réel validé le 19 décembre 2026
 
 ### En cours
 
@@ -304,7 +305,6 @@ SCIENTIA/
 
 ### À faire
 
-- [ ] Acquisition 6 : ajout automatique à la salle d'attente (`queue.py`) avec traçabilité de la source
 - [ ] Acquisition 7 : extraction de texte EPUB (l'extracteur actuel ne gère que les PDF)
 - [ ] Acquisition 8 : sources de livres complets en accès ouvert, après validation de chacune
 
@@ -490,4 +490,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Acquisition 6 : ajout d'un candidat téléchargé à la salle d'attente, avec traçabilité de la source.
+Ingestion du premier document de la salle d'attente (extraction du texte et découpage).
