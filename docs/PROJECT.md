@@ -337,7 +337,8 @@ SCIENTIA/
 - [x] Extraction : en-têtes courants et numéros de page retirés avant concaténation (`ingest/headers.py`, règles sur première/dernière ligne de page) ; validé sur le livre Deffner et Campbell (50 fragments à en-tête de chapitre et 46 à en-tête de section ramenés à 0, 1028 → 1012 fragments)
 - [ ] Extraction : avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés) ; légendes et pieds de page sans numéro non traités
 - [x] Réponses `ask` : le meilleur fragment est étendu à ses voisins (précédent et suivant) fusionnés sur leur recouvrement (`chat/context.py`, fenêtre 1, recouvrement minimal 20 caractères), extrait marqué par « … » (`chat/excerpt.py`) ; validé sur le livre Deffner et Campbell
-- [ ] Réponses `ask` : les citations listent les trois meilleurs fragments, pas les voisins ajoutés au passage ; le texte reste un extrait brut, sans formulation de réponse
+- [x] Réponses `ask` : citations alignées sur le passage affiché (fragment principal avec son score, voisins marqués « contexte » sans score ; `AnswerCitation.score` optionnel)
+- [ ] Réponses `ask` : le texte reste un extrait brut du livre, sans formulation de réponse ; les équations extraites du PDF sont éclatées sur plusieurs lignes
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -500,4 +501,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : option `--timeout` de `acquire download`, ou citations alignées sur le passage affiché.
+À choisir : option `--timeout` de `acquire download`, ou formulation des réponses de `ask`.
