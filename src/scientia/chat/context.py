@@ -68,3 +68,36 @@ def build_passage(
         text=merge_overlapping([row[1] for row in rows]),
         chunk_ids=[row[0] for row in rows],
     )
+
+
+MAX_CONTEXT_CHARS = 3600
+
+
+def select_passages(
+    results: list[ChunkSearchResult],
+    config=None,
+    max_passages: int = 3,
+    max_chars: int = MAX_CONTEXT_CHARS,
+    window: int = DEFAULT_WINDOW,
+) -> list[tuple[ChunkSearchResult, Passage]]:
+    selected: list[tuple[ChunkSearchResult, Passage]] = []
+    used_ids: set[int] = set()
+    total = 0
+
+    for result in results:
+        if len(selected) >= max_passages:
+            break
+
+        passage = build_passage(result, config=config, window=window)
+
+        if used_ids.intersection(passage.chunk_ids):
+            continue
+
+        if selected and total + len(passage.text) > max_chars:
+            continue
+
+        selected.append((result, passage))
+        used_ids.update(passage.chunk_ids)
+        total += len(passage.text)
+
+    return selected

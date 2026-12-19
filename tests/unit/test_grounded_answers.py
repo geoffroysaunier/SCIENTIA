@@ -72,6 +72,7 @@ def test_generated_answer_is_grounded_on_the_passage(config):
     assert answer.citations
     system, user, _ = generation.calls[0]
     assert "uniquement" in system
+    assert user.startswith("Passage 1 :")
     assert "Alpha beta gamma" in user
     assert "Question : Alpha beta gamma delta" in user
 

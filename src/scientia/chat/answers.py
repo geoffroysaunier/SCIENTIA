@@ -1,7 +1,7 @@
 import sys
 from dataclasses import dataclass
 
-from scientia.chat.context import build_passage
+from scientia.chat.context import select_passages
 from scientia.chat.conversations import add_chat_message
 from scientia.chat.excerpt import format_excerpt
 from scientia.chat.generation import GenerationBackend
@@ -30,8 +30,9 @@ class ConversationAnswer:
 
 SYSTEM_PROMPT = (
     "Tu es un assistant scientifique. Réponds en français, en trois phrases au maximum, "
-    "uniquement à partir du passage fourni. N'ajoute aucune information extérieure. "
-    "Si le passage ne permet pas de répondre à la question, réponds exactement : "
+    "uniquement à partir des passages fournis. N'ajoute aucune information extérieure. "
+    "Donne d'abord la définition générale lorsqu'elle figure dans les passages. "
+    "Si les passages ne permettent pas de répondre à la question, réponds exactement : "
     "Information non vérifiable."
 )
 REFUSAL_MARKER = "information non vérifiable"
@@ -44,13 +45,16 @@ MAX_ANSWER_TOKENS = 300
 
 def _generate_answer(
     question: str,
-    passage_text: str,
+    passage_texts: list[str],
     generation: GenerationBackend,
     permissions: Permissions | None,
 ) -> str | None:
     check_permission(permissions or Permissions(), "chat:generate")
 
-    user = f"Passage :\n{passage_text}\n\nQuestion : {question}"
+    blocks = "\n\n".join(
+        f"Passage {number} :\n{text}" for number, text in enumerate(passage_texts, 1)
+    )
+    user = f"{blocks}\n\nQuestion : {question}"
 
     try:
         text = generation.generate(SYSTEM_PROMPT, user, MAX_ANSWER_TOKENS).strip()
@@ -83,7 +87,7 @@ def answer_question(
         question,
         config=config,
         permissions=permissions,
-        limit=limit,
+        limit=limit if generation is None else max(limit * 4, 12),
     )
 
     if not results:
@@ -96,21 +100,25 @@ def answer_question(
             citations=[],
         )
 
-    best = results[0]
-
-    passage = build_passage(best, config=config)
+    selected = select_passages(
+        results,
+        config=config,
+        max_passages=1 if generation is None else limit,
+    )
+    passage_texts = [passage.text for _, passage in selected]
 
     citations = [
         AnswerCitation(
-            document_id=best.document_id,
+            document_id=result.document_id,
             chunk_id=chunk_id,
-            score=best.score if chunk_id == best.chunk_id else None,
+            score=result.score if chunk_id == result.chunk_id else None,
         )
+        for result, passage in selected
         for chunk_id in passage.chunk_ids
     ]
 
     if generation is not None:
-        generated = _generate_answer(question, passage.text, generation, permissions)
+        generated = _generate_answer(question, passage_texts, generation, permissions)
 
         if generated == REFUSAL_TEXT:
             return Answer(question=question, text=REFUSAL_TEXT, citations=[])
@@ -120,7 +128,7 @@ def answer_question(
                 question=question,
                 text=(
                     f"Réponse générée localement ({generation.name}) "
-                    f"à partir d'un passage indexé : {generated}"
+                    f"à partir de {len(selected)} passage(s) indexé(s) : {generated}"
                 ),
                 citations=citations,
             )
@@ -129,7 +137,7 @@ def answer_question(
         question=question,
         text=(
             f"Réponse provisoire fondée sur un passage indexé : "
-            f"{format_excerpt(passage.text)}"
+            f"{format_excerpt(passage_texts[0])}"
         ),
         citations=citations,
     )
