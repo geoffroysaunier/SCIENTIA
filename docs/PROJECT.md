@@ -330,7 +330,7 @@ SCIENTIA/
 - [ ] `web fetch` renvoie le HTML brut (scripts et styles compris) : extraire le texte visible avant toute intégration à la recherche ou aux citations
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
-- [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
+- [x] `scientia acquire download --timeout SECONDES` : délai configurable, défaut `PDF_TIMEOUT` (60 s), valeur positive et finie exigée
 - [x] Embeddings : modèle local `paraphrase-multilingual-MiniLM-L12-v2` (FastEmbed, ONNX, CPU, 384 dimensions) ; fragments de 350 caractères pour rester sous sa limite de 128 jetons ; modèle enregistré par fragment (`embedding_model`) ; backend `hash` réservé aux tests
 - [x] Modèle d'embeddings : `scientia models fetch --online` le télécharge dans `<data_dir>/models/fastembed` (permission `models:download`, refusé hors ligne) ; le chargement ultérieur reste local (`local_files_only`)
 - [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
@@ -509,4 +509,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : interface de génération et réponses ancrées de `ask`, découpage modulable selon le modèle d'embeddings, ou option `--timeout` de `acquire download`.
+À choisir : interface de génération et réponses ancrées de `ask`, ou découpage modulable selon le modèle d'embeddings.

@@ -12,7 +12,11 @@ from scientia.acquisition.candidates import (
     refresh_availability,
     save_candidates,
 )
-from scientia.acquisition.download import DownloadRefusedError, download_candidate
+from scientia.acquisition.download import (
+    PDF_TIMEOUT,
+    DownloadRefusedError,
+    download_candidate,
+)
 from scientia.acquisition.stage import stage_candidate
 from scientia.backup.backup import (
     create_backup,
@@ -666,6 +670,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Autoriser l'accès réseau pour cet appel",
     )
+    acquire_download_parser.add_argument(
+        "--timeout",
+        type=_positive_float,
+        default=None,
+        metavar="SECONDES",
+        help=f"Délai maximal du téléchargement en secondes (défaut : {PDF_TIMEOUT:g})",
+    )
     acquire_list_parser.add_argument(
         "--status",
         choices=STATUSES,
@@ -909,10 +920,24 @@ def _run_acquire_missing(args: argparse.Namespace) -> int:
 SHORT_PDF_PAGES = 4
 
 
+def _positive_float(value: str) -> float:
+    try:
+        number = float(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"nombre attendu : {value}") from error
+
+    if not 0 < number < float("inf"):
+        raise argparse.ArgumentTypeError("le délai doit être un nombre positif fini")
+
+    return number
+
+
 def _run_acquire_download(args: argparse.Namespace) -> int:
     online = args.online
     data_dir = args.data_dir or default_data_dir()
     config = AppConfig(data_dir=data_dir, offline_only=not online)
+    requested = getattr(args, "timeout", None)
+    timeout = PDF_TIMEOUT if requested is None else requested
     try:
         result = download_candidate(
             args.id,
@@ -920,6 +945,7 @@ def _run_acquire_download(args: argparse.Namespace) -> int:
             create_permissions("web:fetch", "acquisition:download"),
             OfflinePolicy(offline_only=not online),
             config,
+            timeout=timeout,
         )
     except (
         PermissionDenied,
