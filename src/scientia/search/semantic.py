@@ -6,6 +6,7 @@ from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.embeddings import embed_text, get_backend
 from scientia.ingest.reindex import reindex_stale_documents
+from scientia.search.lexical import HYBRID_CANDIDATES, fuse_rankings, lexical_rank
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ def search_chunks(
     config=None,
     permissions: Permissions | None = None,
     limit: int = 5,
+    hybrid: bool = True,
 ) -> list[ChunkSearchResult]:
     check_permission(permissions or Permissions(), "ingest:search")
 
@@ -86,10 +88,21 @@ def search_chunks(
                 )
             )
 
-        results.sort(
-            key=lambda result: result.score,
-            reverse=True,
+        results.sort(key=lambda result: result.score, reverse=True)
+
+        lexical_ids = (
+            lexical_rank(connection, query, model_name, HYBRID_CANDIDATES) if hybrid else []
         )
+
+        if lexical_ids:
+            fused = fuse_rankings(
+                [[item.chunk_id for item in results[:HYBRID_CANDIDATES]], lexical_ids]
+            )
+            results = sorted(
+                (item for item in results if item.chunk_id in fused),
+                key=lambda item: fused[item.chunk_id],
+                reverse=True,
+            )
 
         return results[:limit]
     finally:

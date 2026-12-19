@@ -344,6 +344,51 @@ def _migration_16_chunks_per_model(connection: sqlite3.Connection) -> None:
     connection.execute("ALTER TABLE document_chunks_new RENAME TO document_chunks")
 
 
+def _migration_17_chunks_fulltext(connection: sqlite3.Connection) -> None:
+    exists = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE name = 'chunks_fts'"
+    ).fetchone()
+
+    if exists is not None:
+        return
+
+    connection.execute(
+        """
+        CREATE VIRTUAL TABLE chunks_fts USING fts5(
+            text,
+            content='document_chunks',
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
+        )
+        """
+    )
+    connection.execute(
+        """
+        CREATE TRIGGER chunks_fts_insert AFTER INSERT ON document_chunks BEGIN
+            INSERT INTO chunks_fts(rowid, text) VALUES (new.id, new.text);
+        END
+        """
+    )
+    connection.execute(
+        """
+        CREATE TRIGGER chunks_fts_delete AFTER DELETE ON document_chunks BEGIN
+            INSERT INTO chunks_fts(chunks_fts, rowid, text)
+            VALUES ('delete', old.id, old.text);
+        END
+        """
+    )
+    connection.execute(
+        """
+        CREATE TRIGGER chunks_fts_update AFTER UPDATE ON document_chunks BEGIN
+            INSERT INTO chunks_fts(chunks_fts, rowid, text)
+            VALUES ('delete', old.id, old.text);
+            INSERT INTO chunks_fts(rowid, text) VALUES (new.id, new.text);
+        END
+        """
+    )
+    connection.execute("INSERT INTO chunks_fts(chunks_fts) VALUES ('rebuild')")
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -361,6 +406,7 @@ MIGRATIONS: list[Migration] = [
     _migration_14_acquisition_downloads,
     _migration_15_chunk_embedding_model,
     _migration_16_chunks_per_model,
+    _migration_17_chunks_fulltext,
 ]
 
 

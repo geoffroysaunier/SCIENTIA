@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 from scientia.core.database import connect
@@ -88,6 +89,9 @@ def select_passages(
         if len(selected) >= max_passages:
             break
 
+        if is_reference_chunk(result.text):
+            continue
+
         passage = build_passage(result, config=config, window=window)
 
         if used_ids.intersection(passage.chunk_ids):
@@ -101,3 +105,10 @@ def select_passages(
         total += len(passage.text)
 
     return selected
+
+
+_REFERENCE_MARKERS = re.compile(r"\b\d{1,4}:\d{2,}\b|Phys\. Rev\.|arXiv:")
+
+
+def is_reference_chunk(text: str) -> bool:
+    return len(_REFERENCE_MARKERS.findall(text)) >= 2
