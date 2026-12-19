@@ -3,10 +3,13 @@ import re
 import sys
 from pathlib import Path
 
-from scientia.chat.context import is_reference_chunk
+from scientia.chat.context import is_reference_chunk, select_passages
 from scientia.core.config import default_config
 from scientia.core.permissions import create_permissions
 from scientia.search.semantic import search_chunks
+
+WEIGHTS = (0.25, 0.5, 0.75, 1.0)
+CONTEXT_PASSAGES = 3
 
 
 def normalize(text: str) -> str:
@@ -28,13 +31,28 @@ def first_hit(results, expected: list[str]) -> int | None:
     return None
 
 
-def main(path: str = "eval/retrieval.json", depth: int = 10) -> None:
+def in_context(results, expected: list[str], config) -> bool:
+    targets = [normalize(item) for item in expected]
+    selected = select_passages(results, config=config, max_passages=CONTEXT_PASSAGES)
+
+    return any(
+        target in normalize(passage.text)
+        for _, passage in selected
+        for target in targets
+    )
+
+
+def main(path: str = "eval/retrieval.json", depth: int = 12) -> None:
     cases = json.loads(Path(path).read_text(encoding="utf-8"))
     config = default_config()
     permissions = create_permissions("ingest:search", "ingest:embed")
 
-    for hybrid in (False, True):
+    modes = [("vectoriel", False, 1.0)]
+    modes += [(f"hybride w={weight}", True, weight) for weight in WEIGHTS]
+
+    for label, hybrid, weight in modes:
         ranks = []
+        context_hits = []
 
         for case in cases:
             results = search_chunks(
@@ -43,14 +61,23 @@ def main(path: str = "eval/retrieval.json", depth: int = 10) -> None:
                 permissions=permissions,
                 limit=depth,
                 hybrid=hybrid,
+                lexical_weight=weight,
             )
-            ranks.append(first_hit(results, case["expected"]))
+            ranks.append(first_hit(results[:10], case["expected"]))
+            context_hits.append(in_context(results, case["expected"], config))
 
         found = [rank for rank in ranks if rank is not None]
-        recall = sum(1 for rank in found if rank <= 5) / len(ranks)
-        mrr = sum(1 / rank for rank in found) / len(ranks)
-        label = "hybride" if hybrid else "vectoriel"
-        print(f"{label:10} rappel@5={recall:.2f}  MRR={mrr:.2f}  rangs={ranks}")
+        total = len(ranks)
+        at1 = sum(1 for rank in found if rank <= 1) / total
+        at5 = sum(1 for rank in found if rank <= 5) / total
+        at10 = len(found) / total
+        mrr = sum(1 / rank for rank in found) / total
+        context = sum(context_hits) / total
+        flags = "".join("█" if hit else "·" for hit in context_hits)
+        print(
+            f"{label:16} @1={at1:.2f} @5={at5:.2f} @10={at10:.2f} "
+            f"MRR={mrr:.2f} ctx3={context:.2f} {flags}"
+        )
 
 
 if __name__ == "__main__":

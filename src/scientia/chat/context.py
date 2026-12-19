@@ -112,3 +112,8 @@ _REFERENCE_MARKERS = re.compile(r"\b\d{1,4}:\d{2,}\b|Phys\. Rev\.|arXiv:")
 
 def is_reference_chunk(text: str) -> bool:
     return len(_REFERENCE_MARKERS.findall(text)) >= 2
+
+
+GENERATION_PASSAGES = 6
+GENERATION_WINDOW = 0
+GENERATION_CANDIDATES = 24

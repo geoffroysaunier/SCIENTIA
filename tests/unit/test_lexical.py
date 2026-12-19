@@ -102,3 +102,9 @@ def test_hybrid_search_promotes_the_lexical_match(config):
     )
 
     assert "zyxwvut" in results[0].text
+
+
+def test_rrf_weights_scale_each_ranking():
+    scores = fuse_rankings([[1], [2]], weights=[1.0, 0.5])
+
+    assert scores[1] > scores[2]

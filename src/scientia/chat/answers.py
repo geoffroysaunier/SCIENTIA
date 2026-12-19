@@ -1,7 +1,13 @@
 import sys
 from dataclasses import dataclass
 
-from scientia.chat.context import select_passages
+from scientia.chat.context import (
+    DEFAULT_WINDOW,
+    GENERATION_CANDIDATES,
+    GENERATION_PASSAGES,
+    GENERATION_WINDOW,
+    select_passages,
+)
 from scientia.chat.conversations import add_chat_message
 from scientia.chat.excerpt import format_excerpt
 from scientia.chat.generation import GenerationBackend
@@ -87,7 +93,7 @@ def answer_question(
         question,
         config=config,
         permissions=permissions,
-        limit=limit if generation is None else max(limit * 4, 12),
+        limit=limit if generation is None else max(limit * 4, GENERATION_CANDIDATES),
     )
 
     if not results:
@@ -103,7 +109,8 @@ def answer_question(
     selected = select_passages(
         results,
         config=config,
-        max_passages=1 if generation is None else limit,
+        max_passages=1 if generation is None else max(limit, GENERATION_PASSAGES),
+        window=DEFAULT_WINDOW if generation is None else GENERATION_WINDOW,
     )
     passage_texts = [passage.text for _, passage in selected]
 

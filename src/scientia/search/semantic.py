@@ -42,6 +42,7 @@ def search_chunks(
     permissions: Permissions | None = None,
     limit: int = 5,
     hybrid: bool = True,
+    lexical_weight: float = 1.0,
 ) -> list[ChunkSearchResult]:
     check_permission(permissions or Permissions(), "ingest:search")
 
@@ -96,7 +97,8 @@ def search_chunks(
 
         if lexical_ids:
             fused = fuse_rankings(
-                [[item.chunk_id for item in results[:HYBRID_CANDIDATES]], lexical_ids]
+                [[item.chunk_id for item in results[:HYBRID_CANDIDATES]], lexical_ids],
+                weights=[1.0, lexical_weight],
             )
             results = sorted(
                 (item for item in results if item.chunk_id in fused),
