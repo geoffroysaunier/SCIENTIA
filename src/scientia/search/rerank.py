@@ -1,6 +1,8 @@
 import gc
 import importlib
 import os
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -14,6 +16,42 @@ RERANK_MODULE = "fastembed.rerank.cross_encoder"
 RERANK_ENV = "SCIENTIA_RERANKER"
 DISABLED = "none"
 RERANK_CANDIDATES = 12
+RERANK_THREADS_ENV = "SCIENTIA_RERANK_THREADS"
+RERANK_BATCH_ENV = "SCIENTIA_RERANK_BATCH"
+RERANK_BATCH_SIZE = 2
+
+
+@dataclass(frozen=True)
+class RerankSettings:
+    threads: int | None = None
+    batch_size: int = RERANK_BATCH_SIZE
+
+
+def _positive_int(environ: Mapping[str, str], name: str) -> int | None:
+    value = environ.get(name)
+
+    if value is None or not value.strip():
+        return None
+
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+
+    if number < 1:
+        raise ValueError(
+            f"{name} doit être un entier strictement positif : {value!r}"
+        )
+
+    return number
+
+
+def rerank_settings(environ: Mapping[str, str] | None = None) -> RerankSettings:
+    values = os.environ if environ is None else environ
+    threads = _positive_int(values, RERANK_THREADS_ENV) or os.cpu_count()
+    batch_size = _positive_int(values, RERANK_BATCH_ENV) or RERANK_BATCH_SIZE
+
+    return RerankSettings(threads=threads, batch_size=batch_size)
 
 
 class Reranker(Protocol):
@@ -27,9 +65,15 @@ class Reranker(Protocol):
 class FastEmbedReranker:
     name = RERANK_MODEL
 
-    def __init__(self, cache_dir: Path, module: Any) -> None:
+    def __init__(
+        self,
+        cache_dir: Path,
+        module: Any,
+        settings: RerankSettings | None = None,
+    ) -> None:
         self._cache_dir = cache_dir
         self._module = module
+        self._settings = settings or RerankSettings()
         self._encoder: Any = None
 
     def _load(self) -> Any:
@@ -38,6 +82,7 @@ class FastEmbedReranker:
                 model_name=RERANK_MODEL,
                 cache_dir=str(self._cache_dir),
                 local_files_only=True,
+                threads=self._settings.threads,
             )
 
         return self._encoder
@@ -46,7 +91,11 @@ class FastEmbedReranker:
         if not documents:
             return []
 
-        return [float(value) for value in self._load().rerank(query, documents)]
+        scores = self._load().rerank(
+            query, documents, batch_size=self._settings.batch_size
+        )
+
+        return [float(value) for value in scores]
 
     def close(self) -> None:
         self._encoder = None
@@ -88,7 +137,7 @@ def get_reranker(config: AppConfig | None = None) -> Reranker | None:
     except ImportError:
         return None
 
-    return FastEmbedReranker(cache_dir, module)
+    return FastEmbedReranker(cache_dir, module, rerank_settings())
 
 
 def rerank_results(

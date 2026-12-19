@@ -4,6 +4,7 @@ from scientia.core.config import AppConfig
 from scientia.search.rerank import (
     RERANK_ENV,
     FastEmbedReranker,
+    RerankSettings,
     get_reranker,
     rerank_cache_dir,
     rerank_results,
@@ -22,10 +23,14 @@ class FakeReranker:
 
 
 class FakeEncoder:
-    def __init__(self, model_name, cache_dir, local_files_only=False):
+    def __init__(self, model_name, cache_dir, local_files_only=False, threads=None):
         self.local_files_only = local_files_only
+        self.threads = threads
+        self.batch_size = None
 
-    def rerank(self, query, documents):
+    def rerank(self, query, documents, batch_size=64):
+        self.batch_size = batch_size
+
         return iter([0.1] * (len(documents) - 1) + [0.9])
 
 
@@ -84,11 +89,15 @@ def test_get_reranker_can_be_disabled(tmp_path, monkeypatch):
 
 
 def test_fastembed_reranker_loads_lazily_offline_and_can_be_closed(tmp_path):
-    reranker = FastEmbedReranker(tmp_path, FakeModule)
+    reranker = FastEmbedReranker(
+        tmp_path, FakeModule, RerankSettings(threads=6, batch_size=3)
+    )
 
     assert reranker.score("q", []) == []
     assert reranker.score("q", ["a", "b"]) == pytest.approx([0.1, 0.9])
     assert reranker._encoder.local_files_only is True
+    assert reranker._encoder.threads == 6
+    assert reranker._encoder.batch_size == 3
 
     reranker.close()
 
