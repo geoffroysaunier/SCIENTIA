@@ -73,6 +73,24 @@ def select_profile(hardware: HardwareInfo | None = None) -> ModelProfile | None:
     return recommend_profile(hardware or detect_hardware())
 
 
+def _downloaded_fallback(
+    profile: ModelProfile, config: AppConfig | None
+) -> tuple[ModelProfile, Path] | None:
+    smaller = sorted(
+        (item for item in PROFILES if item.min_available_mib < profile.min_available_mib),
+        key=lambda item: item.min_available_mib,
+        reverse=True,
+    )
+
+    for candidate in smaller:
+        path = generation_model_path(candidate, config)
+
+        if path.is_file():
+            return candidate, path
+
+    return None
+
+
 def get_generation_backend(
     config: AppConfig | None = None,
     hardware: HardwareInfo | None = None,
@@ -85,7 +103,15 @@ def get_generation_backend(
     model_path = generation_model_path(profile, config)
 
     if not model_path.is_file():
-        return None
+        if os.environ.get(GENERATION_ENV):
+            return None
+
+        fallback = _downloaded_fallback(profile, config)
+
+        if fallback is None:
+            return None
+
+        profile, model_path = fallback
 
     try:
         module = importlib.import_module("llama_cpp")
