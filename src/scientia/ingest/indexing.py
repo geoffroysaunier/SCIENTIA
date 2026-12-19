@@ -4,7 +4,11 @@ from dataclasses import dataclass
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.chunking import chunk_text
-from scientia.ingest.embeddings import embed_text
+from scientia.ingest.embeddings import embed_texts, get_backend
+
+# Le modèle d'embeddings ne lit que 128 jetons (environ 400 caractères).
+EMBEDDING_CHUNK_SIZE = 350
+EMBEDDING_CHUNK_OVERLAP = 70
 
 
 @dataclass(frozen=True)
@@ -35,31 +39,42 @@ def index_document_text(
         if document is None:
             raise ValueError(f"Document introuvable : {document_id}")
 
+        chunks = chunk_text(
+            text,
+            chunk_size=EMBEDDING_CHUNK_SIZE,
+            overlap=EMBEDDING_CHUNK_OVERLAP,
+        )
+        embeddings = (
+            embed_texts(
+                [chunk.text for chunk in chunks],
+                permissions=permissions,
+                config=config,
+            )
+            if chunks
+            else []
+        )
+        model_name = get_backend(config).name
+
         connection.execute(
             "DELETE FROM document_chunks WHERE document_id = ?",
             (document_id,),
         )
 
-        chunks = chunk_text(text)
         indexed: list[IndexedChunk] = []
 
-        for chunk in chunks:
-            embedding = embed_text(
-                chunk.text,
-                permissions=permissions,
-            )
-
+        for chunk, embedding in zip(chunks, embeddings, strict=True):
             cursor = connection.execute(
                 """
                 INSERT INTO document_chunks
-                    (document_id, chunk_index, text, embedding)
-                VALUES (?, ?, ?, ?)
+                    (document_id, chunk_index, text, embedding, embedding_model)
+                VALUES (?, ?, ?, ?, ?)
                 """,
                 (
                     document_id,
                     chunk.index,
                     chunk.text,
                     json.dumps(embedding),
+                    model_name,
                 ),
             )
 

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
-from scientia.ingest.embeddings import embed_text
+from scientia.ingest.embeddings import embed_text, get_backend
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,9 @@ def search_chunks(
     query_embedding = embed_text(
         query,
         permissions=permissions,
+        config=config,
     )
+    model_name = get_backend(config).name
 
     connection = connect(config)
 
@@ -60,7 +62,9 @@ def search_chunks(
             """
             SELECT id, document_id, chunk_index, text, embedding
             FROM document_chunks
-            """
+            WHERE embedding_model = ?
+            """,
+            (model_name,),
         ).fetchall()
 
         results: list[ChunkSearchResult] = []
