@@ -80,7 +80,7 @@ def _generate_answer(
     return text
 
 
-def _rerank(question, results, reranker):
+def _rerank(question, results, reranker, release=True):
     pool = [item for item in results if not is_reference_chunk(item.text)]
     pool = pool[:RERANK_CANDIDATES]
 
@@ -93,7 +93,8 @@ def _rerank(question, results, reranker):
         )
         return results
     finally:
-        reranker.close()
+        if release:
+            reranker.close()
 
     return [item for item, _ in ranked]
 
@@ -105,6 +106,7 @@ def answer_question(
     limit: int = 3,
     generation: GenerationBackend | None = None,
     reranker: Reranker | None = None,
+    release_reranker: bool = True,
 ) -> Answer:
     check_permission(permissions or Permissions(), "chat:answer")
 
@@ -131,7 +133,7 @@ def answer_question(
         )
 
     if reranker is not None:
-        results = _rerank(question, results, reranker)
+        results = _rerank(question, results, reranker, release_reranker)
 
     context_passages = (
         RERANKED_PASSAGES if reranker is not None else GENERATION_PASSAGES
@@ -196,6 +198,9 @@ def answer_in_conversation(
     config=None,
     permissions: Permissions | None = None,
     limit: int = 3,
+    generation: GenerationBackend | None = None,
+    reranker: Reranker | None = None,
+    release_reranker: bool = True,
 ) -> ConversationAnswer:
     check_permission(permissions or Permissions(), "chat:answer")
     check_permission(permissions or Permissions(), "chat:write")
@@ -205,6 +210,9 @@ def answer_in_conversation(
         config=config,
         permissions=permissions,
         limit=limit,
+        generation=generation,
+        reranker=reranker,
+        release_reranker=release_reranker,
     )
 
     user_message = add_chat_message(

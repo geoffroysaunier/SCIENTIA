@@ -101,3 +101,18 @@ def test_a_failing_reranker_falls_back_to_the_hybrid_order(config):
     assert "zyxwvut" in generation.users[0]
     assert reranker.closed == 1
     assert answer.text.startswith("Réponse générée localement (fake)")
+
+
+def test_the_reranker_stays_loaded_when_the_session_keeps_it(config):
+    reranker = AvoidingReranker()
+
+    answer_question(
+        "zyxwvut",
+        config=config,
+        permissions=PERMISSIONS,
+        generation=FakeGeneration(),
+        reranker=reranker,
+        release_reranker=False,
+    )
+
+    assert reranker.closed == 0
