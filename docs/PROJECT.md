@@ -331,7 +331,9 @@ SCIENTIA/
 - [ ] `--online` : `block_socket` étant irréversible dans le processus, il n'est pas appelé pour cette commande ; la protection repose sur la liste de domaines et les contrôles de `fetch_page`
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
 - [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
-- [ ] Embeddings : `embed_text` dérive un vecteur de 64 valeurs du hachage SHA-256 du texte, sans aucun sens sémantique ; la recherche et `ask` ne retrouvent donc pas les passages par similarité de sens ; à remplacer par un vrai modèle d'embeddings local
+- [x] Embeddings : modèle local `paraphrase-multilingual-MiniLM-L12-v2` (FastEmbed, ONNX, CPU, 384 dimensions) ; fragments de 350 caractères pour rester sous sa limite de 128 jetons ; modèle enregistré par fragment (`embedding_model`) ; backend `hash` réservé aux tests
+- [ ] Modèle d'embeddings : aucune commande de téléchargement ; le modèle doit être présent dans `<data_dir>/models/fastembed`, sinon `EmbeddingModelUnavailable`
+- [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
 - [ ] Extraction : en-têtes et pieds de page mêlés au texte des fragments ; avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés)
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
@@ -495,4 +497,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Remplacer les embeddings factices par un modèle local réel (choix du modèle, dépendances, autorisation réseau pour le téléchargement).
+Ajouter une commande explicite de téléchargement du modèle d'embeddings, refusée tant que `offline_only` est actif.
