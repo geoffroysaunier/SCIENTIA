@@ -4,6 +4,7 @@ from pathlib import Path
 from pypdf import PdfReader
 
 from scientia.core.permissions import Permissions, check_permission
+from scientia.ingest.headers import strip_running_headers
 from scientia.ingest.normalize import normalize_text
 
 
@@ -31,13 +32,9 @@ def extract_pdf_text(
         )
 
     reader = PdfReader(file_path)
+    pages = [page.extract_text() or "" for page in reader.pages]
 
-    text = normalize_text(
-        "\n".join(
-            page.extract_text() or ""
-            for page in reader.pages
-        )
-    )
+    text = normalize_text("\n".join(strip_running_headers(pages)))
 
     return PdfText(
         file_path=file_path,
