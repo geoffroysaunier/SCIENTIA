@@ -39,6 +39,8 @@ from scientia.citations.citations import (
 from scientia.core.config import AppConfig, default_data_dir
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import PermissionDenied, create_permissions
+from scientia.ingest.pipeline import process_queue_item
+from scientia.ingest.queue import list_queue, validate_queue_item
 from scientia.library.documents import (
     add_document_version,
     archive_document,
@@ -586,6 +588,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Gérer la liste de suggestions d'acquisition",
     )
     acquire_subparsers = acquire_parser.add_subparsers(dest="acquire_command")
+    ingest_parser = subparsers.add_parser(
+        "ingest",
+        help="Gérer la salle d'attente et l'indexation des documents",
+    )
+    ingest_subparsers = ingest_parser.add_subparsers(dest="ingest_command")
+    ingest_list_parser = ingest_subparsers.add_parser(
+        "list", help="Lister la salle d'attente"
+    )
+    ingest_list_parser.add_argument(
+        "--status", default=None, help="Filtrer par statut"
+    )
+    ingest_validate_parser = ingest_subparsers.add_parser(
+        "validate", help="Valider ou rejeter un élément de la salle d'attente"
+    )
+    ingest_validate_parser.add_argument("id", type=int, help="Numéro de l'élément")
+    ingest_validate_parser.add_argument("decision", choices=["validé", "rejeté"])
+    ingest_process_parser = ingest_subparsers.add_parser(
+        "process", help="Extraire, découper et indexer un élément validé"
+    )
+    ingest_process_parser.add_argument("id", type=int, help="Numéro de l'élément")
 
     acquire_list_parser = acquire_subparsers.add_parser(
         "list",
@@ -909,6 +931,72 @@ def _run_acquire_stage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_ingest_list(args: argparse.Namespace) -> int:
+    config = AppConfig(data_dir=args.data_dir or default_data_dir())
+    items = list_queue(config, args.status)
+
+    if not items:
+        print("Salle d'attente vide")
+        return 0
+
+    for item in items:
+        print(
+            f"{item.id}. [{item.status}] document {item.document_id}"
+            f" ({item.created_at})"
+        )
+    return 0
+
+
+def _run_ingest_validate(args: argparse.Namespace) -> int:
+    config = AppConfig(data_dir=args.data_dir or default_data_dir())
+    try:
+        item = validate_queue_item(
+            args.id,
+            args.decision,
+            config,
+            create_permissions("ingest:validate"),
+        )
+    except (PermissionDenied, ValueError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Élément {item.id} : {item.status}")
+    return 0
+
+
+def _run_ingest_process(args: argparse.Namespace) -> int:
+    config = AppConfig(data_dir=args.data_dir or default_data_dir())
+    matches = [item for item in list_queue(config) if item.id == args.id]
+
+    if not matches:
+        print(f"Erreur : élément de file introuvable : {args.id}", file=sys.stderr)
+        return 1
+    if matches[0].status != "validé":
+        print(
+            f"Erreur : élément non validé : {matches[0].status}",
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        result = process_queue_item(
+            args.id,
+            config,
+            create_permissions(
+                "ingest:process", "ingest:extract", "ingest:index", "ingest:embed"
+            ),
+        )
+    except (PermissionDenied, ValueError, OSError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Indexé : document {result['document_id']}, "
+        f"{result['chunk_count']} fragments"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -929,6 +1017,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.acquire_command == "stage":
             return _run_acquire_stage(args)
         parser.parse_args(["acquire", "--help"])
+
+    if args.command == "ingest":
+        if args.ingest_command == "list":
+            return _run_ingest_list(args)
+        if args.ingest_command == "validate":
+            return _run_ingest_validate(args)
+        if args.ingest_command == "process":
+            return _run_ingest_process(args)
+        parser.parse_args(["ingest", "--help"])
 
     if args.command == "web":
         if args.web_command == "fetch":
