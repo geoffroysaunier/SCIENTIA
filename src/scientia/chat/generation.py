@@ -73,6 +73,31 @@ def select_profile(hardware: HardwareInfo | None = None) -> ModelProfile | None:
     return recommend_profile(hardware or detect_hardware())
 
 
+GENERATION_THREADS_ENV = "SCIENTIA_GENERATION_THREADS"
+
+
+def _generation_threads(hardware: HardwareInfo | None) -> int:
+    value = os.environ.get(GENERATION_THREADS_ENV, "").strip()
+
+    if value:
+        try:
+            number = int(value)
+        except ValueError:
+            number = 0
+
+        if number < 1:
+            raise ValueError(
+                f"{GENERATION_THREADS_ENV} doit être un entier strictement positif : "
+                f"{value!r}"
+            )
+
+        return number
+
+    detected = hardware or detect_hardware()
+
+    return detected.physical_cores or detected.cpu_count
+
+
 def _downloaded_fallback(
     profile: ModelProfile, config: AppConfig | None
 ) -> tuple[ModelProfile, Path] | None:
@@ -118,6 +143,6 @@ def get_generation_backend(
     except ImportError:
         return None
 
-    threads = (hardware or detect_hardware()).cpu_count
+    threads = _generation_threads(hardware)
 
     return LlamaCppBackend(profile, model_path, threads, module)
