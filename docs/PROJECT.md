@@ -332,7 +332,7 @@ SCIENTIA/
 - [ ] Acquisition : conserver le statut d'accès (`green`, `bronze`, `hybrid`) et la licence quand elle est connue ; une licence absente signifie des droits de réutilisation non précisés
 - [ ] `acquire download` : délai de connexion fixé à 60 s ; ajouter `--timeout` (l'hôte eprints.lancs.ac.uk répondait de façon très irrégulière lors du test du 18 décembre 2026)
 - [x] Embeddings : modèle local `paraphrase-multilingual-MiniLM-L12-v2` (FastEmbed, ONNX, CPU, 384 dimensions) ; fragments de 350 caractères pour rester sous sa limite de 128 jetons ; modèle enregistré par fragment (`embedding_model`) ; backend `hash` réservé aux tests
-- [ ] Modèle d'embeddings : aucune commande de téléchargement ; le modèle doit être présent dans `<data_dir>/models/fastembed`, sinon `EmbeddingModelUnavailable`
+- [x] Modèle d'embeddings : `scientia models fetch --online` le télécharge dans `<data_dir>/models/fastembed` (permission `models:download`, refusé hors ligne) ; le chargement ultérieur reste local (`local_files_only`)
 - [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
 - [ ] Extraction : en-têtes et pieds de page mêlés au texte des fragments ; avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés)
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
@@ -497,4 +497,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-Ajouter une commande explicite de téléchargement du modèle d'embeddings, refusée tant que `offline_only` est actif.
+À choisir : nettoyage des en-têtes de page dans les fragments, option `--timeout` de `acquire download`, ou troncature des extraits dans les réponses de `ask`.
