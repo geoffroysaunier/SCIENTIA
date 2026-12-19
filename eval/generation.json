@@ -1,0 +1,262 @@
+[
+ {
+  "question": "Qu'est-ce que l'égalité de Jarzynski ?",
+  "required": [
+   [
+    "exp(",
+    "exponentielle"
+   ],
+   [
+    "exp(-βδf)",
+    "energie libre",
+    "free energy"
+   ],
+   [
+    "travail"
+   ]
+  ],
+  "forbidden": [
+   "hamiltonien",
+   "explosion"
+  ]
+ },
+ {
+  "question": "Que dit le théorème de fluctuation de Crooks ?",
+  "required": [
+   [
+    "crooks"
+   ],
+   [
+    "fluctuation"
+   ],
+   [
+    "inverse",
+    "renvers",
+    "retourn",
+    "pr(-w)"
+   ],
+   [
+    "pf("
+   ]
+  ]
+ },
+ {
+  "question": "Qu'est-ce que l'équation de Langevin et d'où vient-elle ?",
+  "required": [
+   [
+    "langevin"
+   ],
+   [
+    "1908"
+   ],
+   [
+    "newton"
+   ]
+  ]
+ },
+ {
+  "question": "Qu'est-ce que le théorème de fluctuation-dissipation ?",
+  "required": [
+   [
+    "fluctuation"
+   ],
+   [
+    "dissipation"
+   ],
+   [
+    "reponse",
+    "bruit",
+    "equilibre",
+    "friction"
+   ]
+  ]
+ },
+ {
+  "question": "Qu'est-ce que la condition de bilan détaillé local ?",
+  "required": [
+   [
+    "bilan detaille"
+   ],
+   [
+    "local"
+   ],
+   [
+    "entropie",
+    "chaleur",
+    "taux",
+    "probabilit"
+   ]
+  ]
+ },
+ {
+  "question": "Comment définit-on le travail stochastique le long d'une trajectoire ?",
+  "required": [
+   [
+    "travail"
+   ],
+   [
+    "trajectoire"
+   ],
+   [
+    "parametre",
+    "protocole",
+    "lambda",
+    "hamiltonien",
+    "energie",
+    "potentiel",
+    "∂λ"
+   ]
+  ]
+ },
+ {
+  "question": "Comment définit-on la chaleur stochastique pour une trajectoire ?",
+  "required": [
+   [
+    "chaleur"
+   ],
+   [
+    "trajectoire"
+   ],
+   [
+    "energie",
+    "hamiltonien",
+    "echange",
+    "bain",
+    "reservoir",
+    "dissip",
+    "h(γn+1;λn+1)",
+    "variation"
+   ]
+  ],
+  "forbidden": [
+   "est le travail",
+   "correspond au travail"
+  ]
+ },
+ {
+  "question": "Comment démontre-t-on le théorème de fluctuation intégral dans le cas quantique ?",
+  "required": [
+   [
+    "quantique"
+   ],
+   [
+    "fluctuation"
+   ],
+   [
+    "integral"
+   ],
+   [
+    "mesure",
+    "hamiltonien",
+    "operateur",
+    "trace",
+    "evolution"
+   ]
+  ]
+ },
+ {
+  "question": "Que donne l'inégalité de Jensen appliquée aux exponentielles du travail ?",
+  "required": [
+   [
+    "jensen"
+   ],
+   [
+    "moyenne",
+    "⟨"
+   ],
+   [
+    "≥",
+    "≤",
+    "superieur",
+    "inferieur",
+    "majore",
+    "minore"
+   ]
+  ],
+  "forbidden": [
+   "par1"
+  ]
+ },
+ {
+  "question": "Qu'est-ce que le principe de Landauer et qui l'a établi ?",
+  "required": [
+   [
+    "landauer"
+   ],
+   [
+    "1961"
+   ],
+   [
+    "information",
+    "effacement",
+    "bit",
+    "suppression"
+   ],
+   [
+    "chaleur",
+    "energie",
+    "dissip",
+    "cout"
+   ]
+  ]
+ },
+ {
+  "question": "Quel lien y a-t-il entre l'équation de Langevin et le traitement d'Einstein du mouvement brownien ?",
+  "required": [
+   [
+    "langevin"
+   ],
+   [
+    "einstein"
+   ],
+   [
+    "brownien"
+   ],
+   [
+    "diffusion",
+    "equivalent",
+    "fluctuation",
+    "dissipation",
+    "relation"
+   ]
+  ]
+ },
+ {
+  "question": "Qu'est-ce que l'équation de Klein-Kramers ?",
+  "required": [
+   [
+    "klein"
+   ],
+   [
+    "equation"
+   ],
+   [
+    "fokker",
+    "distribution",
+    "probabilit",
+    "espace des phases",
+    "position",
+    "vitesse"
+   ]
+  ]
+ },
+ {
+  "question": "Quelle est la version quantique modifiée de l'égalité de Jarzynski ?",
+  "required": [
+   [
+    "jarzynski"
+   ],
+   [
+    "quantique"
+   ],
+   [
+    "modifi",
+    "correction",
+    "terme",
+    "mesure",
+    "commut",
+    "coherence"
+   ]
+  ]
+ }
+]
