@@ -67,6 +67,7 @@ from scientia.library.documents import (
     search_documents,
 )
 from scientia.library.import_errors import list_import_errors
+from scientia.search.rerank import fetch_reranker, get_reranker
 from scientia.taxonomy.domains import (
     assign_document_to_domains,
     create_domain,
@@ -624,6 +625,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=[profile.key for profile in PROFILES],
         help="Télécharger ce modèle de génération au lieu du modèle d'embeddings",
     )
+    models_fetch_parser.add_argument(
+        "--reranker",
+        action="store_true",
+        help="Télécharger le modèle de reclassement des passages",
+    )
     models_subparsers.add_parser(
         "recommend",
         help="Afficher le matériel détecté et le modèle de génération conseillé",
@@ -1057,13 +1063,22 @@ def _run_models_fetch(args: argparse.Namespace) -> int:
     profile = next((item for item in PROFILES if item.key == wanted), None)
 
     try:
-        if profile is None:
+        if getattr(args, "reranker", False):
+            path = fetch_reranker(config, permissions, policy)
+            label = "Reclasseur"
+        elif profile is None:
             path = fetch_embedding_model(config, permissions, policy)
             label = "Modèle d'embeddings"
         else:
             path = fetch_generation_model(profile, config, permissions, policy)
             label = f"Modèle de génération {profile.key}"
-    except (PermissionDenied, NetworkDisabledError, OSError, ValueError) as exc:
+    except (
+        PermissionDenied,
+        NetworkDisabledError,
+        OSError,
+        ValueError,
+        ImportError,
+    ) as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
 
@@ -1303,10 +1318,12 @@ def main(argv: list[str] | None = None) -> int:
 
     elif args.command == "ask":
         generation = None if args.extract else get_generation_backend(config)
+        reranker = get_reranker(config)
         answer = answer_question(
             args.question,
             config=config,
             generation=generation,
+            reranker=reranker,
             permissions=create_permissions(
                 "chat:answer",
                 "chat:generate",

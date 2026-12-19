@@ -6,6 +6,8 @@ from scientia.chat.context import (
     GENERATION_CANDIDATES,
     GENERATION_PASSAGES,
     GENERATION_WINDOW,
+    RERANKED_PASSAGES,
+    is_reference_chunk,
     select_passages,
 )
 from scientia.chat.conversations import add_chat_message
@@ -13,6 +15,7 @@ from scientia.chat.excerpt import format_excerpt
 from scientia.chat.generation import GenerationBackend
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.search import search_chunks
+from scientia.search.rerank import RERANK_CANDIDATES, Reranker, rerank_results
 
 
 @dataclass(frozen=True)
@@ -77,23 +80,44 @@ def _generate_answer(
     return text
 
 
+def _rerank(question, results, reranker):
+    pool = [item for item in results if not is_reference_chunk(item.text)]
+    pool = pool[:RERANK_CANDIDATES]
+
+    try:
+        ranked = rerank_results(question, pool, reranker)
+    except (RuntimeError, ValueError, OSError) as error:
+        print(
+            f"Reclassement impossible, ordre hybride conservé : {error}",
+            file=sys.stderr,
+        )
+        return results
+    finally:
+        reranker.close()
+
+    return [item for item, _ in ranked]
+
+
 def answer_question(
     question: str,
     config=None,
     permissions: Permissions | None = None,
     limit: int = 3,
     generation: GenerationBackend | None = None,
+    reranker: Reranker | None = None,
 ) -> Answer:
     check_permission(permissions or Permissions(), "chat:answer")
 
     if not question.strip():
         raise ValueError("La question ne peut pas être vide")
 
+    wide = generation is not None or reranker is not None
+
     results = search_chunks(
         question,
         config=config,
         permissions=permissions,
-        limit=limit if generation is None else max(limit * 4, GENERATION_CANDIDATES),
+        limit=max(limit * 4, GENERATION_CANDIDATES) if wide else limit,
     )
 
     if not results:
@@ -106,12 +130,29 @@ def answer_question(
             citations=[],
         )
 
+    if reranker is not None:
+        results = _rerank(question, results, reranker)
+
+    context_passages = (
+        RERANKED_PASSAGES if reranker is not None else GENERATION_PASSAGES
+    )
+
     selected = select_passages(
         results,
         config=config,
-        max_passages=1 if generation is None else max(limit, GENERATION_PASSAGES),
+        max_passages=1 if generation is None else max(limit, context_passages),
         window=DEFAULT_WINDOW if generation is None else GENERATION_WINDOW,
     )
+    if not selected:
+        return Answer(
+            question=question,
+            text=(
+                "Information non vérifiable : aucun passage indexé "
+                "ne permet de répondre à cette question."
+            ),
+            citations=[],
+        )
+
     passage_texts = [passage.text for _, passage in selected]
 
     citations = [
