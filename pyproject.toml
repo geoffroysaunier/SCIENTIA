@@ -24,6 +24,7 @@ classifiers = [
 ]
 dependencies = [
   "pypdf>=7.2,<8",
+  "fastembed>=0.10,<1",
 ]
 
 [project.urls]

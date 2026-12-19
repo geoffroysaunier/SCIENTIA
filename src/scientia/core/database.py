@@ -219,26 +219,20 @@ def _migration_10_document_history(connection: sqlite3.Connection) -> None:
 
 
 def _migration_11_indexing_status(connection: sqlite3.Connection) -> None:
-    columns = {
-        row[1] for row in connection.execute("PRAGMA table_info(documents)").fetchall()
-    }
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(documents)").fetchall()}
 
     if "indexing_status" not in columns:
         connection.execute(
-            "ALTER TABLE documents ADD COLUMN indexing_status TEXT "
-            "NOT NULL DEFAULT 'non indexé'"
+            "ALTER TABLE documents ADD COLUMN indexing_status TEXT NOT NULL DEFAULT 'non indexé'"
         )
 
 
 def _migration_12_domains_created_at(connection: sqlite3.Connection) -> None:
-    columns = {
-        row[1] for row in connection.execute("PRAGMA table_info(domains)").fetchall()
-    }
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(domains)").fetchall()}
 
     if "created_at" not in columns:
-        connection.execute(
-            "ALTER TABLE domains ADD COLUMN created_at TEXT NOT NULL DEFAULT ''"
-        )
+        connection.execute("ALTER TABLE domains ADD COLUMN created_at TEXT NOT NULL DEFAULT ''")
+
 
 def _migration_13_acquisition_candidates(connection: sqlite3.Connection) -> None:
     connection.execute(
@@ -267,20 +261,17 @@ def _migration_13_acquisition_candidates(connection: sqlite3.Connection) -> None
         """
     )
     connection.execute(
-        "CREATE INDEX IF NOT EXISTS idx_acquisition_candidates_doi "
-        "ON acquisition_candidates(doi)"
+        "CREATE INDEX IF NOT EXISTS idx_acquisition_candidates_doi ON acquisition_candidates(doi)"
     )
     connection.execute(
         "CREATE INDEX IF NOT EXISTS idx_acquisition_candidates_title "
         "ON acquisition_candidates(title_normalized, year)"
     )
 
+
 def _migration_14_acquisition_downloads(connection: sqlite3.Connection) -> None:
     columns = {
-        row[1]
-        for row in connection.execute(
-            "PRAGMA table_info(acquisition_candidates)"
-        ).fetchall()
+        row[1] for row in connection.execute("PRAGMA table_info(acquisition_candidates)").fetchall()
     }
 
     for name, definition in (
@@ -291,9 +282,24 @@ def _migration_14_acquisition_downloads(connection: sqlite3.Connection) -> None:
         ("downloaded_at", "TEXT"),
     ):
         if name not in columns:
-            connection.execute(
-                f"ALTER TABLE acquisition_candidates ADD COLUMN {name} {definition}"
-            )
+            connection.execute(f"ALTER TABLE acquisition_candidates ADD COLUMN {name} {definition}")
+
+
+def _migration_15_chunk_embedding_model(connection: sqlite3.Connection) -> None:
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(document_chunks)").fetchall()
+    }
+
+    if "embedding_model" in columns:
+        return
+
+    connection.execute(
+        """
+        ALTER TABLE document_chunks
+        ADD COLUMN embedding_model TEXT NOT NULL DEFAULT 'legacy-sha256-64'
+        """
+    )
+
 
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
@@ -309,7 +315,8 @@ MIGRATIONS: list[Migration] = [
     _migration_11_indexing_status,
     _migration_12_domains_created_at,
     _migration_13_acquisition_candidates,
-    _migration_14_acquisition_downloads
+    _migration_14_acquisition_downloads,
+    _migration_15_chunk_embedding_model,
 ]
 
 
