@@ -336,6 +336,7 @@ SCIENTIA/
 - [ ] Recherche : similarité cosinus calculée en Python sur tous les fragments ; à revoir quand la bibliothèque grandit
 - [x] Extraction : en-têtes courants et numéros de page retirés avant concaténation (`ingest/headers.py`, règles sur première/dernière ligne de page) ; validé sur le livre Deffner et Campbell (50 fragments à en-tête de chapitre et 46 à en-tête de section ramenés à 0, 1028 → 1012 fragments)
 - [ ] Extraction : avertissements `fontTools` de pypdf sur des polices Mathematica (sans effet constaté sur les extraits contrôlés) ; légendes et pieds de page sans numéro non traités
+- [ ] Réponses `ask` : l'extrait est un fragment de 350 caractères, coupé en milieu de phrase et marqué par « … » (`chat/excerpt.py`) ; joindre les fragments voisins du meilleur passage, ou formuler la réponse, pour un contexte complet
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -498,4 +499,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : option `--timeout` de `acquire download`, ou troncature des extraits dans les réponses de `ask`.
+À choisir : option `--timeout` de `acquire download`, ou contexte des réponses de `ask` (fragments voisins du meilleur passage).
