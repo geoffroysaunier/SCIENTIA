@@ -13,6 +13,7 @@ from scientia.acquisition.candidates import (
     save_candidates,
 )
 from scientia.acquisition.download import DownloadRefusedError, download_candidate
+from scientia.acquisition.stage import stage_candidate
 from scientia.backup.backup import (
     create_backup,
     list_backups,
@@ -594,6 +595,11 @@ def build_parser() -> argparse.ArgumentParser:
         "missing",
         help="Lister les suggestions absentes de la bibliothèque",
     )
+    acquire_stage_parser = acquire_subparsers.add_parser(
+        "stage",
+        help="Transmettre une suggestion téléchargée à la salle d'attente",
+    )
+    acquire_stage_parser.add_argument("id", type=int, help="Numéro de la suggestion")
     acquire_download_parser = acquire_subparsers.add_parser(
         "download",
         help="Télécharger le PDF d'une suggestion (hôte approuvé à chaque appel)",
@@ -880,8 +886,28 @@ def _run_acquire_download(args: argparse.Namespace) -> int:
     )
     if result.page_count <= SHORT_PDF_PAGES:
         print("   Attention : document très court (extrait ou table des matières ?)")
-    print("   Le fichier reste hors de la bibliothèque (salle d'attente à venir)")
+    print(f"   Pour l'envoyer à la salle d'attente : scientia acquire stage {args.id}")
     return 0
+
+def _run_acquire_stage(args: argparse.Namespace) -> int:
+    data_dir = args.data_dir or default_data_dir()
+    config = AppConfig(data_dir=data_dir)
+    try:
+        result = stage_candidate(
+            args.id,
+            config,
+            create_permissions("library:import", "ingest:write"),
+        )
+    except (PermissionDenied, ValueError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Transmis : suggestion {result.candidate_id} -> document "
+        f"{result.document_id} (salle d'attente n° {result.queue_id})"
+    )
+    return 0
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
@@ -900,6 +926,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_acquire_missing(args)
         if args.acquire_command == "download":
             return _run_acquire_download(args)
+        if args.acquire_command == "stage":
+            return _run_acquire_stage(args)
         parser.parse_args(["acquire", "--help"])
 
     if args.command == "web":
