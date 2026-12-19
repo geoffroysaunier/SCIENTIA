@@ -14,7 +14,7 @@ HASH_DIMENSION = 64
 FASTEMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 
-class EmbeddingModelUnavailable(RuntimeError):
+class EmbeddingModelUnavailable(ValueError):
     pass
 
 

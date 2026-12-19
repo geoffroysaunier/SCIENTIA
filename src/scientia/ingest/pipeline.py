@@ -13,6 +13,25 @@ def process_queue_item(
 ):
     check_permission(permissions or Permissions(), "ingest:process")
 
+    return _extract_and_index(item_id, config, permissions, required_status=None)
+
+
+def reindex_queue_item(
+    item_id: int,
+    config=None,
+    permissions: Permissions | None = None,
+):
+    check_permission(permissions or Permissions(), "ingest:process")
+
+    return _extract_and_index(item_id, config, permissions, required_status="indexé")
+
+
+def _extract_and_index(
+    item_id: int,
+    config,
+    permissions: Permissions | None,
+    required_status: str | None,
+):
     connection = connect(config)
 
     try:
@@ -27,6 +46,11 @@ def process_queue_item(
 
         if queue_row is None:
             raise ValueError(f"Élément de file introuvable : {item_id}")
+
+        if required_status is not None and queue_row[2] != required_status:
+            raise ValueError(
+                f"Élément non {required_status} : {queue_row[2]}"
+            )
 
         document_row = connection.execute(
             """

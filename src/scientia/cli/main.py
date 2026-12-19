@@ -39,7 +39,7 @@ from scientia.citations.citations import (
 from scientia.core.config import AppConfig, default_data_dir
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.ingest.pipeline import process_queue_item
+from scientia.ingest.pipeline import process_queue_item, reindex_queue_item
 from scientia.ingest.queue import list_queue, validate_queue_item
 from scientia.library.documents import (
     add_document_version,
@@ -608,6 +608,10 @@ def build_parser() -> argparse.ArgumentParser:
         "process", help="Extraire, découper et indexer un élément validé"
     )
     ingest_process_parser.add_argument("id", type=int, help="Numéro de l'élément")
+    ingest_reindex_parser = ingest_subparsers.add_parser(
+        "reindex", help="Réindexer un élément déjà indexé avec le modèle courant"
+    )
+    ingest_reindex_parser.add_argument("id", type=int, help="Numéro de l'élément")
 
     acquire_list_parser = acquire_subparsers.add_parser(
         "list",
@@ -997,6 +1001,28 @@ def _run_ingest_process(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_ingest_reindex(args: argparse.Namespace) -> int:
+    config = AppConfig(data_dir=args.data_dir or default_data_dir())
+
+    try:
+        result = reindex_queue_item(
+            args.id,
+            config,
+            create_permissions(
+                "ingest:process", "ingest:extract", "ingest:index", "ingest:embed"
+            ),
+        )
+    except (PermissionDenied, ValueError, OSError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Réindexé : document {result['document_id']}, "
+        f"{result['chunk_count']} fragments"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -1025,6 +1051,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_ingest_validate(args)
         if args.ingest_command == "process":
             return _run_ingest_process(args)
+        if args.ingest_command == "reindex":
+            return _run_ingest_reindex(args)
         parser.parse_args(["ingest", "--help"])
 
     if args.command == "web":
