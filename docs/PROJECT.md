@@ -339,6 +339,14 @@ SCIENTIA/
 - [x] Réponses `ask` : le meilleur fragment est étendu à ses voisins (précédent et suivant) fusionnés sur leur recouvrement (`chat/context.py`, fenêtre 1, recouvrement minimal 20 caractères), extrait marqué par « … » (`chat/excerpt.py`) ; validé sur le livre Deffner et Campbell
 - [x] Réponses `ask` : citations alignées sur le passage affiché (fragment principal avec son score, voisins marqués « contexte » sans score ; `AnswerCitation.score` optionnel)
 - [ ] Réponses `ask` : le texte reste un extrait brut du livre, sans formulation de réponse ; les équations extraites du PDF sont éclatées sur plusieurs lignes
+- [x] Génération locale, bases : détection du matériel et profils de modèles (`chat/profiles.py`, Qwen2.5 1,5B et 3B) ; `scientia models recommend` ; `scientia models fetch --online --profile` (`chat/generation_models.py`, cache `<data_dir>/models/generation`) ; téléchargement réel du fichier GGUF (environ 1,1 Go) non encore exécuté
+- [ ] Génération : interface de backend `generate(prompt)` avec repli « aucun » (extrait brut actuel) et moteur `llama-cpp-python` (roue CPU précompilée vérifiée pour Python 3.14 ; dépendance optionnelle non déclarée dans `pyproject.toml`)
+- [ ] Génération : prompt ancré sur le passage affiché, réponse en français, refus « Information non vérifiable » si le passage ne suffit pas ; option pour forcer l'extrait brut
+- [ ] Génération : libérer le modèle d'embeddings avant de charger le modèle de langage (RAM limitée)
+- [ ] Génération : backend alternatif par serveur local compatible OpenAI (Ollama, serveur `llama.cpp`), qui exige d'autoriser `localhost` dans la garde réseau hors ligne
+- [ ] Profils : seuils de mémoire estimés (1,5B : 2300 Mio, 3B : 4300 Mio) à valider par mesure ; catalogue limité à deux modèles, à étendre après vérification des fichiers GGUF (certains sont fractionnés) ; pas de détection GPU ; pas de vérification d'intégrité des fichiers téléchargés ni de commande pour lister les modèles présents
+- [ ] Découpage modulable : `EMBEDDING_CHUNK_SIZE = 350` figé dans `ingest/indexing.py` (défaut de `chunk_text` : 1000) ; dériver taille et recouvrement du nombre maximal de jetons du modèle d'embeddings (MiniLM : environ 128) ; réindexation à prévoir au changement de modèle
+- [ ] Contexte des réponses : `DEFAULT_WINDOW = 1` figé dans `chat/context.py` ; dériver le nombre de fragments voisins de la fenêtre de contexte (`context_tokens`) du modèle de génération
 - [ ] `acquire stage` : si l'ajout à la salle d'attente échoue après l'import du document, un nouvel essai est refusé comme doublon (cas rare, non traité)
 - [ ] Bibliothèque : la table `documents` n'a ni DOI ni année ; extraire ces métadonnées à l'import pour fiabiliser la détection des doublons
 - [ ] `web find` : examiner les autres emplacements ouverts (`locations`) pour les livres sans PDF direct
@@ -501,4 +509,4 @@ Avant toute nouvelle fonctionnalité bibliothèque :
 
 ## Prochaine micro-tâche
 
-À choisir : option `--timeout` de `acquire download`, ou formulation des réponses de `ask`.
+À choisir : interface de génération et réponses ancrées de `ask`, découpage modulable selon le modèle d'embeddings, ou option `--timeout` de `acquire download`.
