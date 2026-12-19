@@ -65,8 +65,8 @@ def index_document_text(
         model_name = backend.name
 
         connection.execute(
-            "DELETE FROM document_chunks WHERE document_id = ?",
-            (document_id,),
+            "DELETE FROM document_chunks WHERE document_id = ? AND embedding_model = ?",
+            (document_id, model_name),
         )
 
         indexed: list[IndexedChunk] = []
@@ -111,7 +111,9 @@ def index_document_text(
 def list_document_chunks(
     document_id: int,
     config=None,
+    model: str | None = None,
 ) -> list[IndexedChunk]:
+    model_name = model or get_backend(config).name
     connection = connect(config)
 
     try:
@@ -120,9 +122,10 @@ def list_document_chunks(
             SELECT id, document_id, chunk_index, text, embedding
             FROM document_chunks
             WHERE document_id = ?
+              AND embedding_model = ?
             ORDER BY chunk_index ASC
             """,
-            (document_id,),
+            (document_id, model_name),
         ).fetchall()
 
         return [

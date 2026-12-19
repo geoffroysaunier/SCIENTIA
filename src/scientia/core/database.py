@@ -301,6 +301,49 @@ def _migration_15_chunk_embedding_model(connection: sqlite3.Connection) -> None:
     )
 
 
+def _migration_16_chunks_per_model(connection: sqlite3.Connection) -> None:
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'document_chunks'"
+    ).fetchone()
+
+    if row is None or "embedding_model, chunk_index" in row[0]:
+        return
+
+    tables = connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+
+    for table in tables:
+        references = connection.execute(f'PRAGMA foreign_key_list("{table[0]}")').fetchall()
+
+        if any(reference[2] == "document_chunks" for reference in references):
+            raise RuntimeError(f"Table liée à document_chunks : {table[0]}")
+
+    connection.execute("DROP TABLE IF EXISTS document_chunks_new")
+    connection.execute(
+        """
+        CREATE TABLE document_chunks_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id INTEGER NOT NULL,
+            chunk_index INTEGER NOT NULL,
+            text TEXT NOT NULL,
+            embedding TEXT NOT NULL,
+            embedding_model TEXT NOT NULL DEFAULT 'legacy-sha256-64',
+            UNIQUE (document_id, embedding_model, chunk_index),
+            FOREIGN KEY (document_id) REFERENCES documents(id)
+        )
+        """
+    )
+    connection.execute(
+        """
+        INSERT INTO document_chunks_new
+            (id, document_id, chunk_index, text, embedding, embedding_model)
+        SELECT id, document_id, chunk_index, text, embedding, embedding_model
+        FROM document_chunks
+        """
+    )
+    connection.execute("DROP TABLE document_chunks")
+    connection.execute("ALTER TABLE document_chunks_new RENAME TO document_chunks")
+
+
 MIGRATIONS: list[Migration] = [
     _migration_1_baseline,
     _migration_2_tags,
@@ -317,6 +360,7 @@ MIGRATIONS: list[Migration] = [
     _migration_13_acquisition_candidates,
     _migration_14_acquisition_downloads,
     _migration_15_chunk_embedding_model,
+    _migration_16_chunks_per_model,
 ]
 
 

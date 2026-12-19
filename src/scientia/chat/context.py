@@ -46,12 +46,16 @@ def build_passage(
             FROM document_chunks
             WHERE document_id = ?
               AND chunk_index BETWEEN ? AND ?
+              AND embedding_model = (
+                  SELECT embedding_model FROM document_chunks WHERE id = ?
+              )
             ORDER BY chunk_index
             """,
             (
                 result.document_id,
                 result.chunk_index - window,
                 result.chunk_index + window,
+                result.chunk_id,
             ),
         ).fetchall()
     finally:

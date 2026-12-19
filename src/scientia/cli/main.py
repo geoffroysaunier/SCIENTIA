@@ -45,9 +45,15 @@ from scientia.citations.citations import (
 from scientia.core.config import AppConfig, default_data_dir
 from scientia.core.offline import NetworkDisabledError, OfflinePolicy
 from scientia.core.permissions import PermissionDenied, create_permissions
-from scientia.ingest.embeddings import fetch_embedding_model
+from scientia.ingest.embeddings import fetch_embedding_model, get_backend
 from scientia.ingest.pipeline import process_queue_item, reindex_queue_item
 from scientia.ingest.queue import list_queue, validate_queue_item
+from scientia.ingest.reindex import (
+    REINDEX_PERMISSIONS,
+    purge_other_models,
+    reindex_stale_documents,
+    stale_document_ids,
+)
 from scientia.library.documents import (
     add_document_version,
     archive_document,
@@ -640,6 +646,20 @@ def build_parser() -> argparse.ArgumentParser:
         "reindex", help="Réindexer un élément déjà indexé avec le modèle courant"
     )
     ingest_reindex_parser.add_argument("id", type=int, help="Numéro de l'élément")
+    ingest_reindex_all_parser = ingest_subparsers.add_parser(
+        "reindex-all",
+        help="Indexer tous les documents périmés pour le modèle courant",
+    )
+    ingest_reindex_all_parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Lister les documents à réindexer sans rien modifier",
+    )
+    ingest_reindex_all_parser.add_argument(
+        "--purge-other",
+        action="store_true",
+        help="Supprimer les index des autres modèles (documents déjà réindexés)",
+    )
 
     acquire_list_parser = acquire_subparsers.add_parser(
         "list",
@@ -1104,6 +1124,35 @@ def _run_ingest_process(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_ingest_reindex_all(args: argparse.Namespace) -> int:
+    config = AppConfig(data_dir=args.data_dir or default_data_dir())
+
+    try:
+        model_name = get_backend(config).name
+
+        if args.check:
+            stale = stale_document_ids(config)
+            print(f"Modèle courant : {model_name}")
+            print(f"Documents à réindexer : {len(stale)}")
+
+            for document_id in stale:
+                print(f"- document {document_id}")
+
+            return 0
+
+        done = reindex_stale_documents(config, create_permissions(*REINDEX_PERMISSIONS))
+        print(f"Réindexés : {done} document(s) pour le modèle {model_name}")
+
+        if args.purge_other:
+            removed = purge_other_models(config)
+            print(f"Fragments d'autres modèles supprimés : {removed}")
+    except (PermissionDenied, ValueError, OSError) as exc:
+        print(f"Erreur : {exc}", file=sys.stderr)
+        return 1
+
+    return 0
+
+
 def _run_ingest_reindex(args: argparse.Namespace) -> int:
     config = AppConfig(data_dir=args.data_dir or default_data_dir())
 
@@ -1162,6 +1211,8 @@ def main(argv: list[str] | None = None) -> int:
             return _run_ingest_process(args)
         if args.ingest_command == "reindex":
             return _run_ingest_reindex(args)
+        if args.ingest_command == "reindex-all":
+            return _run_ingest_reindex_all(args)
         parser.parse_args(["ingest", "--help"])
 
     if args.command == "web":
@@ -1252,6 +1303,9 @@ def main(argv: list[str] | None = None) -> int:
                 "chat:answer",
                 "ingest:search",
                 "ingest:embed",
+                "ingest:process",
+                "ingest:extract",
+                "ingest:index",
             ),
             limit=args.limit,
         )

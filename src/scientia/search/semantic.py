@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from scientia.core.database import connect
 from scientia.core.permissions import Permissions, check_permission
 from scientia.ingest.embeddings import embed_text, get_backend
+from scientia.ingest.reindex import reindex_stale_documents
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,8 @@ def search_chunks(
 
     if limit <= 0:
         raise ValueError("La limite doit être strictement positive")
+
+    reindex_stale_documents(config=config, permissions=permissions)
 
     query_embedding = embed_text(
         query,
