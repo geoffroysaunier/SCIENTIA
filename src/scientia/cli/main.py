@@ -27,6 +27,7 @@ from scientia.chat.conversations import (
     list_chat_messages,
     list_conversations,
 )
+from scientia.chat.generation_models import fetch_generation_model
 from scientia.chat.profiles import PROFILES, detect_hardware, recommend_profile
 from scientia.citations.citations import (
     count_citations,
@@ -602,6 +603,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Autoriser l'accès réseau pour cet appel",
     )
+    models_fetch_parser.add_argument(
+        "--profile",
+        choices=[profile.key for profile in PROFILES],
+        help="Télécharger ce modèle de génération au lieu du modèle d'embeddings",
+    )
     models_subparsers.add_parser(
         "recommend",
         help="Afficher le matériel détecté et le modèle de génération conseillé",
@@ -992,17 +998,24 @@ def _run_models_fetch(args: argparse.Namespace) -> int:
     online = args.online
     data_dir = args.data_dir or default_data_dir()
 
+    config = AppConfig(data_dir=data_dir, offline_only=not online)
+    permissions = create_permissions("models:download")
+    policy = OfflinePolicy(offline_only=not online)
+    wanted = getattr(args, "profile", None)
+    profile = next((item for item in PROFILES if item.key == wanted), None)
+
     try:
-        path = fetch_embedding_model(
-            AppConfig(data_dir=data_dir, offline_only=not online),
-            create_permissions("models:download"),
-            OfflinePolicy(offline_only=not online),
-        )
+        if profile is None:
+            path = fetch_embedding_model(config, permissions, policy)
+            label = "Modèle d'embeddings"
+        else:
+            path = fetch_generation_model(profile, config, permissions, policy)
+            label = f"Modèle de génération {profile.key}"
     except (PermissionDenied, NetworkDisabledError, OSError, ValueError) as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
 
-    print(f"Modèle d'embeddings prêt : {path}")
+    print(f"{label} prêt : {path}")
     return 0
 
 
