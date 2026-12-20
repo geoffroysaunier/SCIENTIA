@@ -304,7 +304,7 @@ SCIENTIA/
 - [~] Modèles IA locaux : enregistrement, persistance, liste et disponibilité ; intégration chat à consolider
 - [~] Chat scientifique : conversations, messages et réponses RAG enregistrées ; intégration modèle local à consolider
 - [~] Fiabilité scientifique : affirmations présentes ; validation et refus à consolider
-- [~] Qualité de génération : cas restants du banc (théorème de fluctuation-dissipation, théorème de fluctuation quantique) ; Qwen 2.5 1,5B mesuré à 7/13 avant la fenêtre de contexte, non remesuré
+- [~] Qualité de génération : cas restants du banc (théorème de fluctuation-dissipation, théorème de fluctuation quantique) ; Qwen 2.5 1,5B mesuré à 7/13 avant la fenêtre de contexte, non remesuré ; essai du 20 décembre 2026 avec fenêtre 2, 3 passages et 6000 caractères : 9/13 et 31 s par question, donc plus lent et moins bon (le 3B se dilue dans un contexte plus long, `n_ctx` à 4096) ; les cas 4 et 8 s'arrêtent juste avant la suite du texte, piste restante : fenêtre asymétrique (suite plutôt que début)
 - [~] Calculs : unités et conversions présentes ; moteur de calcul à consolider
 - [~] Interface graphique : aperçu PDF disponible ; interface complète à construire
 
